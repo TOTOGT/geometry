@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 9 — Assembly: Euler's Theorem and the Dependency Register</title><style>:root{--void:#04040a;--surface:#0c0d14;--card:#0f1019;--gold:#c9a84c;--teal:#0abab5;--amber:#f59e0b;--text:#e8e4d8;--dim:#8a8570;--rule:rgba(201,168,76,.18);--navy:#1a2744;--c:#60a5fa;--k:#a78bfa;--f:#f472b6;--u:#34d399;--red:#ff6b6b}
+*{box-sizing:border-box}html{background:var(--void)}
+body{margin:0;background:var(--void);color:var(--text);font:18px/1.65 Georgia,serif}
+nav.top{position:sticky;top:0;z-index:6;background:rgba(4,4,10,.96);border-bottom:1px solid var(--rule);padding:8px 16px;font:11px/1.4 "Courier New",monospace;letter-spacing:.06em;display:flex;flex-wrap:wrap;gap:6px 16px}
+nav.top a{color:var(--gold);text-decoration:none}nav.top .sp{flex:1}
+.pend{background:#3a0f12;color:#ffb4b4;border-bottom:1px solid #7a2a2a;padding:8px 16px;font:12px/1.5 "Courier New",monospace}
+.pend b{color:#fff}
+main{max-width:780px;margin:0 auto;padding:12px 16px 90px}
+h1{font-weight:400;color:var(--gold);font-size:2.1rem;line-height:1.2;margin:.5em 0 .2em}
+h2{font-weight:400;color:var(--gold);font-size:1.4rem;margin:2.2em 0 .5em;border-top:1px solid var(--rule);padding-top:.8em}
+h3{font-weight:400;color:var(--teal);font-size:1.1rem;margin:1.4em 0 .3em}
+.kick{font:11px/1.4 "Courier New",monospace;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+a{color:var(--teal)}code,.mono,pre{font-family:"Courier New",monospace;font-size:.84em}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin:14px 0}
+.tag{display:inline-block;font:700 10px/1 "Courier New",monospace;letter-spacing:.06em;padding:3px 6px;border-radius:2px;margin-right:4px;vertical-align:1px;color:#04040a}
+.t-cls{background:#7aa7d6}.t-hh{background:var(--amber)}.t-cl{background:#b0b0b8}.t-our{background:var(--u)}.t-pend{background:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:10px 0}th,td{border:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}th{background:var(--surface);color:var(--gold);font-weight:400}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ctl{font:12px "Courier New",monospace;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0;color:var(--dim)}
+input[type=number],select{background:var(--surface);color:var(--text);border:1px solid var(--rule);border-radius:3px;padding:4px;font:inherit;width:96px}select{width:auto}
+button{font:12px "Courier New",monospace;padding:5px 10px;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:3px;cursor:pointer}button:hover{background:rgba(201,168,76,.12)}
+canvas,svg{max-width:100%;height:auto;display:block;background:var(--surface);border-radius:4px}
+.small{font-size:.85rem;color:var(--dim)}.ok{color:var(--u)}.bad{color:var(--red)}.gold{color:var(--gold)}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}
+.strip div{border:1px solid var(--rule);background:var(--card);padding:8px;font:11px/1.4 "Courier New",monospace;color:var(--dim);position:relative}
+.strip div b{display:block;color:var(--gold);font-weight:400;margin-bottom:3px}
+.strip div.on{border-color:var(--gold)}
+@media(max-width:620px){.strip{grid-template-columns:1fr 1fr}}
+.stage{border-left:3px solid var(--gold);padding:2px 12px;margin:8px 0;background:rgba(201,168,76,.05)}
+.stage .mono{display:block}
+details{margin:12px 0}summary{cursor:pointer;color:var(--gold);font:12px "Courier New",monospace}
+pre{background:var(--surface);border:1px solid var(--rule);padding:10px;overflow:auto;max-height:420px;color:#cfcab8}
+footer{margin-top:3em;border-top:1px solid var(--rule);padding-top:1em;font:11px/1.6 "Courier New",monospace;color:var(--dim)}
+@media(max-width:700px){table{display:block;overflow-x:auto}}</style></head><body>
+<nav class="top"><span>PRINCIPIA ORTHOGONA · BOOK VII</span><a href="index.html">Contents</a><a href="ch0.html">Ch 0 Missing Lemma</a><a href="ch1.html">Ch 1 Correspondence</a><a href="ch2.html">Ch 2 Sieve</a><a href="ch3.html">Ch 3 Hurwitz</a><a href="ch4.html">Ch 4 Reduction</a><a href="ch5.html">Ch 5 Spectrum</a><a href="ch6.html">Ch 6 Bound</a><a href="ch7.html">Ch 7 Analytic</a><a href="ch8.html">Ch 8 Finite</a><a href="ch9.html">Ch 9 Assembly</a><a href="ch10.html">Ch 10 Formal</a><a href="ch11.html">Ch 11 Hurwitz geometry</a><a href="ch12.html">Ch 12 Dynamics</a><a href="ch13.html">Ch 13 Spectra</a><a href="ch14.html">Ch 14 CM and 3</a><a href="ch15.html">Ch 15 Limits</a><a href="ch16.html">Ch 16 Information</a><a href="ch17.html">Ch 17 Euler to Weil</a><a href="ch18.html">Ch 18 Beyond</a><a href="ch19.html">Ch 19 Spectral limits</a><a href="ch20.html">Ch 20 Closed walks</a><a href="ch21.html">Ch 21 Zeta</a><a href="ch22.html">Ch 22 Symmetry</a><a href="ch23.html">Ch 23 Modular forms</a><a href="ch24.html">Ch 24 Frobenius</a><a href="ch25.html">Ch 25 Obstructions</a><a href="ch26.html">Ch 26 Discovery</a><a href="ch27.html">Ch 27 Hex complex</a><a href="ch28.html">Ch 28 Homology & reps</a><a href="ch29.html">Ch 29 Isoperimetry</a><a href="ch30.html">Ch 30 Thermal mobility</a><a href="ch31.html">Ch 31 Competing flows</a><a href="ch32.html">Ch 32 Saturn</a><a href="ch33.html">Ch 33 Phase separation</a><a href="ch34.html">Ch 34 Orthogenesis</a><a href="ch35.html">Ch 35 Exact spectra</a><a href="ch36.html">Ch 36 Equivariant H₂</a><a href="ch37.html">Ch 37 Hodge spectra</a><a href="ch38.html">Ch 38 Harmonic modes</a><a href="ch39.html">Ch 39 Other complexes</a><a href="ch40.html">Ch 40 Variational selection</a><a href="ch41.html">Ch 41 Exceptional eigenspace</a><a href="ch42.html">Ch 42 Global optimum</a><a href="conclusion.html">Conclusion</a><a href="note_dietmann_elsholtz.html">Note A</a><a href="note_power_free.html">Note B</a><a href="note_quadric.html">Note C</a><a href="note_sieve.html">Note D</a><a href="note_spectral.html">Note E</a><a href="note_ramified.html">Note F</a><a href="note_automorphic.html">Note G</a><a href="note_ramanujan.html">Note H</a><a href="note_fm_sieves.html">Note FM</a><a href="note_l_local.html">Note L</a><a href="note_m_cm.html">Note M</a><a href="note_n_spectral.html">Note N</a><a href="note_o_ramified.html">Note O</a><a href="note_p_chain.html">Note P</a><a href="note_q_char2.html">Note Q</a><a href="errata_v13.html">Errata</a><a href="referee_package.html">Referee</a><a href="final_verdicts.html">Verdicts</a><span class="sp"></span><span>REVIEW DRAFT · NOT PUBLISHED</span></nav>
+<div class="pend"><b>FORMAL CERTIFICATION: PENDING.</b> Lean chain conditional on <code>EDd6.RPEigenAll</code> (stated; unconditional proof pending). Euler L9 build running, uncertified. 2 Dec 2026. Part V is expository and computational; it adds no new proof claim.</div>
+<main><div class="kick">Part V · Beyond the proof</div><h1>Chapter 18 · Beyond Euler: Limits, Generalisations, Open Problems</h1><p class="small">Status tags used throughout Part V: <span class="tag t-cls">IMPORTED</span> established mathematics, taken from the literature; <span class="tag t-hh">PROVED</span> a result of this project, with the proof in the cited chapter or note; <span class="tag t-our">COMPUTED</span> a computation or observation, reproducible from the listed script, which is not a proof; <span class="tag t-pend">OPEN</span> an open question; <span class="tag t-cl">HISTORY</span> history, from standard references, to be checked against primary sources before any publication.</p>
+<p>A proof is a place to stand. This chapter lists what the standing place makes visible, separating what is known to be false or blocked from what is simply not yet done. Items are labelled by status, and the open ones come with a statement of what would count as progress.</p>
+<h2>18.1 Open items in the proof itself</h2>
+<table><tr><th>Item</th><th>Status</th><th>What would settle it</th></tr>
+<tr><td>E20: the ℓ=3 rigidification inside Codogni–Lido’s proof of (4.8)</td><td><span class="tag t-pend">OPEN</span> candidate fix identified, verification pending</td><td>Replace the auxiliary level 3N by M≥3 coprime to pℓN (M=5, or 7 when r=5); a specialist reading of the (4.8) computation. The theorem’s stated hypotheses already cover ℓ=3.</td></tr>
+<tr><td>E14</td><td><span class="tag t-pend">OPEN</span></td><td>See Chapter 9’s dependency register.</td></tr>
+<tr><td>EDd6.RPEigenAll (formal)</td><td><span class="tag t-pend">OPEN</span> unproved in Lean; the Lean chain is conditional on it</td><td>An unconditional Lean proof of the spectral input, or a Lean formalisation of the Weil-based chain.</td></tr>
+<tr><td>The case ℓ=p in the weakened model</td><td><span class="tag t-pend">OPEN</span></td><td>Note N lists it open for its model; Note O’s ramified argument covers the case actually used.</td></tr>
+<tr><td>Composite level Y_pq</td><td><span class="tag t-pend">OPEN</span> secondary</td><td>Note G Part F.</td></tr>
+<tr><td>Exact marginal at p=3 from Note FM §4.4</td><td><span class="tag t-pend">OPEN</span></td><td>A computation that sharpens the marginal without the union bound loss.</td></tr></table>
+<h2>18.2 Limits of the method</h2>
+<p><span class="tag t-hh">PROVED</span> Three limits are established in this book. First, with marginal exclusion information only, the sieve can prove nothing beyond the union bound (Chapter 16), so any improvement must use overlap lower bounds or sharper marginals. Second, in the weakened-eigenvalue model the single sieve step cannot tolerate θ≥1/4 (Chapter 15), a limit that is a property of this survivor inequality, not of Euler’s problem. Third, the miracle at p=3 (Chapter 14) is a coincidence of the dimension of S₂(Γ₀(36)) and does not suggest a pattern at larger primes.</p>
+<h2>18.3 Generalisations worth testing</h2>
+<p><span class="tag t-pend">OPEN</span> These are directions, not claims. (a) Replace the Hurwitz order by other maximal orders of definite quaternion algebras over Q: the shell counts (Chapter 11) change with the discriminant, and the local analysis at the ramified prime changes with them. (b) Replace “all prime factors ≡ 1 (mod 4)” by other prime-factor conditions defined by a quadratic character, for instance primes in a given class modulo 3 or modulo 8; the Euler statement is the case of the character of conductor 4, and one would ask for which characters the analogous decomposition holds. (c) Replace the base field Q by a totally real field and the Hurwitz order by a Hilbert-modular analogue. Each of these changes the graph and therefore the spectral input, which in general is a theorem about Hilbert modular forms with weaker Ramanujan information, so (c) would also test the robustness analysis of Chapter 15. I have not attempted any of them.</p>
+<h2>18.4 A computational test you can run</h2>
+<p>The decomposition statement itself, for small n, can be checked without any of the machinery. Pick n≡2 (mod 4) and the tool lists every split n=a+b with all prime factors of a and b congruent to 1 (mod 4), counting the splits and the smallest example. <span class="tag t-our">COMPUTED</span> This is the finite check behind Chapter 8 in miniature, not a substitute for it.</p>
+<div class="card"><div class="ctl"><label>n ≡ 2 (mod 4) <input id="n18" type="number" min="2" value="30" step="4"></label><span id="o18" class="small"></span></div><table id="t18"></table></div>
+<p class="small">Not claimed: that any generalisation in §18.3 holds; the table in §18.1 mirrors Chapter 9’s register and does not add items.</p>
+<footer>G6 LLC · Pablo Nogueira Grossi · draft prepared with Claude · candidate, not peer reviewed, no priority claimed · styling after the Principia Orthogona palette (void #04040a, gold #c9a84c, teal #0abab5), page-local, no site or repository change.</footer></main><script>const $=id=>document.getElementById(id);
+function fac(n){const f=[];let x=n;for(let p=2;p*p<=x;p++)while(x%p===0){f.push(p);x/=p}if(x>1)f.push(x);return f}
+const ok=a=>a>=1&&fac(a).every(p=>p%4===1)||a===1;
+function d18(){let n=Math.floor(+$('n18').value);if(!(n>=2)||n>200000){$('o18').textContent='enter 2 ≤ n ≤ 200000';return}
+if(n%4!==2){$('o18').innerHTML='<span class="bad">n must be ≡ 2 (mod 4)</span>';return}
+const sp=[];for(let a=1;a<n;a++){const b=n-a;if(a>b)break;if(ok(a)&&ok(b))sp.push([a,b])}
+let t='<tr><th class="n">a</th><th class="n">b</th><th>factors of a</th><th>factors of b</th></tr>';sp.slice(0,12).forEach(([a,b])=>t+='<tr><td class="n">'+a+'</td><td class="n">'+b+'</td><td>'+(a===1?'1':fac(a).join('·'))+'</td><td>'+(b===1?'1':fac(b).join('·'))+'</td></tr>');
+$('t18').innerHTML=t;$('o18').innerHTML=sp.length?'<span class="ok">'+sp.length+' unordered splits n=a+b found (first 12 shown)</span>':'<span class="bad">no split found</span>'}
+$('n18').oninput=d18;d18();
+</script></body></html>

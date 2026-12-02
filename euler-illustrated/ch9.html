@@ -1,0 +1,130 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 9 — Assembly: Euler's Theorem and the Dependency Register</title><style>:root{--void:#04040a;--surface:#0c0d14;--card:#0f1019;--gold:#c9a84c;--teal:#0abab5;--amber:#f59e0b;--text:#e8e4d8;--dim:#8a8570;--rule:rgba(201,168,76,.18);--navy:#1a2744;--c:#60a5fa;--k:#a78bfa;--f:#f472b6;--u:#34d399;--red:#ff6b6b}
+*{box-sizing:border-box}html{background:var(--void)}
+body{margin:0;background:var(--void);color:var(--text);font:18px/1.65 Georgia,serif}
+nav.top{position:sticky;top:0;z-index:6;background:rgba(4,4,10,.96);border-bottom:1px solid var(--rule);padding:8px 16px;font:11px/1.4 "Courier New",monospace;letter-spacing:.06em;display:flex;flex-wrap:wrap;gap:6px 16px}
+nav.top a{color:var(--gold);text-decoration:none}nav.top .sp{flex:1}
+.pend{background:#3a0f12;color:#ffb4b4;border-bottom:1px solid #7a2a2a;padding:8px 16px;font:12px/1.5 "Courier New",monospace}
+.pend b{color:#fff}
+main{max-width:780px;margin:0 auto;padding:12px 16px 90px}
+h1{font-weight:400;color:var(--gold);font-size:2.1rem;line-height:1.2;margin:.5em 0 .2em}
+h2{font-weight:400;color:var(--gold);font-size:1.4rem;margin:2.2em 0 .5em;border-top:1px solid var(--rule);padding-top:.8em}
+h3{font-weight:400;color:var(--teal);font-size:1.1rem;margin:1.4em 0 .3em}
+.kick{font:11px/1.4 "Courier New",monospace;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+a{color:var(--teal)}code,.mono,pre{font-family:"Courier New",monospace;font-size:.84em}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin:14px 0}
+.tag{display:inline-block;font:700 10px/1 "Courier New",monospace;letter-spacing:.06em;padding:3px 6px;border-radius:2px;margin-right:4px;vertical-align:1px;color:#04040a}
+.t-cls{background:#7aa7d6}.t-hh{background:var(--amber)}.t-cl{background:#b0b0b8}.t-our{background:var(--u)}.t-pend{background:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:10px 0}th,td{border:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}th{background:var(--surface);color:var(--gold);font-weight:400}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ctl{font:12px "Courier New",monospace;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0;color:var(--dim)}
+input[type=number],select{background:var(--surface);color:var(--text);border:1px solid var(--rule);border-radius:3px;padding:4px;font:inherit;width:96px}select{width:auto}
+button{font:12px "Courier New",monospace;padding:5px 10px;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:3px;cursor:pointer}button:hover{background:rgba(201,168,76,.12)}
+canvas,svg{max-width:100%;height:auto;display:block;background:var(--surface);border-radius:4px}
+.small{font-size:.85rem;color:var(--dim)}.ok{color:var(--u)}.bad{color:var(--red)}.gold{color:var(--gold)}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}
+.strip div{border:1px solid var(--rule);background:var(--card);padding:8px;font:11px/1.4 "Courier New",monospace;color:var(--dim);position:relative}
+.strip div b{display:block;color:var(--gold);font-weight:400;margin-bottom:3px}
+.strip div.on{border-color:var(--gold)}
+@media(max-width:620px){.strip{grid-template-columns:1fr 1fr}}
+.stage{border-left:3px solid var(--gold);padding:2px 12px;margin:8px 0;background:rgba(201,168,76,.05)}
+.stage .mono{display:block}
+details{margin:12px 0}summary{cursor:pointer;color:var(--gold);font:12px "Courier New",monospace}
+pre{background:var(--surface);border:1px solid var(--rule);padding:10px;overflow:auto;max-height:420px;color:#cfcab8}
+footer{margin-top:3em;border-top:1px solid var(--rule);padding-top:1em;font:11px/1.6 "Courier New",monospace;color:var(--dim)}
+@media(max-width:700px){table{display:block;overflow-x:auto}}</style></head><body>
+<nav class="top"><span>PRINCIPIA ORTHOGONA · BOOK VII</span><a href="index.html">Contents</a><a href="ch0.html">Ch 0 Missing Lemma</a><a href="ch1.html">Ch 1 Correspondence</a><a href="ch2.html">Ch 2 Sieve</a><a href="ch3.html">Ch 3 Hurwitz</a><a href="ch4.html">Ch 4 Reduction</a><a href="ch5.html">Ch 5 Spectrum</a><a href="ch6.html">Ch 6 Bound</a><a href="ch7.html">Ch 7 Analytic</a><a href="ch8.html">Ch 8 Finite</a><a href="ch9.html">Ch 9 Assembly</a><a href="ch10.html">Ch 10 Formal</a><a href="ch11.html">Ch 11 Hurwitz geometry</a><a href="ch12.html">Ch 12 Dynamics</a><a href="ch13.html">Ch 13 Spectra</a><a href="ch14.html">Ch 14 CM and 3</a><a href="ch15.html">Ch 15 Limits</a><a href="ch16.html">Ch 16 Information</a><a href="ch17.html">Ch 17 Euler to Weil</a><a href="ch18.html">Ch 18 Beyond</a><a href="ch19.html">Ch 19 Spectral limits</a><a href="ch20.html">Ch 20 Closed walks</a><a href="ch21.html">Ch 21 Zeta</a><a href="ch22.html">Ch 22 Symmetry</a><a href="ch23.html">Ch 23 Modular forms</a><a href="ch24.html">Ch 24 Frobenius</a><a href="ch25.html">Ch 25 Obstructions</a><a href="ch26.html">Ch 26 Discovery</a><a href="ch27.html">Ch 27 Hex complex</a><a href="ch28.html">Ch 28 Homology & reps</a><a href="ch29.html">Ch 29 Isoperimetry</a><a href="ch30.html">Ch 30 Thermal mobility</a><a href="ch31.html">Ch 31 Competing flows</a><a href="ch32.html">Ch 32 Saturn</a><a href="ch33.html">Ch 33 Phase separation</a><a href="ch34.html">Ch 34 Orthogenesis</a><a href="ch35.html">Ch 35 Exact spectra</a><a href="ch36.html">Ch 36 Equivariant H₂</a><a href="ch37.html">Ch 37 Hodge spectra</a><a href="ch38.html">Ch 38 Harmonic modes</a><a href="ch39.html">Ch 39 Other complexes</a><a href="ch40.html">Ch 40 Variational selection</a><a href="ch41.html">Ch 41 Exceptional eigenspace</a><a href="ch42.html">Ch 42 Global optimum</a><a href="conclusion.html">Conclusion</a><a href="note_dietmann_elsholtz.html">Note A</a><a href="note_power_free.html">Note B</a><a href="note_quadric.html">Note C</a><a href="note_sieve.html">Note D</a><a href="note_spectral.html">Note E</a><a href="note_ramified.html">Note F</a><a href="note_automorphic.html">Note G</a><a href="note_ramanujan.html">Note H</a><a href="note_fm_sieves.html">Note FM</a><a href="note_l_local.html">Note L</a><a href="note_m_cm.html">Note M</a><a href="note_n_spectral.html">Note N</a><a href="note_o_ramified.html">Note O</a><a href="note_p_chain.html">Note P</a><a href="note_q_char2.html">Note Q</a><a href="errata_v13.html">Errata</a><a href="referee_package.html">Referee</a><a href="final_verdicts.html">Verdicts</a><span class="sp"></span><span>REVIEW DRAFT · NOT PUBLISHED</span></nav>
+<div class="pend"><b>FORMAL CERTIFICATION: PENDING.</b> Lean chain conditional on <code>EDd6.RPEigenAll</code> (stated; unconditional proof pending). Euler L9 build running, uncertified. 1 Dec 2026.</div>
+<main><div class="kick">Chapter 9 · GS-EULER-18 · first draft</div><h1>Assembly: Euler's Theorem and the Dependency Register</h1><p>Tags: <span class="tag t-hh">PROVED</span> argument given on the page, <span class="tag t-our">COMPUTED</span> script receipt (hashes in Ch 9 §6), <span class="tag t-cls">IMPORTED</span> published theorem used as stated, <span class="tag t-pend">OPEN</span>. Nothing here changes v13, Proposition P, Notes H–Q or the Lean chain. <b>Formal certification stays PENDING.</b></p>
+<h2>9.1 Theorem E and the proof</h2>
+<p><b>Theorem E.</b> Every n ≡ 2 (mod 4) is a sum a + b with a, b ∈ A (a, b ≥ 1; every prime factor ≡ 1 mod 4).</p>
+<p><i>Proof (modulo the imports E1, E2, E5, E7 (CL Prop 2.2.2, Rem 1.16), E8 (CL Rem 2.3.6), E9–E11, E16–E19; the finite computation E13; and the open items E14 and E20; E15, the Lean chain, is not needed for the classical theorem).</i> (1) Lemma 2.2 reduces to reduced n = 2m (m odd, all prime factors ≡ 3 mod 4), since g·A ⊂ A. (2) n &lt; 64⁴: Chapter 8, which covers <b>every</b> n ≡ 2 mod 4 below 2²⁴, reduced or not; a non-reduced n whose reduced part is ≥ 2²⁴ is handled in (3) through Lemma 2.2, and one whose reduced part is below 2²⁴ is already covered by (2). (3) n ≥ 64⁴ reduced: by (3.4) (Chapter 2 §3.3 and Chapter 7) it suffices that Σ<sub>p∈P₃</sub> b<sub>p</sub>(n) &lt; 16σ(m); for p | m this is the exact identity of v13 §3.5, for p ∤ m Proposition P bounds b<sub>p</sub>/R by 2/(p(p−1)) + (spectral term); the spectral term is controlled by Lemma S ⇐ (H1),(H2) + Theorem A ⇐ Codogni–Lido Theorem 2.3.8 (= 4.18) ⇐ identification of Y<sub>r</sub> with the characteristic-two isogeny graph (Ch 4–5); the sum is ≤ 21235493/33177600 &lt; 2/3 (Ch 7). Hence some x ∈ R<sub>mix</sub>(n) lies in no exceptional set and gives n = a + b. ∎</p>
+<h2>9.2 Dependency register</h2>
+<table><tr><th>ID</th><th>Item</th><th>Status</th><th>Basis</th></tr>
+<tr><td>E1</td><td>Jacobi four-square theorem</td><td><span class="tag t-cls">IMPORTED</span></td><td>classical</td></tr>
+<tr><td>E2</td><td>B = (−1,−1)<sub>ℚ</sub> ramified exactly at {2,∞}; 𝓗⊗ℤ<sub>r</sub> ≅ M₂(ℤ<sub>r</sub>)</td><td><span class="tag t-cls">IMPORTED</span></td><td>Voight, classical</td></tr>
+<tr><td>E3</td><td>Euclid, ideals, norm count, Lemma L, (H1),(H2)</td><td><span class="tag t-hh">PROVED</span> + <span class="tag t-our">COMPUTED</span></td><td>Ch 3</td></tr>
+<tr><td>E4</td><td>Reduction mod r, |Γ|=12, tori and densities</td><td><span class="tag t-hh">PROVED</span> + <span class="tag t-our">COMPUTED</span></td><td>Ch 4</td></tr>
+<tr><td>E5</td><td>Deuring: End(E) maximal order of a quaternion algebra ramified at {2,∞}; unique supersingular curve over 𝔽̄₂</td><td><span class="tag t-cls">IMPORTED</span></td><td>mass formula; Aut = 24 verified by explicit curve</td></tr>
+<tr><td>E6</td><td>End(E₀) = 𝓗; ρ<sub>geom</sub> iso; Skolem–Noether transport</td><td><span class="tag t-hh">PROVED</span> (given E5) + <span class="tag t-our">COMPUTED</span></td><td>Ch 4</td></tr>
+<tr><td>E7</td><td>Graph G(2,ℓ,scalars) ≅ Y<sub>r</sub> with A = (1/24)Σ F(Γρ(a)g); weights, symmetry, normalization</td><td><span class="tag t-hh">PROVED</span> given the imports CL Def 1.3, Prop 2.2.2, Rem 1.16 <span class="tag t-cls">IMPORTED</span>; <span class="tag t-our">COMPUTED</span> receipts</td><td>Ch 5, CL Def 1.3, Prop 2.2.2, Rem 1.16</td></tr>
+<tr><td>E8</td><td>Weil fibres: ker(w<sub>*</sub>) = {1,χ}<sup>⊥</sup></td><td><span class="tag t-hh">PROVED</span> given CL Def 1.5, Rem 2.3.6 <span class="tag t-cls">IMPORTED</span></td><td>CL Rem 2.3.6 (read); Ch 5</td></tr>
+<tr><td>E9</td><td>CL Theorem 2.3.8 = 4.18 for p = 2, N = r, H = scalars</td><td><span class="tag t-cls">IMPORTED</span>, hypotheses verified at statement level</td><td>published JNT 286 (2026) 151, 165; proof internals (Thm 3.7, 3.8, 4.6, 4.17, strictness) read, not re-derived</td></tr>
+<tr><td>E10</td><td>Weil's RH for curves / Deligne's theorem (inside Thm 3.8)</td><td><span class="tag t-cls">IMPORTED</span></td><td>not re-read</td></tr>
+<tr><td>E11</td><td>Katz–Mazur and Deligne–Rapoport (CL's [21]; including the compatibility of coarse moduli with base change, Cor 6.10, and Props 6.7/6.9 on the fibre at p), Néron-model exactness, comparison theorems, CL Appendix A (Prop A.7, cited in the proof of Thm 4.6), CL's order-of-vanishing computation (4.8)</td><td><span class="tag t-cls">IMPORTED</span> through CL</td><td>this session: Thm 4.6/4.17/4.18 statements and the 4.18 proof read; Lemmas 4.13–4.15 partly; Appendix A and (4.8) not re-derived. (v13 D10 records an earlier fuller reading on 30 Nov; no new claim is made here beyond what this session read.)</td></tr>
+<tr><td>E17</td><td>Skolem–Noether; classification of quaternion algebras by ramification (Voight 14.6.1); Eichler–Shimura relation (proved in CL Thm 3.7); comparison/base-change theorems (Milne 20.4, 21.1; Silverman III.8.2)</td><td><span class="tag t-cls">IMPORTED</span></td><td>textbook / CL</td></tr>
+<tr><td>E18</td><td>v13 D6 ("an endomorphism killing E[r] factors through [r]", unrefereed addendum)</td><td>superseded</td><td>no longer used: replaced by the simplicity argument of Ch 4.3</td></tr>
+<tr><td>E19</td><td>CL Proposition A.7 and equation (4.8) (order-of-vanishing computation)</td><td><span class="tag t-cls">IMPORTED</span>; read in GS-EULER-19 by a same-family reader, found characteristic-free</td><td>Appendix A uses norms only; (4.8) uses ramification index = stabiliser order, valid in any characteristic; for H = scalars, Aut(E,φ) = {±1} at every vertex so the action is free modulo ±1</td></tr>
+<tr><td>E20</td><td><b>GAP</b>: CL's proof rigidifies with level 3N and needs ℓ ∤ 3N, p ∤ 3N, while Def 1.3 assumes only p, ℓ ∤ N. For ℓ = 3 (a prime ≡ 3 mod 4 that can divide m) the rigidification as written is undefined.</td><td><span class="tag t-pend">OPEN</span></td><td>Plausible fix: use an auxiliary rigidifying level M ≥ 3 coprime to pℓN (Katz–Mazur 4.7.2 holds for any M ≥ 3); not verified by me or by a specialist. For ℓ ≠ 3 the issue does not arise</td></tr>
+<tr><td>E16</td><td>deg ι(a) = nrd(a), dual = conjugate; Weil pairing bilinear alternating, w(φ₀g) = e₀<sup>det g</sup>; CL Prop 2.3.2 (w ↦ w<sup>ℓ</sup>); rigidity of torsion</td><td><span class="tag t-cls">IMPORTED</span></td><td>v13 D2, D5; Voight, Silverman, CL</td></tr>
+<tr><td>E12</td><td>Lemma S, Proposition P, ramified identity, §8 constants</td><td><span class="tag t-hh">PROVED</span> + <span class="tag t-our">COMPUTED</span></td><td>Ch 2, 5, 7; e2e test of 1,051 reduced n</td></tr>
+<tr><td>E13</td><td>Finite range 2 ≤ n &lt; 2²⁴</td><td><span class="tag t-hh">PROVED</span> for the lemma and covering logic; <span class="tag t-our">COMPUTED</span> for the sieve run; proof object (Lean <code>EDcert.euler_finite_k</code>) reported, not re-read: <span class="tag t-pend">OPEN</span></td><td>Ch 8</td></tr>
+<tr><td>E14</td><td>Independent mathematical review</td><td><span class="tag t-pend">OPEN</span></td><td>no human specialist yet; one same-family reader (§9.3)</td></tr>
+<tr><td>E15</td><td>Unconditional Lean RPEigenAll; L9 receipts</td><td><span class="tag t-pend">OPEN</span> (certification)</td><td>Ch 10; separate from classical closure</td></tr></table>
+<h2>9.3 Independent closure audit</h2>
+<p>A separate reader (a subagent of the same model family, <b>not a human specialist</b>) was given Chapters 3–5 and 7–9, the recovered CL text and v13 and asked to find errors, gaps and over-claims. It did not read Chapters 1, 2, 6 and did not rerun the scripts. Its findings and what was done:</p>
+<table><tr><th>finding</th><th>response</th></tr>
+<tr><td>No mathematical error found in Ch 3–5, 7–8; chain from Euler's statement to CL Thm 2.3.8 holds together</td><td>recorded; not a substitute for specialist review</td></tr>
+<tr><td>Maximality of 𝓗 at 2 only asserted; Deuring's maximality not needed (order containing a maximal order); rigidity for the E[7] receipt; mass formula for uniqueness</td><td>fixed in Ch 4.3</td></tr>
+<tr><td>"Only ±1 reduces to a scalar" supported only by receipts</td><td>proof added (Ch 4.1): ū has reduction c·Id, so r² | 4 − t²</td></tr>
+<tr><td>S<sub>ℓ</sub> overloaded; right-ideal vs left-unit partitions; A = Aᵀ direct proof; transpose convention</td><td>fixed in Ch 5.2 (renamed 𝓠<sub>ℓ</sub>)</td></tr>
+<tr><td>Rem 1.16 says "over 𝔽₂"; Prop 1.12 over-claim about p = 2</td><td>note added; Prop 1.12 claim withdrawn (also from v13 §6.8(i): v13 is frozen and is not edited; this chapter supersedes that sentence)</td></tr>
+<tr><td>Weil-for-curves: sound; A_{𝔽<sub>ℓ</sub>} is a subvariety by Def 4.11 and good reduction</td><td>sentence added to Ch 5.4; strictness not load-bearing for Lemma S and Proposition P (≤ 2√ℓ suffices)</td></tr>
+<tr><td>JNT pages for Rem 1.16 (145), Prop 2.2.2 (148); tag "COMPUTED (read…)" misuse</td><td>fixed</td></tr>
+<tr><td>A(t) check over integers only</td><td>note added in Ch 7</td></tr>
+<tr><td>E13 "PROVED + COMPUTED" vs Lean proof object open; 9.1 lacked "modulo imports"; register omitted deg = nrd, Weil pairing, Prop 2.3.2, maximality; read/not-read statements disagree with v13 D10 (Thm 4.6, App. A)</td><td>E13 restated; 9.1 qualified; E16 added; E11 restated to what this session read and flags the disagreement with v13 D10 as unresolved</td></tr></table>
+
+<h2>9.4 Closure checklist (what each box rests on)</h2>
+<table><tr><th>item</th><th>state</th><th>receipt</th></tr>
+<tr><td>characteristic-two graph identification</td><td>complete as an argument + receipts; explicit isogeny matrices on E₀ not machine-checked</td><td><code>endo_char2.py</code>, <code>quat_graph.py</code></td></tr>
+<tr><td>CL proof path and hypotheses</td><td>statements verified in the PDFs; internals read, imports not opened</td><td>PDF hashes (Ch 5)</td></tr>
+<tr><td>Theorem A</td><td>derived from CL 2.3.8</td><td>Ch 5</td></tr>
+<tr><td>analytic range</td><td>exact rational reproduction</td><td><code>ch7_analytic.py</code></td></tr>
+<tr><td>finite certificate</td><td>rerun; 0 uncovered of 4,194,304</td><td><code>finite_range.py</code></td></tr>
+<tr><td>theorem assembly</td><td>9.1</td><td>—</td></tr>
+<tr><td>independent review</td><td>OPEN (external)</td><td>—</td></tr></table>
+<h2>9.5 Verdict</h2>
+<p><b>Verdict (revised in GS-EULER-19): 2 — classical proof complete modulo imported theorems and conditional on one explicitly stated lemma: CL Theorem 2.3.8 for the Hecke prime ℓ = 3 (item E20; the published proof rigidifies at level 3N). For every other ℓ ≡ 3 mod 4 the verdict would be 1 (complete modulo imports, subject to external peer review). The qualifications below are the remaining gaps.</b></p>
+<ol>
+<li><b>No independent human review.</b> The only independent reader is the same model family. Item 7 of the closure checklist stays unchecked.</li>
+<li><b>Imports not re-derived:</b> Jacobi; Deuring (End is a rank-4 order; mass formula); Skolem–Noether; CL Theorem 2.3.8 = 4.18 including its Katz–Mazur, Néron-model, comparison-theorem and Appendix A inputs; Weil's Riemann hypothesis for curves. Hypotheses of Theorem 2.3.8 are checked at statement level (p = 2, N = r, ℓ odd ≠ r, H = scalars); the characteristic-two applicability of the internals (v13 §6.8 ii, v) rests on CL's own statements and on our reading of the rigidification step.</li>
+<li><b>Weil versus Deligne</b> is our reading (degree-one cohomology, curve case); CL cite Deligne. A specialist should confirm.</li>
+<li><b>Explicit isogeny matrices</b> for E₀ over 𝔽₂¹² were not machine-checked (only automorphisms and the group ρ₇(Aut)). The edge identification is a theorem via End = 𝓗, not a computation.</li>
+<li><b>r = 7 explicit receipts do not prove the general statement</b>: the proofs for all odd r use 𝓗/r𝓗 ≅ M₂(𝔽<sub>r</sub>), simplicity, and CL; the receipts (r = 7, 11, 19 on the quaternionic side; r = 7 on the curve side) are consistency checks.</li>
+<li><b>Source-reading discrepancy.</b> v13 D10 says Thm 4.6, Lemmas 4.13–4.15 and Appendix A were read on 30 Nov; this session re-read the statements of 3.7, 3.8, 4.6, 4.17, 4.18 and the proof of 4.18 but not Appendix A or (4.8). The discrepancy is recorded, not resolved.</li>
+<li><b>Finite range:</b> the script reproduces the certificate and the direct check to 2¹⁶ is independent of the sieve lemma, but the proof object is the Lean lemma <code>EDcert.euler_finite_k</code> (reported, receipts not re-read).</li>
+<li><b>Chapters 1, 2 and 6 were not re-audited by the separate reader</b>; Proposition P and the ramified identity rest on v13 §§3.5, 4 and on Notes O–P (brute-force and end-to-end tests).</li>
+<li><b>New gap (E20):</b> CL's rigidification at level 3N is undefined for ℓ = 3. Theorem A for ℓ = 3 (needed when 3 | m) depends on an unverified fix (auxiliary level M ≥ 3 coprime to 2ℓr). Every other ℓ ≡ 3 mod 4 is unaffected. Also: base-change compatibility of the coarse moduli space at p = 2 rests on [21, Cor 6.10] (Katz–Mazur/Deligne–Rapoport), not opened; for H = scalars the group acts freely modulo ±1 so it follows from étale descent, by the reader's argument, not a specialist's.</li></ol>
+<p>This is a statement about the classical derivation only. End-to-end Lean certification remains <b>pending</b> (Chapter 10).</p>
+
+<h2>9.6 Reproducibility manifest</h2>
+<table><tr><th>file</th><th>SHA-256 (first 16)</th></tr><tr><td><code>gs17/endo_char2.py</code></td><td><code>2915276e6193c8ff…</code></td></tr><tr><td><code>gs17/finite_range.py</code></td><td><code>20da0c3336ff5128…</code></td></tr><tr><td><code>gs17/out/endo_char2.out</code></td><td><code>6c9de47d17a493e0…</code></td></tr><tr><td><code>gs17/out/finite_range.out</code></td><td><code>f232c633d763bc11…</code></td></tr><tr><td><code>gs17/out/quat_graph.out</code></td><td><code>acb3e34ce1767e2d…</code></td></tr><tr><td><code>gs17/quat_graph.py</code></td><td><code>37a64fb2440451d4…</code></td></tr><tr><td><code>gs18/ch3_hurwitz.py</code></td><td><code>3a2e3b2c1f2296cf…</code></td></tr><tr><td><code>gs18/ch7_analytic.py</code></td><td><code>6b7a757ca89d042a…</code></td></tr><tr><td><code>gs18/exceptional.py</code></td><td><code>9a5b434463448f37…</code></td></tr><tr><td><code>gs18/out/ch3_hurwitz.out</code></td><td><code>f6b52a30aeed4066…</code></td></tr><tr><td><code>gs18/out/ch7_analytic.out</code></td><td><code>e2cbd701927f5abc…</code></td></tr><tr><td><code>gs18/out/exceptional.out</code></td><td><code>d922884a2449ce76…</code></td></tr></table>
+<footer>G6 LLC · Pablo Nogueira Grossi · draft prepared with Claude · candidate, not peer reviewed, no priority claimed · styling after the Principia Orthogona palette (void #04040a, gold #c9a84c, teal #0abab5), page-local, no site or repository change.</footer></main>
+<script>const D={};const $=id=>document.getElementById(id);
+function sigma(m){let s=0;for(let d=1;d<=m;d++)if(m%d===0)s+=d;return s}
+function tauf(m){let s=0;for(let d=1;d<=m;d++)if(m%d===0)s++;return s}
+function factor(n){const f={};let x=n;for(let p=2;p*p<=x;p++)while(x%p===0){f[p]=(f[p]||0)+1;x/=p}if(x>1)f[x]=(f[x]||0)+1;return f}
+function inA(a){if(a<1)return false;const f=factor(a);return Object.keys(f).every(p=>p%4===1)}
+function fstr(n){const f=factor(n),k=Object.keys(f);return k.length?k.map(p=>f[p]>1?p+'^'+f[p]:p).join('·'):'1'}
+function qmulD(a,b){return[(a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3])/2,(a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2])/2,(a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1])/2,(a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0])/2]}
+function hurwJS(m){const T=4*m,R=Math.floor(Math.sqrt(T)),out=[];for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++)for(let c=-R;c<=R;c++){const r=T-a*a-b*b-c*c;if(r<0)continue;const d=Math.round(Math.sqrt(r));if(d*d!==r)continue;for(const e of(d===0?[0]:[d,-d])){const s=[a,b,c,e];if(s.every(x=>(x&1)===(a&1)))out.push(s)}}return out}
+const fmtH=c=>'('+c.map(x=>x%2?x+'/2':x/2).join(', ')+')';
+function rot(v,i,j,t){const c=Math.cos(t),s=Math.sin(t),a=v[i],b=v[j];v[i]=a*c-b*s;v[j]=a*s+b*c}
+// 4D viewer: pts=[{c:[doubled],col,r,hi}], edges=[[i,j]]
+function Viewer(cv,sl,scaleFn){this.cv=cv;this.cx=cv.getContext('2d');this.sl=sl;this.pts=[];this.edges=[];this.scale=scaleFn||(()=>170);this.spin=false;let drag=null;const self=this;
+ this.draw=function(){const cx=this.cx,W=cv.width,H=cv.height;cx.clearRect(0,0,W,H);const a=this.sl.map(i=>$(i).value/100);const sc=170/(this.rad||1);
+  const P=this.pts.map(p=>{const v=p.c.map(x=>x/2);rot(v,0,3,a[0]);rot(v,1,3,a[1]);rot(v,2,3,a[2]);rot(v,2,1,.35);const w=3/(3-v[3]/ (this.rad||1)*0.9);return{x:W/2+v[0]*w*sc,y:H/2-v[1]*w*sc,w:w,z:v[2]}});
+  cx.lineWidth=1;for(const[i,j]of this.edges){cx.strokeStyle='rgba(201,168,76,.28)';cx.beginPath();cx.moveTo(P[i].x,P[i].y);cx.lineTo(P[j].x,P[j].y);cx.stroke()}
+  const order=this.pts.map((_,i)=>i).sort((i,j)=>P[i].z-P[j].z);
+  for(const i of order){const p=this.pts[i];cx.fillStyle=p.col;cx.globalAlpha=p.hi?1:(p.dim?.55:.9);cx.beginPath();cx.arc(P[i].x,P[i].y,(p.r||3)*P[i].w*(p.hi?1.7:1),0,7);cx.fill();if(p.ring){cx.globalAlpha=1;cx.strokeStyle=p.ring;cx.lineWidth=2;cx.beginPath();cx.arc(P[i].x,P[i].y,((p.r||3)+4)*P[i].w,0,7);cx.stroke()}}cx.globalAlpha=1};
+ this.sl.forEach(i=>$(i).oninput=()=>this.draw());
+ cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=()=>drag=null;
+ cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY];const A=$(this.sl[0]),B=$(this.sl[1]);A.value=(+A.value+dx+628)%628;B.value=(+B.value+dy+628)%628;self.draw()};
+ this.loop=function(){if(!self.spin)return;const A=$(self.sl[0]),B=$(self.sl[1]);A.value=(+A.value+2)%628;B.value=(+B.value+1)%628;self.draw();requestAnimationFrame(self.loop)}}
+// circular graph
+function drawGraph(svg,adj,o){const n=adj.length,R=o.R||215,C=o.C||260;const pt=i=>[C+R*Math.cos(2*Math.PI*i/n-Math.PI/2),C+R*Math.sin(2*Math.PI*i/n-Math.PI/2)];let h='';
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(adj[i][j]){const on=o.edgeOn&&o.edgeOn(i,j);h+=`<line x1="${pt(i)[0].toFixed(1)}" y1="${pt(i)[1].toFixed(1)}" x2="${pt(j)[0].toFixed(1)}" y2="${pt(j)[1].toFixed(1)}" stroke="${on?'#ff6b6b':'#c9a84c'}" stroke-opacity="${on?1:.22}" stroke-width="${on?3:1}"/>`}
+ for(let i=0;i<n;i++){const[x,y]=pt(i);const fill=o.fill(i),ring=o.ring&&o.ring(i);if(ring)h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="none" stroke="${ring}" stroke-width="2"/>`;h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${o.r?o.r(i):8}" fill="${fill}"/>`;if(o.label&&o.label(i))h+=`<text x="${(x+(x>C?16:-16)).toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="11" fill="#e8e4d8" font-family="Courier New" text-anchor="${x>C?'start':'end'}">${o.label(i)}</text>`}
+ svg.innerHTML=h}
+function vcol(v,n){return `hsl(${Math.round(v*360/n)},70%,62%)`}
+
+</script></body></html>

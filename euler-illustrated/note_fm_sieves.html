@@ -1,0 +1,288 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Research Note FM — The Geometry of Arithmetic Information</title><style>:root{--void:#04040a;--surface:#0c0d14;--card:#0f1019;--gold:#c9a84c;--teal:#0abab5;--amber:#f59e0b;--text:#e8e4d8;--dim:#8a8570;--rule:rgba(201,168,76,.18);--navy:#1a2744;--c:#60a5fa;--k:#a78bfa;--f:#f472b6;--u:#34d399;--red:#ff6b6b}
+*{box-sizing:border-box}html{background:var(--void)}
+body{margin:0;background:var(--void);color:var(--text);font:18px/1.65 Georgia,serif}
+nav.top{position:sticky;top:0;z-index:6;background:rgba(4,4,10,.96);border-bottom:1px solid var(--rule);padding:8px 16px;font:11px/1.4 "Courier New",monospace;letter-spacing:.06em;display:flex;flex-wrap:wrap;gap:6px 16px}
+nav.top a{color:var(--gold);text-decoration:none}nav.top .sp{flex:1}
+.pend{background:#3a0f12;color:#ffb4b4;border-bottom:1px solid #7a2a2a;padding:8px 16px;font:12px/1.5 "Courier New",monospace}
+.pend b{color:#fff}
+main{max-width:780px;margin:0 auto;padding:12px 16px 90px}
+h1{font-weight:400;color:var(--gold);font-size:2.1rem;line-height:1.2;margin:.5em 0 .2em}
+h2{font-weight:400;color:var(--gold);font-size:1.4rem;margin:2.2em 0 .5em;border-top:1px solid var(--rule);padding-top:.8em}
+h3{font-weight:400;color:var(--teal);font-size:1.1rem;margin:1.4em 0 .3em}
+.kick{font:11px/1.4 "Courier New",monospace;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+a{color:var(--teal)}code,.mono,pre{font-family:"Courier New",monospace;font-size:.84em}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin:14px 0}
+.tag{display:inline-block;font:700 10px/1 "Courier New",monospace;letter-spacing:.06em;padding:3px 6px;border-radius:2px;margin-right:4px;vertical-align:1px;color:#04040a}
+.t-cls{background:#7aa7d6}.t-hh{background:var(--amber)}.t-cl{background:#b0b0b8}.t-our{background:var(--u)}.t-pend{background:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:10px 0}th,td{border:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}th{background:var(--surface);color:var(--gold);font-weight:400}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ctl{font:12px "Courier New",monospace;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0;color:var(--dim)}
+input[type=number],select{background:var(--surface);color:var(--text);border:1px solid var(--rule);border-radius:3px;padding:4px;font:inherit;width:96px}select{width:auto}
+button{font:12px "Courier New",monospace;padding:5px 10px;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:3px;cursor:pointer}button:hover{background:rgba(201,168,76,.12)}
+canvas,svg{max-width:100%;height:auto;display:block;background:var(--surface);border-radius:4px}
+.small{font-size:.85rem;color:var(--dim)}.ok{color:var(--u)}.bad{color:var(--red)}.gold{color:var(--gold)}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}
+.strip div{border:1px solid var(--rule);background:var(--card);padding:8px;font:11px/1.4 "Courier New",monospace;color:var(--dim);position:relative}
+.strip div b{display:block;color:var(--gold);font-weight:400;margin-bottom:3px}
+.strip div.on{border-color:var(--gold)}
+@media(max-width:620px){.strip{grid-template-columns:1fr 1fr}}
+.stage{border-left:3px solid var(--gold);padding:2px 12px;margin:8px 0;background:rgba(201,168,76,.05)}
+.stage .mono{display:block}
+details{margin:12px 0}summary{cursor:pointer;color:var(--gold);font:12px "Courier New",monospace}
+pre{background:var(--surface);border:1px solid var(--rule);padding:10px;overflow:auto;max-height:420px;color:#cfcab8}
+footer{margin-top:3em;border-top:1px solid var(--rule);padding-top:1em;font:11px/1.6 "Courier New",monospace;color:var(--dim)}
+@media(max-width:700px){table{display:block;overflow-x:auto}}</style></head><body>
+<nav class="top"><span>PRINCIPIA ORTHOGONA · BOOK VII</span><a href="index.html">Contents</a><a href="ch0.html">Ch 0 Missing Lemma</a><a href="ch1.html">Ch 1 Correspondence</a><a href="ch2.html">Ch 2 Sieve</a><a href="ch6.html">Ch 6 Bound</a><a href="ch11.html">Ch 11 Hurwitz geometry</a><a href="ch12.html">Ch 12 Dynamics</a><a href="ch13.html">Ch 13 Spectra</a><a href="ch14.html">Ch 14 CM and 3</a><a href="ch15.html">Ch 15 Limits</a><a href="ch16.html">Ch 16 Information</a><a href="ch17.html">Ch 17 Euler to Weil</a><a href="ch18.html">Ch 18 Beyond</a><a href="ch19.html">Ch 19 Spectral limits</a><a href="ch20.html">Ch 20 Closed walks</a><a href="ch21.html">Ch 21 Zeta</a><a href="ch22.html">Ch 22 Symmetry</a><a href="ch23.html">Ch 23 Modular forms</a><a href="ch24.html">Ch 24 Frobenius</a><a href="ch25.html">Ch 25 Obstructions</a><a href="ch26.html">Ch 26 Discovery</a><a href="ch27.html">Ch 27 Hex complex</a><a href="ch28.html">Ch 28 Homology & reps</a><a href="ch29.html">Ch 29 Isoperimetry</a><a href="ch30.html">Ch 30 Thermal mobility</a><a href="ch31.html">Ch 31 Competing flows</a><a href="ch32.html">Ch 32 Saturn</a><a href="ch33.html">Ch 33 Phase separation</a><a href="ch34.html">Ch 34 Orthogenesis</a><a href="ch35.html">Ch 35 Exact spectra</a><a href="ch36.html">Ch 36 Equivariant H₂</a><a href="ch37.html">Ch 37 Hodge spectra</a><a href="ch38.html">Ch 38 Harmonic modes</a><a href="ch39.html">Ch 39 Other complexes</a><a href="ch40.html">Ch 40 Variational selection</a><a href="ch41.html">Ch 41 Exceptional eigenspace</a><a href="ch42.html">Ch 42 Global optimum</a><a href="conclusion.html">Conclusion</a><a href="note_dietmann_elsholtz.html">Note A</a><a href="note_power_free.html">Note B</a><a href="note_quadric.html">Note C</a><a href="note_sieve.html">Note D</a><a href="note_spectral.html">Note E</a><a href="note_ramified.html">Note F</a><a href="note_automorphic.html">Note G</a><a href="note_ramanujan.html">Note H</a><a href="note_fm_sieves.html">Note FM</a><span class="sp"></span><span>REVIEW DRAFT · NOT PUBLISHED</span></nav>
+<div class="pend"><b>FORMAL CERTIFICATION: PENDING.</b> Lean chain conditional on <code>EDd6.RPEigenAll</code> (stated; unconditional proof pending). Euler L9 build running, uncertified. 1 Dec 2026.</div>
+<main><div class="kick">Research Note · GS-EULER-11 · supplementary illustrated chapter · first draft</div>
+<h1>The Geometry of Arithmetic Information: Optimal Sieves and Global Obstructions</h1>
+<p>Tags: <span class="tag t-cls">SOURCE</span> stated in Ford–Maynard (read, proof not audited unless said), <span class="tag t-our">COMPUTED</span> my scripts, <span class="tag t-hh">PROVED</span> short argument given here, <span class="tag t-pend">OPEN</span>. Nothing here changes Proposition P, v13, Note H, the Lean chain or the Vultr build; nothing is published or deployed. Formal certification stays pending. <b>No Ford–Maynard theorem is applied to the Euler problem.</b> Their setting (a sequence on (x/2, x] and a sum over primes) is different from ours (a finite population and a union of exclusion sets). What is adapted is the <i>question</i>: what is the strongest conclusion the information in hand can support, and what is the smallest additional information that would change it.</p>
+
+<h2>0. Verdict</h2>
+<p><b>Sources.</b> You said the ten most recent downloads are the ones to use. I used them: Ford–Maynard (arXiv 2407.14368v1, 107 pages, the primary source here), Harman Ch. 1 (s8585.pdf, 24 pages), Kumchev's Weihai lectures (18 pages), Richert's lectures (earlier notes), and the five automorphic sources already used in Note H. The tenth, Witthaus on the mod-<i>p</i> representations of the metaplectic cover of GL₂(Q<sub>p</sub>), I identified from its abstract; it has no use in this note and I did not read it further. The register is in §1.</p>
+<p><b>Ford–Maynard, reproduced.</b> I re-computed their Theorem 2.6 integral (C⁻(5/7, 2/7, 1/7) = 0.921482375…, paper 0.9214823…, Harman 0.9041), the leading-order loss (1−C⁻)/(θ−¼)² → 64 (63.92 at θ−¼ = 10⁻³), the Theorem 2.7(a) value 0.3621718… at ν = 1/5, the criteria (A1), (A2), (B) on all eight rows of their Table 1 (matches the paper: rows 1, 2, 7 satisfy both, the other five fail (A1) and satisfy (A2)), and the two Figure 1 corners they name (γ = 11/20: (B) fails; γ = 2/3: (B) holds). I did not reproduce Theorem 2.7(b),(c) (0.1663 and 0.1616), and I did not audit the proofs of §§5, 7.1–7.2, 8–11.</p>
+<p><b>Euler adaptation, result.</b> With only single-prime exclusion bounds, the optimum of the exclusion-signature linear program is exactly the union bound (Theorem L below, exact rational certificates). So the sieve certificate and the obstruction certificate coincide: the information in Proposition P either gives a positive survivor count or admits an abstract distribution with no survivors, and the switch is at ΣU = 1. Upper bounds on pair intersections cannot help. Only <b>lower</b> bounds on overlaps (Hunter–Worsley) or <b>sharper marginals</b> can. On the 290-integer sample of Note E, 96% of the slack between the survivor count and the Prop P certificate is marginal looseness, not union-step looseness. The most concrete lead is the prime p = 3, where the exact marginal is 1/3 of |R<sub>mix</sub>| for every sampled m ≡ 2 (mod 3), against the 1/2 used by the certificate. That is a computed observation, not a theorem (O-P3).</p>
+<p><b>What this does not do.</b> It does not touch the open item of the Euler project, which is Proposition P itself (the spectral lemma). The thresholds 41⁴ and 21⁴ only decide how large the finite exact verification has to be; the finite range below 64⁴ is already covered by the exact certificate. Any threshold improvement below is an efficiency statement.</p>
+
+<h2>1. Source-reading register</h2>
+<table>
+<tr><th>Source</th><th>Status</th><th>What was read</th><th>Not read / not claimed</th></tr>
+<tr><td>Ford–Maynard, <i>On the theory of prime-producing sieves</i>, arXiv:2407.14368v1, 107 pp.</td><td>OBTAINED (Downloads, 1.48 MB), text extracted</td><td>Abstract; §1 (hypotheses (I), (II)); §2 (Theorems 2.1–2.7 with quantifiers); §3 outline; §4.1–4.3 (Defs 4.1–4.9, (b.1), (b.2), Props 4.10–4.11, reductions (4.3), (4.4)); §4.4 examples, Theorems 4.12–4.13, Cor. 4.14, Lemma 4.15 and its proof, and the statement of Thm 4.16; §6 opening, Defs 6.1–6.2, Theorems 6.3, 6.4; §7 opening, (7.1), Defs 7.1–7.2, Theorems 7.3, 7.4, Cor. 7.5</td><td>Proofs in §5, 6.1–6.2, 7.1–7.2; §8 proofs (only the statements of 2.6, 2.7 and my numerical reproduction); §§9–11 proofs; Figure 1 image itself (I compared text-stated corners only)</td></tr>
+<tr><td>Harman, <i>Prime-Detecting Sieves</i>, Ch. 1 (s8585.pdf, 24 pp.)</td><td>OBTAINED; Princeton UP copyright page, bibliographic identification from the text itself</td><td>§1.4 Buchstab function, identity (1.4.13), the delay-differential equation, (1.4.14)–(1.4.16); §1.5 Brun/Selberg/Rosser–Iwaniec; §1.6 Type I/II, (1.6.1), (1.6.2); Exercises 1–3</td><td>The Appendix (error terms); the chapter's later numbering. Only Ch. 1 is in hand.</td></tr>
+<tr><td>Kumchev, <i>Exponential sums, prime-detecting sieves, and their applications</i>, Weihai 2011, 18 pp.</td><td>OBTAINED</td><td>Lecture 1 headings; the Vaughan-identity range statement (Type I M ≤ X<sup>1−θ</sup>, Type II X<sup>θ</sup> ≤ M ≤ X<sup>1−θ</sup>; fails for θ > ¼)</td><td>Lectures 2 onward not read line by line</td></tr>
+<tr><td>Richert, <i>Lectures on sieve methods</i></td><td>OBTAINED (earlier)</td><td>As recorded in Note E</td><td>Proofs not audited</td></tr>
+<tr><td>Witthaus, mod-p representations of the metaplectic cover of GL₂(Q<sub>p</sub>), manuscripta math. 176 (2025) 7, 74 pp.</td><td>OBTAINED</td><td>Title, abstract, contents only</td><td>Not used here</td></tr>
+</table>
+<p>Cross-check from two independent sources: Kumchev's Lecture 1 says Vaughan's identity works for the Harman family when θ &lt; ¼ and stops at θ = ¼; Ford–Maynard state C<sup>±</sup>(P<sub>θ</sub>) = 1 for θ ≤ ¼ (from their Theorem 2.2) and then a positive loss, 64(θ−¼)², above it. These agree.</p>
+
+<h2>2. The source mathematics, as stated</h2>
+<h3>2.1 Hypotheses</h3>
+<p><b>(I)</b> Σ<sub>m≤x^γ</sub> τ<sup>B</sup>(m) max<sub>I</sub> |Σ<sub>n∈I, x/2&lt;mn≤x</sub> w<sub>mn</sub>| ≤ x/log<sup>B</sup>x. <b>(II)</b> |Σ ξ<sub>m</sub>κ<sub>n</sub>w<sub>mn</sub>| ≤ x/log<sup>B</sup>x over (x/2)<sup>θ</sup> &lt; m ≤ x<sup>θ+ν</sup>, |ξ<sub>m</sub>| ≤ τ<sup>B</sup>(m), |κ<sub>n</sub>| ≤ τ<sup>B</sup>(n). <b>(w)</b> Σ|w<sub>n</sub>|τ(n) ≤ x(log x)<sup>ϖ</sup> and w<sub>n</sub> ≥ −x<sup>ν/10</sup>. Here w<sub>n</sub> = a<sub>n</sub> − b<sub>n</sub> with a<sub>n</sub>, b<sub>n</sub> ≥ 0 supported on (x/2, x]. <b>(b.1)</b> Σ<sub>p</sub> b<sub>p</sub> ≥ x/(log x)<sup>ϖ</sup>. <b>(b.2)</b> a generalised prime number theorem for b<sub>n</sub> on convex Lipschitz test regions inside C(R(P)) with error ≤ 1/B. Parameters: 0 &lt; γ &lt; 1, 0 ≤ θ &lt; ½, 0 &lt; ν ≤ 1−θ. C⁻(P) and C⁺(P) are the best constants in (C⁻ + o(1))Σb<sub>p</sub> ≤ Σa<sub>p</sub> ≤ (C⁺ + o(1))Σb<sub>p</sub> over all admissible pairs (Defs 4.7, 4.8).</p>
+<h3>2.2 The fundamental region</h3>
+<p>For a vector x = (x₁,…,x<sub>k</sub>), a subsum is Σ<sub>i∈A</sub>x<sub>i</sub>. <b>R(P)</b> is the set of vectors of any dimension, components in (0, 1−γ), summing to 1, with <b>no proper subsum in [θ, θ+ν]</b> (Def. 4.3). A coagulation joins components; a fragmentation is the reverse (Def. 4.5). C(R) is the set of all coagulations of vectors of R. The map n ↦ v(n) = (log p₁/log n, …, log p<sub>k</sub>/log n) sends an integer to the point of its simplex; (I) removes components ≥ 1−γ and (II) removes vectors with a subsum in the window.</p>
+<h3>2.3 Theorems</h3>
+<table>
+<tr><th>Thm</th><th>Statement as I read it</th><th>Quantifiers and caveats</th></tr>
+<tr><td>2.1</td><td>For every γ &lt; 1 there is ν₀(γ) &gt; 0 such that if ν ≤ ν₀, then for large x there is a bounded non-negative a<sub>n</sub> with w<sub>n</sub> = a<sub>n</sub>−1 satisfying (I), (II) and a<sub>p</sub> = 0 for all primes. So C⁻ = 0.</td><td>b<sub>n</sub> = 1; for all θ; existence only, ν₀ not explicit here. Type I information alone never suffices (Selberg's example a<sub>n</sub> = 1+λ(n)).</td></tr>
+<tr><td>2.2</td><td>For P in Q (2.1): with M = ⌊1/(1−γ)⌋, (A1) ∀n ≥ M+1 ∃a ∈ N: a/n ∈ [θ, θ+ν]; (A2) ∃h ∈ N: h(1−γ) ∈ [θ, θ+ν] ∪ [1−θ−ν, 1−θ]. Both hold ⇔ R(P) empty ⇔ C⁻ = C⁺ = 1; if either fails there is δ &gt; 0 and bounded sequences with Σa⁻<sub>p</sub> ≤ (1−δ)Σ1 and Σa⁺<sub>p</sub> ≥ (1+δ)Σ1.</td><td>a ∈ N means a ≥ 1 (my first implementation allowed a = 0 and wrongly passed the row ν = 1/5, θ = 0 until corrected). (A1) need only be checked for n &lt; 1/ν; (A2) for h ≤ M+1. Thm 4.13 gives the geometry: (A1) fails iff some point (1/n,…,1/n) lies in R(P); (A2) fails iff (1−γ,…,1−γ, 1−M(1−γ)) lies in R(P).</td></tr>
+<tr><td>2.3</td><td>On A* (boundary of A, γ &gt; ½) with (B): ∃h: h(1−γ) ∈ [θ, θ+ν) ∪ [1−θ−ν, 1−θ): if θ = 0 or (B) holds, C<sup>±</sup>(P<sub>ε</sub>) = 1 + O(ε); if θ &gt; 0 and (B) fails, sup C⁻(P<sub>ε</sub>) &lt; 1 &lt; inf C⁺(P<sub>ε</sub>).</td><td>P<sub>ε</sub> = (γ−ε, θ+ε, ν−2ε). Finite jump at certain boundary points, from an arbitrarily small weakening. Lemma 4.15: for P ∈ A*, γ &gt; ½, (B) holds iff (γ−ε, θ, ν) ∈ A* for some ε &gt; 0, so the jumps occur exactly where decreasing γ leaves A.</td></tr>
+<tr><td>2.4, 2.5</td><td>At γ = ½ on A*₂, C⁻(P<sub>ε</sub>) = 0; with divisor-bounded w<sub>n</sub> (|w<sub>n</sub>| ≤ τ<sup>ϱ</sup>) the bounded constants C<sup>±</sup><sub>bd</sub> are continuous in ε when θ = 0, 1/3 ≤ ν &lt; ½.</td><td>Counterexamples take values ≫ 1/ε; divisor-boundedness restores continuity in this family only (2.5).</td></tr>
+<tr><td>2.6</td><td>For ¼ &lt; θ ≤ 2/7: C⁻(1−θ, θ, 1−3θ) = 1 − 2∫∫<sub>1−3θ≤β₁≤β₂≤θ, β₁+β₂≥½</sub> dβ₁dβ₂/(β₁β₂(1−β₁−β₂)) = 1 − 2∫<sub>1−2θ</sub><sup>1/2</sup> log(θ/(1−θ−α))/(α(1−α)) dα.</td><td>1−C⁻ = 64(θ−¼)² + O((θ−¼)³); Harman had 80. C⁻(5/7, 2/7, 1/7) = 0.9214823…</td></tr>
+<tr><td>2.7</td><td>For 1/5 ≤ ν &lt; 1/3, C⁻(½, 0, ν) = lim C⁻<sub>bd</sub> = 1 − 2∫∫∫<sub>ν≤β₁≤β₂≤β₃≤½, Σβ=1</sub> dβ₁dβ₂/(β₁β₂β₃). Also C⁻ &gt; 0 for ν ≥ 0.1663 and C⁻ = 0 at ν = 0.1616.</td><td>C⁻(½, 0, 1/5) = 0.362…; threshold for positivity lies in [0.1616, 0.1663].</td></tr>
+<tr><td>6.3</td><td>For f ∈ F<sub>η</sub> (symmetric, supported on C(R), components ≥ η, finite sum of Lipschitz polytope pieces, satisfying the Type-I relation (6.2)) and f ≥ −1: C⁻(P) ≤ 1 + f(1) ≤ C⁺(P), and the same for C<sub>bd</sub> for large ϱ. The sequences have b<sub>n</sub> = 1 and a<sub>n</sub> bounded.</td><td>(a) is the construction: w<sub>p</sub> = z with |z−f(1)| ≤ δ and w<sub>n</sub> ≥ min(0, min<sub>dim u≥2</sub> f(u) − δ) on composites. (II) holds trivially because w is supported away from the window; all the work is (I).</td></tr>
+<tr><td>7.3</td><td>P ∈ Q₀, R non-empty, g ∈ G₁ (supported on G₁, bounded, piecewise C¹ on polytopes) with g(∅) = 1. (a) If (1⋆g)(x) ≤ 0 on H(P) then C⁻ ≥ 1 + Σ<sub>k=2</sub><sup>⌊1/ν⌋</sup>∫…∫<sub>H∩R<sup>k</sup>, x₁≤…≤x<sub>k</sub></sub> (1⋆g)(x)/(x₁…x<sub>k</sub>) dx. (b) If (1⋆g) ≥ 0 on H then C⁺ ≤ 1 + the same integral.</td><td>G₁ = {x ∈ Z : x<sub>i</sub> ≥ ν, |x| + ψ(x) ≤ γ}; the G₂-part (|x|+ψ(x) &gt; γ ≥ |x|) is <b>not</b> handled; proof uses (b.2) in Lemma 7.20. (1⋆g)(x) = Σ<sub>y⊆x</sub> g(y).</td></tr>
+<tr><td>7.4</td><td>LP duality: if f ∈ F<sub>η</sub>, f ≥ −1, and g satisfies 7.3(a), then f(1) ≥ Σ∫ (1⋆g)/(x₁…x<sub>ℓ</sub>), equality iff (1+f)(1⋆g) = 0 almost everywhere on H. In case of equality C⁻(P) = 1 + f(1). Part (b) is the mirror.</td><td>This is the complementary-slackness structure that Theorem 2.6 uses. It is a linear program in two infinite-dimensional spaces; Euler's finite version is Theorem L.</td></tr>
+</table>
+<p>The two-sided structure is exactly the one asked for: a construction f (an adversary) and a sieve g (a certificate) whose values meet at the optimum.</p>
+
+<h2>3. Reproductions <span class="tag t-our">COMPUTED</span></h2>
+<table>
+<tr><th>Item</th><th>Paper</th><th>Mine</th></tr>
+<tr><td>Thm 2.6, θ = 2/7, 1-D integral (30 digits)</td><td>0.9214823…</td><td>0.921482375468</td></tr>
+<tr><td>Thm 2.6, 2-D integral</td><td>same</td><td>0.921482384352 (the first run gave 0.921484129 from a coarse quadrature on the kinked domain; tightened and resolved to 9·10⁻⁹ of the 1-D value)</td></tr>
+<tr><td>Improvement over Harman at θ = 2/7</td><td>0.9041 → 0.9215</td><td>+0.01738</td></tr>
+<tr><td>(1−C⁻)/(θ−¼)²</td><td>→ 64</td><td>59.81, 61.87, 63.20, 63.75, 63.92 at θ−¼ = 0.1, 0.03, 0.01, 0.003, 0.001</td></tr>
+<tr><td>Thm 2.7(a), ν = 1/5</td><td>0.362…</td><td>0.3621718067</td></tr>
+<tr><td>Table 1, (A1)/(A2), exact rationals, ε omitted</td><td>rows 1, 2, 7 both hold; others (A1) fails, (A2) holds</td><td>identical on all 8 rows; JavaScript used in §6 agrees on all 8 and on both corners (node test)</td></tr>
+<tr><td>Fig. 1 corners at θ = 1/10</td><td>γ = 11/20, θ+ν = 1/3: (B) fails; γ = 2/3: (B) holds</td><td>in A in both cases; (B) false at 11/20, true at 2/3</td></tr>
+</table>
+<p>The phase diagram in §6 is generated from (A1), (A2), (B) alone. It is an independent reproduction of the geometry from the stated criteria, not a copy of Figure 1, and I compared it with the paper only at the stated corners.</p>
+
+<h2>4. The Euler exclusion-signature model <span class="tag t-hh">PROVED</span> / <span class="tag t-our">COMPUTED</span></h2>
+<h3>4.1 Setup, from v13 §3</h3>
+<p>For reduced n = 2m the population is R<sub>mix</sub>(n), of size 16σ(m); for p ≡ 3 (mod 4), B<sub>p</sub> = {x : p | x₁, x₂ or p | x₃, x₄}. The exclusion signature of x is J(x) = {p : x ∈ B<sub>p</sub>}, and w<sub>J</sub> = |{x : J(x) = J}|/|R<sub>mix</sub>|. The survivor proportion is exactly w<sub>∅</sub>, and Euler's problem needs w<sub>∅</sub> &gt; 0. Proposition P gives an upper bound U<sub>p</sub> on the marginal Σ<sub>J∋p</sub>w<sub>J</sub>, and the elementary tail bound gives U<sub>p</sub> for large p.</p>
+<p><b>Support restriction (a genuine arithmetic constraint).</b> If p ∈ J through the first pair then p² | x₁²+x₂² =: a; through the second pair, p² | b = n−a. So J = J₁ ∪ J₂ is feasible only if for some partition the products satisfy (∏J₁)² + (∏J₂)² ≤ n. This is the finite analogue of the Ford–Maynard subsum geometry: in logarithmic coordinates s<sub>p</sub> = log p / log n, the condition says the coordinates of J can be split into two blocks each of total ≲ ½. It was used as <code>nmax_cert</code> in Note E and is implemented here as <code>feasible_signature</code>.</p>
+<h3>4.2 Theorem L (marginal LP is the union bound)</h3>
+<p><b>Statement.</b> Let S be a finite set of primes, U<sub>p</sub> ∈ [0, 1] and let a support set 𝓕 of allowed signatures contain ∅ and every singleton {p}. Consider: minimise w<sub>∅</sub> over w ≥ 0 supported on 𝓕, Σw<sub>J</sub> = 1, Σ<sub>J∋p</sub>w<sub>J</sub> ≤ U<sub>p</sub> (all p ∈ S). The value is max(0, 1 − Σ<sub>p</sub>U<sub>p</sub>). Adding pair <b>upper</b> bounds Σ<sub>J⊇{p,q}</sub>w<sub>J</sub> ≤ U<sub>pq</sub> does not change it.</p>
+<p><b>Proof.</b> (Dual) every J ≠ ∅ contains some p, so Σ<sub>J≠∅</sub>w<sub>J</sub> ≤ Σ<sub>p</sub>Σ<sub>J∋p</sub>w<sub>J</sub> ≤ ΣU<sub>p</sub>; hence w<sub>∅</sub> ≥ 1 − ΣU<sub>p</sub>. (Primal) if ΣU<sub>p</sub> ≤ 1 put w<sub>{p}</sub> = U<sub>p</sub>, w<sub>∅</sub> = 1−ΣU<sub>p</sub>; if ΣU<sub>p</sub> &gt; 1 put w<sub>{p}</sub> = U<sub>p</sub>/ΣU<sub>p</sub>, w<sub>∅</sub> = 0. Both are feasible, have only singleton support (so any support restriction admitting singletons keeps them), and have pairwise intersections 0, so any pair upper bounds hold. ∎</p>
+<p><b>Check.</b> 200 random rational instances on six primes with the n-dependent support mask: the exact primal value equals the exact dual bound in every one (asserted in Fractions), and HiGHS agrees to 2.4·10⁻¹⁶. A first version of this test compared against n = 500 with the prime 31 present and showed an error of 0.61: for n = 500, the singleton {31} is not in 𝓕 (31² + 1 &gt; 500), which is the hypothesis of the theorem, not a failure of it. I fixed the test, not the theorem.</p>
+<p><b>Consequences.</b> (1) <i>Sieve certificate and obstruction certificate coincide</i>: ΣU &lt; 1 gives survivors ≥ 1 − ΣU &gt; 0; ΣU ≥ 1 gives the explicit abstract distribution with no survivors. (2) The certified thresholds are therefore exactly where the abstract information stops sufficing: for the Proposition P information at the certificate level, 41⁴ = 2,825,761 (X₀ = 40 fails with 0.66747 against 2/3 in the v13-rounded arithmetic), and 21⁴ = 194,481 for conditional P′ (X₀ = 20 fails with 0.67499). (3) No rearrangement of the same marginals can do better, so improvements need new information. (4) <b>Abstract distribution ≠ quaternionic population.</b> The obstruction is a distribution on signatures. It says nothing about whether the actual B<sub>p</sub> overlap; for all 290 sampled n the true survivor count is far above the certificate (mean surplus 0.388 of |R<sub>mix</sub>|).</p>
+<h3>4.3 What additional information changes the answer</h3>
+<p>Theorem L is sharp, so the second half of the programme is: which extra facts are both <b>true and provable</b>, and what does each buy. The earlier moment laboratory (Note E, 290 integers n = 2m &lt; 3000) gives the following decomposition <span class="tag t-our">COMPUTED</span> (<code>decomp.py</code>, reading <code>gs_moments.json</code>):</p>
+<table>
+<tr><th>Quantity (fraction of |R<sub>mix</sub>|)</th><th>mean</th><th>median</th><th>max</th></tr>
+<tr><td>survivors − union bound with the exact b<sub>p</sub></td><td>0.0145</td><td>0.0093</td><td>0.0952</td></tr>
+<tr><td>union bound with exact b<sub>p</sub> − Prop P certificate</td><td>0.3732</td><td>0.3869</td><td>0.5730</td></tr>
+<tr><td>total slack</td><td>0.3877</td><td>0.4131</td><td>0.5765</td></tr>
+<tr><td>largest possible gain from exact pair counts (Hunter tree)</td><td>0.0144</td><td>0.0093</td><td>0.0952</td></tr>
+</table>
+<p>So 96.25% of the mean slack is due to the marginals. Pair information, even exact, can recover at most about 1.4% of |R<sub>mix</sub>| on average. This sample has small n; the proportions at n ≈ 10⁶ are not known from it. <b>Do not extrapolate.</b></p>
+<p><b>Hunter–Worsley bound</b> (classical, recalled, and verified numerically in Note E): |∪B<sub>p</sub>| ≤ Σ|B<sub>p</sub>| − Σ<sub>(p,q)∈T</sub>|B<sub>p</sub>∩B<sub>q</sub>| for any spanning tree T. It needs <i>lower</i> bounds on |B<sub>p</sub>∩B<sub>q</sub>|. The Bonferroni truncation S₁−S₂+S₃ needs a lower bound on S₂ and an upper bound on S₃. These are the only kinds of pair information that help, and none has been proved for the quaternionic sets: a lower bound for |B<sub>p</sub>∩B<sub>q</sub>| is a statement at composite level pq, which is item (M3) of Note E and would need a Ramanujan-type bound for the new part of Y<sub>pq</sub>.</p>
+<p><b>What a proved pair lower bound would buy.</b> In the R-normalisation (the one in which the certificate must stay below 2/3), the mean b<sub>37</sub>/R on the 149 sampled n with m coprime to 21 is 0.0106. The float, unrounded certificate function T(X) crosses 2/3 at X = 40.35 (n ≈ 2.65·10⁶). If a proved lower bound of 0.0106 were subtracted, it would cross at X = 35.68 (n ≈ 1.62·10⁶): a factor 1.6 in n, not an order of magnitude. A gain of 0.05 gives X = 24.4 (3.6·10⁵) and 0.09 gives X = 18.2 (1.1·10⁵). These are <b>float audits of the v13 formula, not certified integers</b>, and each presupposes a theorem that does not exist yet.</p>
+<h3>4.4 The marginal at p = 3 <span class="tag t-our">COMPUTED</span> <span class="tag t-pend">OPEN</span></h3>
+<p>For m ≡ 2 (mod 3), b₃/|R<sub>mix</sub>| = 1/3 <b>exactly in all 89 sampled cases</b>. For m ≡ 1 (mod 3) the sampled values lie in [0.200, 0.500], with value above 0.40 only up to m = 67 and values 0.31–0.36 for the sampled m &gt; 500. The certificate uses 1/2 (the v13 bound b₃ ≤ 8σ(m) over all of R(2m), i.e. 1/3 in the R-normalisation, which is 1/2 of |R<sub>mix</sub>|). Y₃ has only two points (|Y₃| = p(p²−1)/12 = 2), so the Hecke module at p = 3 is spanned by the constant function and χ₃, whose eigenvalues are explicit. This makes the exact value of b₃ plausibly computable in closed form from σ(m) and a class-number-type term that the half-integral condition adds; I have <b>not derived it</b>. If the true bound were ~0.36 uniformly for large m, the R-normalised gain would be (0.5−0.36)·(2/3) ≈ 0.09, which the table above would turn into X ≈ 18. That is a lead for the marginal, the place where the slack actually is. It is not a result.</p>
+<h3>4.5 Comparison with the earlier methods</h3>
+<table>
+<tr><th>Method</th><th>What it uses</th><th>Relation to Theorem L</th></tr>
+<tr><td>Proposition P (v13)</td><td>single-prime marginals from the Hecke bound</td><td>the input U<sub>p</sub>; Theorem L says the union step is optimal for it</td></tr>
+<tr><td>Conditional P′ (R2)</td><td>same, with the ramified bound; sharper marginals</td><td>same LP; threshold 194,481, conditional on R2, kept separate</td></tr>
+<tr><td>Bonferroni (Note E)</td><td>S₁, S₂, S₃</td><td>order 1 is the LP optimum for marginals; order 3 is exact by construction on the sample (max X observed = 3), so it is not evidence of strength</td></tr>
+<tr><td>Richert / Gram bounds (Note E)</td><td>Gram matrix of the B<sub>p</sub>, large sieve, dimension zero</td><td>quasi-orthogonality needs correlation information; the LP says that information must be a lower bound on overlaps to help, while a Gram upper bound cannot</td></tr>
+<tr><td>Recursive / Buchstab sieve (Harman Ch. 1, (1.4.13))</td><td>S(E,z) = S(E,w) − Σ<sub>w≤p&lt;z</sub> S(E<sub>p</sub>, p) for sifted integer sets</td><td>It iterates on divisibility of a single integer n by primes. Our B<sub>p</sub> are conditions on <i>pairs</i> of coordinates of a representation; I have not established a Buchstab-type identity for them. Left open for GS-EULER-09, whose sources are now in hand.</td></tr>
+</table>
+<p>Harman's §1.6 also records the information needed by this sort of argument: a Type I sum (a<sub>m</sub> bounded by the divisor function, b<sub>n</sub> = 1) is controlled by the modulus of the approximation of α, and a Type II (bilinear) sum needs a lower and an upper range for both variables, (1.6.2). The Euler analogue of a bilinear estimate is a statement about <i>pairs</i> of primes, which is precisely the composite-level information Theorem L says is the missing one.</p>
+
+<h2>5. Geometry of the transitions</h2>
+<p>Three different phenomena must not be conflated.</p>
+<table>
+<tr><th>Phenomenon</th><th>Where</th><th>Nature</th></tr>
+<tr><td>Kink at ΣU = 1</td><td>finite LP, value min w<sub>∅</sub> = max(0, 1−ΣU)</td><td>continuous, piecewise linear, not differentiable. This is the survivor-positive/zero switch. It is a threshold, not a jump.</td></tr>
+<tr><td>Jump in the support mask</td><td>finite LP with pair lower bounds; the allowed signature set 𝓕(n) changes at n = (∏J₁)² + (∏J₂)²</td><td>genuine discontinuity <b>in n</b>: with U<sub>3</sub> = U<sub>7</sub> = U<sub>11</sub> = 2/5 and pair lower bounds 1/10 each, the minimum of w<sub>∅</sub> is 0.1 for n ≤ 561 and 0 for n ≥ 562 = 21² + 11², when the triple {3,7,11} becomes allowed (exact HiGHS values, <code>euler_lp.py</code>). This is a combinatorial feature of the finite model.</td></tr>
+<tr><td>Ford–Maynard discontinuities</td><td>asymptotic constants C<sup>±</sup>(γ, θ, ν)</td><td>proved jumps of optimal constants under an arbitrarily small weakening of (γ, θ, ν) (Thm 2.3(b)), caused by the sudden appearance of mass in R(P). Not dynamical bifurcations in the ODE sense, and not the same mechanism as the support mask above.</td></tr>
+</table>
+<p>The LP value function is continuous in the right-hand sides; jumps in a finite LP come only from changes of the constraint matrix or support (the mask), or from infeasibility. That is why the Euler transition in the information (ΣU) is a kink and the Ford–Maynard transition in the exponents is a jump: their R(P) changes measure discontinuously.</p>
+
+<h2>6. Interactive chapter</h2>
+<h3>6.1 The fundamental region R(P), three-factor slice</h3>
+<p>γ <input type="range" id="g1" min="0.30" max="0.95" step="0.005" value="0.55"> <b id="g1v"></b> &nbsp; θ <input type="range" id="t1" min="0" max="0.45" step="0.005" value="0.25"> <b id="t1v"></b> &nbsp; ν <input type="range" id="n1" min="0.01" max="0.6" step="0.005" value="0.15"> <b id="n1v"></b></p>
+<canvas id="cv1" width="560" height="320" style="width:100%;max-width:560px;background:#0c0d14;border:1px solid var(--rule)"></canvas>
+<p class="note" id="o1"></p>
+<h3>6.2 Phase diagram of the asymptotic region, fixed θ</h3>
+<p>θ <input type="range" id="t2" min="0" max="0.3" step="0.005" value="0.1"> <b id="t2v"></b></p>
+<canvas id="cv2" width="560" height="320" style="width:100%;max-width:560px;background:#0c0d14;border:1px solid var(--rule)"></canvas>
+<p class="note" id="o2"></p>
+<h3>6.3 Coagulations and fragmentations of a four-factor vector</h3>
+<p>γ <input type="range" id="g5" min="0.30" max="0.95" step="0.005" value="0.55"> <b id="g5v"></b> θ <input type="range" id="t5" min="0" max="0.45" step="0.005" value="0.25"> <b id="t5v"></b> ν <input type="range" id="n5" min="0.01" max="0.6" step="0.005" value="0.05"> <b id="n5v"></b><br>
+x₁ <input type="range" id="x1" min="1" max="10" step="1" value="4"> x₂ <input type="range" id="x2" min="1" max="10" step="1" value="3"> x₃ <input type="range" id="x3" min="1" max="10" step="1" value="2"> x₄ <input type="range" id="x4" min="1" max="10" step="1" value="1"> (normalised to sum 1)</p>
+<div id="o5"></div>
+<h3>6.4 Primal–dual certificate for exclusion signatures (four primes 3, 7, 11, 19)</h3>
+<p>Marginal bounds U (fraction of |R<sub>mix</sub>|; for scale, the Prop P marginal at p = 3 is 0.5, at p = 7 about 0.071):<br>
+U₃ <input type="range" id="u1" min="0" max="0.6" step="0.005" value="0.5"> <b id="u1v"></b> U₇ <input type="range" id="u2" min="0" max="0.6" step="0.005" value="0.3"> <b id="u2v"></b> U₁₁ <input type="range" id="u3" min="0" max="0.6" step="0.005" value="0.15"> <b id="u3v"></b> U₁₉ <input type="range" id="u4" min="0" max="0.6" step="0.005" value="0.1"> <b id="u4v"></b><br>
+Pair lower bounds (forced overlaps): L₃,₇ <input type="range" id="l12" min="0" max="0.3" step="0.005" value="0"> <b id="l12v"></b> L₃,₁₁ <input type="range" id="l13" min="0" max="0.3" step="0.005" value="0"> <b id="l13v"></b> L₇,₁₁ <input type="range" id="l23" min="0" max="0.3" step="0.005" value="0"> <b id="l23v"></b></p>
+<p class="note" id="o3"></p>
+<h3>6.5 Two value functions</h3>
+<canvas id="cv4" width="560" height="190" style="width:100%;max-width:560px;background:#0c0d14;border:1px solid var(--rule)"></canvas>
+<p class="note">Left: the finite LP value is continuous with a kink at ΣU = 1. Right: with pair lower bounds, the minimum survivor mass jumps when the support mask changes (n = 562). Neither is a Ford–Maynard discontinuity.</p>
+
+<h2>7. Proof-obligation register</h2>
+<table>
+<tr><th>ID</th><th>Obligation</th><th>Status</th></tr>
+<tr><td>O-FM1</td><td>Audit the proofs of Thm 6.3 (§6.2), Thm 7.3 (§7.1–7.2) and Lemma 7.20, which is where (b.2) is used</td><td>not read</td></tr>
+<tr><td>O-FM2</td><td>Reproduce Thm 2.7(b),(c) (0.1663, 0.1616) and the exact optimal f, g in Theorem 2.6, not only the final integrals</td><td>open</td></tr>
+<tr><td>O-FM3</td><td>Compare the generated phase diagram with the image of Figure 1 itself</td><td>open (text corners only)</td></tr>
+<tr><td>O-L1</td><td>Second reader of Theorem L (it is elementary, but it is the core claim of §4)</td><td>open</td></tr>
+<tr><td>O-P3</td><td>Derive b₃(2m)/|R<sub>mix</sub>| exactly (Y₃ has two points) and a uniform bound better than 1/2, valid for all m; verify on a much larger range of n</td><td>open, computed observation only</td></tr>
+<tr><td>O-PAIR</td><td>A <b>lower</b> bound for |B<sub>p</sub>∩B<sub>q</sub>| (composite level pq), the only pair information that can help; needs the spectral input for Y<sub>pq</sub> (Note E item M3)</td><td>open</td></tr>
+<tr><td>O-SIZE</td><td>The decomposition in §4.3 is for n &lt; 3000; repeat on a far larger sample of n, using exact counts, before any conclusion about thresholds</td><td>open</td></tr>
+<tr><td>O-BUCH</td><td>Whether any Buchstab-type recursion exists for the pair-coordinate events B<sub>p</sub> (GS-EULER-09)</td><td>open; sources in hand</td></tr>
+<tr><td>O-GAP</td><td>Proposition P itself (spectral lemma) is untouched by this note</td><td>unchanged</td></tr>
+</table>
+<h2>8. Reproducibility register</h2>
+<table><tr><th>file</th><th>SHA-256</th></tr><tr><td><code>fm_check.py</code></td><td><code style="word-break:break-all">8af3cb896eb490f8bbb60a556b3cff9cb54ba5093c0dd80495d254d9c6973be0</code></td></tr><tr><td><code>euler_lp.py</code></td><td><code style="word-break:break-all">414f442d6803239fbc9b0ebe995470933ec3b74bd5166cf1d2e1c4a5bab67e08</code></td></tr><tr><td><code>decomp.py</code></td><td><code style="word-break:break-all">91fc59ceadf54ff5f7b020b7ff3eb53dd2e1efc0d4c211922d4158893bb9a3f1</code></td></tr><tr><td><code>p3_obs.py</code></td><td><code style="word-break:break-all">2f8e2010c4a840489c5bcde2bab23922e5b7872e827e0db07a4b34f4314b6ccc</code></td></tr><tr><td><code>out/fm_check.out</code></td><td><code style="word-break:break-all">65b9e19d3ffe4071382ac956e4f1a154e5a1026bd59cc351b7c46fb3135fbb57</code></td></tr><tr><td><code>out/euler_lp.out</code></td><td><code style="word-break:break-all">b7b3fbe1918d96aa6b6e1e35724e2d565e292aa18c53fec5485e69031a9ab1f0</code></td></tr><tr><td><code>out/decomp.out</code></td><td><code style="word-break:break-all">bd385a05ccb6988ef39fad7da9783ad69b9a00e07f5ff91bab4b6413651cdce2</code></td></tr><tr><td><code>out/p3_obs.out</code></td><td><code style="word-break:break-all">49872edce2c9ed6bf6303db1dc50970a01260575ecb5d132aeffdeab2274d38b</code></td></tr></table>
+<p class="note">Environment: Python 3 with mpmath, numpy, scipy (HiGHS) and fractions; node for the criteria test. Inputs: Ford–Maynard arXiv 2407.14368v1 from your Downloads folder; <code>gs05/gs_moments.json</code> from Note E. Scripts live in a scratch directory and have not been placed in any repository or project.</p>
+<footer>G6 LLC · Pablo Nogueira Grossi · draft prepared with Claude · candidate, not peer reviewed, no priority claimed · styling after the Principia Orthogona palette (void #04040a, gold #c9a84c, teal #0abab5), page-local, no site or repository change.</footer></main>
+<script>const D={};const $=id=>document.getElementById(id);
+function sigma(m){let s=0;for(let d=1;d<=m;d++)if(m%d===0)s+=d;return s}
+function tauf(m){let s=0;for(let d=1;d<=m;d++)if(m%d===0)s++;return s}
+function factor(n){const f={};let x=n;for(let p=2;p*p<=x;p++)while(x%p===0){f[p]=(f[p]||0)+1;x/=p}if(x>1)f[x]=(f[x]||0)+1;return f}
+function inA(a){if(a<1)return false;const f=factor(a);return Object.keys(f).every(p=>p%4===1)}
+function fstr(n){const f=factor(n),k=Object.keys(f);return k.length?k.map(p=>f[p]>1?p+'^'+f[p]:p).join('·'):'1'}
+function qmulD(a,b){return[(a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3])/2,(a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2])/2,(a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1])/2,(a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0])/2]}
+function hurwJS(m){const T=4*m,R=Math.floor(Math.sqrt(T)),out=[];for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++)for(let c=-R;c<=R;c++){const r=T-a*a-b*b-c*c;if(r<0)continue;const d=Math.round(Math.sqrt(r));if(d*d!==r)continue;for(const e of(d===0?[0]:[d,-d])){const s=[a,b,c,e];if(s.every(x=>(x&1)===(a&1)))out.push(s)}}return out}
+const fmtH=c=>'('+c.map(x=>x%2?x+'/2':x/2).join(', ')+')';
+function rot(v,i,j,t){const c=Math.cos(t),s=Math.sin(t),a=v[i],b=v[j];v[i]=a*c-b*s;v[j]=a*s+b*c}
+// 4D viewer: pts=[{c:[doubled],col,r,hi}], edges=[[i,j]]
+function Viewer(cv,sl,scaleFn){this.cv=cv;this.cx=cv.getContext('2d');this.sl=sl;this.pts=[];this.edges=[];this.scale=scaleFn||(()=>170);this.spin=false;let drag=null;const self=this;
+ this.draw=function(){const cx=this.cx,W=cv.width,H=cv.height;cx.clearRect(0,0,W,H);const a=this.sl.map(i=>$(i).value/100);const sc=170/(this.rad||1);
+  const P=this.pts.map(p=>{const v=p.c.map(x=>x/2);rot(v,0,3,a[0]);rot(v,1,3,a[1]);rot(v,2,3,a[2]);rot(v,2,1,.35);const w=3/(3-v[3]/ (this.rad||1)*0.9);return{x:W/2+v[0]*w*sc,y:H/2-v[1]*w*sc,w:w,z:v[2]}});
+  cx.lineWidth=1;for(const[i,j]of this.edges){cx.strokeStyle='rgba(201,168,76,.28)';cx.beginPath();cx.moveTo(P[i].x,P[i].y);cx.lineTo(P[j].x,P[j].y);cx.stroke()}
+  const order=this.pts.map((_,i)=>i).sort((i,j)=>P[i].z-P[j].z);
+  for(const i of order){const p=this.pts[i];cx.fillStyle=p.col;cx.globalAlpha=p.hi?1:(p.dim?.55:.9);cx.beginPath();cx.arc(P[i].x,P[i].y,(p.r||3)*P[i].w*(p.hi?1.7:1),0,7);cx.fill();if(p.ring){cx.globalAlpha=1;cx.strokeStyle=p.ring;cx.lineWidth=2;cx.beginPath();cx.arc(P[i].x,P[i].y,((p.r||3)+4)*P[i].w,0,7);cx.stroke()}}cx.globalAlpha=1};
+ this.sl.forEach(i=>$(i).oninput=()=>this.draw());
+ cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=()=>drag=null;
+ cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY];const A=$(this.sl[0]),B=$(this.sl[1]);A.value=(+A.value+dx+628)%628;B.value=(+B.value+dy+628)%628;self.draw()};
+ this.loop=function(){if(!self.spin)return;const A=$(self.sl[0]),B=$(self.sl[1]);A.value=(+A.value+2)%628;B.value=(+B.value+1)%628;self.draw();requestAnimationFrame(self.loop)}}
+// circular graph
+function drawGraph(svg,adj,o){const n=adj.length,R=o.R||215,C=o.C||260;const pt=i=>[C+R*Math.cos(2*Math.PI*i/n-Math.PI/2),C+R*Math.sin(2*Math.PI*i/n-Math.PI/2)];let h='';
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(adj[i][j]){const on=o.edgeOn&&o.edgeOn(i,j);h+=`<line x1="${pt(i)[0].toFixed(1)}" y1="${pt(i)[1].toFixed(1)}" x2="${pt(j)[0].toFixed(1)}" y2="${pt(j)[1].toFixed(1)}" stroke="${on?'#ff6b6b':'#c9a84c'}" stroke-opacity="${on?1:.22}" stroke-width="${on?3:1}"/>`}
+ for(let i=0;i<n;i++){const[x,y]=pt(i);const fill=o.fill(i),ring=o.ring&&o.ring(i);if(ring)h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="none" stroke="${ring}" stroke-width="2"/>`;h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${o.r?o.r(i):8}" fill="${fill}"/>`;if(o.label&&o.label(i))h+=`<text x="${(x+(x>C?16:-16)).toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="11" fill="#e8e4d8" font-family="Courier New" text-anchor="${x>C?'start':'end'}">${o.label(i)}</text>`}
+ svg.innerHTML=h}
+function vcol(v,n){return `hsl(${Math.round(v*360/n)},70%,62%)`}
+
+// GS-EULER-11 widgets. All arithmetic uses tolerance EPS; criteria mirror gs11/fm_check.py (checked against exact Fractions there).
+const EPS=1e-9;
+function Mof(g){return Math.floor(1/(1-g)+EPS);}
+function A1(g,th,nu){const M=Mof(g);const hi=Math.max(M+1,Math.ceil(1/nu)+1);
+  for(let n=M+1;n<=hi;n++){let ok=false;for(let a=1;a<=n;a++){const x=a/n;if(x>=th-EPS&&x<=th+nu+EPS){ok=true;break;}}if(!ok)return false;}return true;}
+function A2(g,th,nu){const M=Mof(g);for(let h=1;h<=M+1;h++){const x=h*(1-g);
+  if((x>=th-EPS&&x<=th+nu+EPS)||(x>=1-th-nu-EPS&&x<=1-th+EPS))return true;}return false;}
+function Bc(g,th,nu){const M=Mof(g);for(let h=1;h<=M+2;h++){const x=h*(1-g);
+  if((x>=th-EPS&&x<th+nu-EPS)||(x>=1-th-nu-EPS&&x<1-th-EPS))return true;}return false;}
+function inA(g,th,nu){return A1(g,th,nu)&&A2(g,th,nu);}
+const GE=id=>document.getElementById(id);
+function cv(id){const c=GE(id);const r=window.devicePixelRatio||1;const w=c.clientWidth||c.width/1;const h=c.height;c.width=w*r;c.height=h*r;c.style.height=h+'px';const x=c.getContext('2d');x.scale(r,r);return {x,w,h};}
+// ---------- W1: ternary slice of R(P), k=3
+function w1(){const g=+GE('g1').value,th=+GE('t1').value,nu=Math.min(+GE('n1').value,1-th);
+  GE('g1v').textContent=g.toFixed(3);GE('t1v').textContent=th.toFixed(3);GE('n1v').textContent=nu.toFixed(3);
+  const {x:c,w,h}=cv('cv1');c.clearRect(0,0,w,h);
+  const S=Math.min(w-20,(h-20)/0.866),ox=(w-S)/2,oy=h-12;
+  const P=(a,b)=>[ox+S*(b+a/2),oy-S*0.866*a]; // a = x3 height, b=x2
+  const N=90;let tot=0,inR=0;
+  const bad=v=>v>=th-EPS&&v<=th+nu+EPS;
+  for(let i=0;i<=N;i++)for(let j=0;i+j<=N;j++){const x1=(N-i-j)/N,x2=j/N,x3=i/N;if(x1<=0||x2<=0||x3<=0)continue;tot++;
+    const xs=[x1,x2,x3];let ok=xs.every(v=>v<1-g-EPS);
+    if(ok)for(const v of xs){if(bad(v)||bad(1-v)){ok=false;break;}}
+    const [px,py]=P(x3,x2);c.fillStyle=ok?'#c9a84c':'rgba(138,133,112,.25)';c.fillRect(px-1.5,py-1.5,3,3);if(ok)inR++;}
+  c.strokeStyle='rgba(201,168,76,.5)';c.beginPath();const A=P(0,0),B=P(0,1),C=P(1,0);c.moveTo(...A);c.lineTo(...B);c.lineTo(...C);c.closePath();c.stroke();
+  const a1=A1(g,th,nu),a2=A2(g,th,nu);
+  GE('o1').innerHTML='<b>k=3 slice only.</b> Sample points on the simplex x₁+x₂+x₃=1 (grid 90): '+inR+' of '+tot+' lie in R(P) (gold). Criteria: (A1) '+(a1?'holds':'<b>fails</b>')+', (A2) '+(a2?'holds':'<b>fails</b>')+' ⇒ the theorem says R(P) is '+((a1&&a2)?'empty in every dimension':'non-empty in some dimension')+'. An empty k=3 slice does not certify emptiness for k=2 or k≥4 (k=2 needs γ<1/2).';}
+// ---------- W2: phase diagram, theta fixed
+function w2(){const th=+GE('t2').value;GE('t2v').textContent=th.toFixed(3);
+  const {x:c,w,h}=cv('cv2');c.clearRect(0,0,w,h);const L=40,R=10,T=10,B=28;
+  const gx=g=>L+(g-0.5)/(0.95-0.5)*(w-L-R),yy=y=>h-B-(y-th)/(0.5-th)*(h-T-B);
+  const nx=150,ny=110;
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const g=0.5+(i+.5)/nx*0.45,y=th+(j+.5)/ny*(0.5-th);
+    if(g>1-y+EPS)continue;const nu=y-th;if(nu<=0)continue;
+    c.fillStyle=inA(g,th,nu)?'rgba(10,186,181,.55)':'rgba(138,133,112,.18)';
+    c.fillRect(gx(0.5+i/nx*0.45),yy(th+(j+1)/ny*(0.5-th)),(w-L-R)/nx+1,(h-T-B)/ny+1);}
+  // boundaries leaving A by decreasing gamma, snapped to candidates
+  let nd=0,nc=0;
+  for(let j=0;j<ny*2;j++){const y=th+(j+.5)/(ny*2)*(0.5-th),nu=y-th;if(nu<=0)continue;const M=Mof(0.5)+4;
+    const cand=[];for(let k=1;k<=12;k++){cand.push(1-y/k,1-(1-th)/k,1-1/k);}
+    for(const g0 of cand){if(g0<=0.5+EPS||g0>0.95||g0>1-y+EPS)continue;
+      if(inA(g0,th,nu)&&!inA(g0-1e-6,th,nu)){const b=Bc(g0,th,nu);c.fillStyle=b?'#8ecbff':'#ffb347';c.fillRect(gx(g0)-1.5,yy(y)-1,3,3);b?nc++:nd++;}}}
+  // blue: lower edge of A in the theta+nu direction where decreasing gamma stays in A (Lemma 4.15 => (B) holds)
+  const dg=0.45/nx,dy=(0.5-th)/ny;
+  for(let i=1;i<nx;i++)for(let j=1;j<ny;j++){const g=0.5+(i+.5)*dg,y=th+(j+.5)*dy;if(g>1-y+EPS)continue;const nu=y-th;
+    if(inA(g,th,nu)&&!inA(g,th,nu-dy)&&inA(g-dg,th,nu)&&(nu-dy)>0){c.fillStyle='#8ecbff';c.fillRect(gx(g)-1,yy(y)+1,3,2);nc++;}}
+  c.strokeStyle='rgba(201,168,76,.4)';c.strokeRect(L,T,w-L-R,h-T-B);c.fillStyle='#8a8570';c.font='11px monospace';
+  c.fillText('γ →',w-40,h-8);c.fillText('θ+ν',2,12);c.fillText('0.5',L-6,h-14);c.fillText('0.95',w-R-26,h-14);
+  GE('o2').innerHTML='θ='+th.toFixed(3)+'. Teal: (A1)&(A2) hold, i.e. C⁻=C⁺=1 (γ>½). Orange marks: points where decreasing γ leaves A; by Lemma 4.15 (B) then <b>fails</b> and C± are discontinuous (Thm 2.3(b), Cor. 4.14). Blue marks: lower edge of A in the θ+ν direction where decreasing γ stays in A, so (B) holds and C± are continuous (Thm 2.3(a)). Counts of marked sample points: '+nd+' orange, '+nc+' blue. Reproduction of the geometry from criteria, not a copy of Figure 1.';}
+// ---------- W3: LP / Hunter
+function mst(L,nn){const E=[];for(let i=0;i<nn;i++)for(let j=i+1;j<nn;j++)E.push([L[i][j],i,j]);E.sort((a,b)=>b[0]-a[0]);
+  const p=[...Array(nn).keys()];const f=x=>p[x]==x?x:(p[x]=f(p[x]));let s=0;for(const [w,i,j] of E){if(f(i)!=f(j)){p[f(i)]=f(j);s+=w;}}return s;}
+function w3(){const U=[1,2,3,4].map(i=>+GE('u'+i).value);const names=[3,7,11,19];
+  const Lraw=[[0,+GE('l12').value,+GE('l13').value,0],[0,0,+GE('l23').value,0],[0,0,0,0],[0,0,0,0]];
+  const L=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const v=Math.min(Lraw[i][j],U[i],U[j]);L[i][j]=L[j][i]=v;}
+  for(let i=1;i<=4;i++)GE('u'+i+'v').textContent=(+GE('u'+i).value).toFixed(3);
+  ['l12','l13','l23'].forEach(k=>GE(k+'v').textContent=(+GE(k).value).toFixed(3));
+  const t=U.reduce((a,b)=>a+b,0),ub=Math.max(0,1-t),hb=Math.max(0,1-t+mst(L,4));
+  let h='<b>Σ U<sub>p</sub> = '+t.toFixed(3)+'</b>. Union (marginals-only, LP-optimal) lower bound on survivors: <b>'+ub.toFixed(3)+'</b>. ';
+  if(t>=1){h+='Since ΣU ≥ 1 an <b>abstract obstruction exists</b>: w<sub>{p}</sub>=U<sub>p</sub>/ΣU, w<sub>∅</sub>=0 ('+names.map((p,i)=>'p='+p+': '+(U[i]/t).toFixed(3)).join(', ')+'). It is a feasible distribution for the information, not a quaternionic population. ';}
+  h+='With the pair lower bounds above (forced overlaps), the Hunter tree bound is <b>'+hb.toFixed(3)+'</b>; the gain is the weight of a maximum spanning tree of the overlaps ('+(hb-ub).toFixed(3)+'). Pair <i>upper</i> bounds never help (the disjoint distribution stays feasible).';
+  GE('o3').innerHTML=h;}
+// ---------- W4: value functions
+function w4(){const {x:c,w,h}=cv('cv4');c.clearRect(0,0,w,h);const L=36,B=24,T=10,R=10,pw=(w-L-R)/2-10;
+  const ax=(x0,pw)=>{c.strokeStyle='rgba(201,168,76,.4)';c.strokeRect(x0,T,pw,h-T-B);};
+  // left: w0*(t)=max(0,1-t), t in [0,1.5]
+  ax(L,pw);c.strokeStyle='#0abab5';c.lineWidth=2;c.beginPath();for(let i=0;i<=100;i++){const t=i/100*1.5,v=Math.max(0,1-t);const X=L+i/100*pw,Y=h-B-v*(h-T-B);i?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();
+  c.fillStyle='#8a8570';c.font='11px monospace';c.fillText('ΣU',L+pw-24,h-8);c.fillText('min survivors vs ΣU: kink at 1',L+4,T+12);
+  // right: n-jump example, n in [300,900], value 0.1 for n<=561 else 0
+  const x0=L+pw+20;ax(x0,pw);c.strokeStyle='#ffb347';c.beginPath();const nx=n=>x0+(n-300)/(900-300)*pw,vy=v=>h-B-v/0.12*(h-T-B);
+  c.moveTo(nx(300),vy(0.1));c.lineTo(nx(561),vy(0.1));c.moveTo(nx(562),vy(0));c.lineTo(nx(900),vy(0));c.stroke();
+  c.fillStyle='#ffb347';c.beginPath();c.arc(nx(561),vy(0.1),3,0,7);c.fill();c.strokeStyle='#ffb347';c.beginPath();c.arc(nx(562),vy(0),3,0,7);c.stroke();
+  c.fillStyle='#8a8570';c.fillText('n →',x0+pw-22,h-8);c.fillText('jump at n=562=21²+11²',x0+4,T+12);}
+// ---------- W5: coagulations of a 4-vector
+function partitions(a){if(a.length==0)return [[]];const [f,...r]=a;const out=[];for(const p of partitions(r)){out.push([[f],...p]);for(let i=0;i<p.length;i++){const q=p.map(b=>b.slice());q[i].unshift(f);out.push(q);}}return out;}
+function w5(){const g=+GE('g5').value,th=+GE('t5').value,nu=+GE('n5').value;['g5','t5','n5'].forEach(k=>GE(k+'v').textContent=(+GE(k).value).toFixed(3));
+  let x=[1,2,3,4].map(i=>+GE('x'+i).value);const s=x.reduce((a,b)=>a+b,0);x=x.map(v=>v/s);
+  const bad=v=>v>=th-EPS&&v<=th+nu+EPS;
+  const inR=v=>v.every(a=>a<1-g-EPS)&&(()=>{const k=v.length;for(let m=1;m<(1<<k)-1;m++){let t=0;for(let i=0;i<k;i++)if(m>>i&1)t+=v[i];if(bad(t))return false;}return true;})();
+  let t='<p>x = ('+x.map(v=>v.toFixed(3)).join(', ')+') &nbsp; is in R(P): <b>'+(inR(x)?'yes':'no')+'</b></p><table><tr><th>coagulation (block sums)</th><th>in R(P)?</th></tr>';
+  for(const p of partitions([0,1,2,3])){const y=p.map(b=>b.reduce((a,i)=>a+x[i],0)).sort((a,b)=>a-b);t+='<tr><td>('+y.map(v=>v.toFixed(3)).join(', ')+')</td><td>'+(inR(y)?'yes':'no')+'</td></tr>';}
+  GE('o5').innerHTML=t+'</table><p class="note">C(R) is the set of all coagulations of vectors in R (Def. 4.5); a coagulation of x∈R need not itself lie in R, because merging components can create a block-sum inside the Type II window or exceed 1−γ.</p>';}
+function init(){['g1','t1','n1'].forEach(k=>GE(k).addEventListener('input',w1));['t2'].forEach(k=>GE(k).addEventListener('input',w2));
+  ['u1','u2','u3','u4','l12','l13','l23'].forEach(k=>GE(k).addEventListener('input',w3));
+  ['g5','t5','n5','x1','x2','x3','x4'].forEach(k=>GE(k).addEventListener('input',w5));w1();w2();w3();w4();w5();window.addEventListener('resize',()=>{w1();w2();w4();});}
+document.addEventListener('DOMContentLoaded',init);if(document.readyState!='loading')init();
+</script></body></html>
