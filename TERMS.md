@@ -114,6 +114,7 @@ have reported it. Now something does.
 - New Jersey State Police (SORA)
 - Nonsense-mediated decay (NMD)
 - Nucleic Acid Compiler (NAC)
+- Numerical evidence (FLOAT)   # evidence tag in euler-illustrated/note_n_spectral.html: FLOAT = double-precision, vs CERTIFIED = mpmath.iv interval arithmetic; not a coined term
 - Open-source intelligence (OSINT)   # standard textbook term in the University of the People MSIT study book (Book 27); not coined by this corpus
 - Operator-order switch in MCM-22 (DRIFTS)
 - Organizational behavior (OB)   # standard textbook term in the University of the People MSIT study book (Book 27); not coined by this corpus
@@ -132,6 +133,7 @@ have reported it. Now something does.
 - Preemie Manual (AXLE)
 - Public health care (SUS)
 - Pura e Aplicada (IMPA)
+- Ramified Hecke Transfer Lemma (TL)   # label in euler-illustrated/note_ramanujan.html for the lemma stated there; local to that note
 - Regional agreement (UNASUR)
 - Rencontre Assyriologique Internationale (RAI)
 - Reticular Chemistry Structure Resource (RCSR)
