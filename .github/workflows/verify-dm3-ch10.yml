@@ -1,0 +1,42 @@
+# Verify lean-drafts/DM3Ch10Contact.lean (Worker B, 2026-12-03). First compile: never run before.
+name: Verify DM3 Ch10 contact system
+on:
+  push:
+    paths:
+      - 'lean-drafts/DM3Ch10Contact.lean'
+      - '.github/workflows/verify-dm3-ch10.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- --default-toolchain none -y
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Cache Mathlib build
+        uses: actions/cache@v4
+        with:
+          path: .lake
+          key: geometry-lake-${{ hashFiles('lakefile.lean', 'lean-toolchain') }}
+      - name: Fetch Mathlib
+        run: |
+          set -eux
+          lake update
+          lake exe cache get || echo "::warning::cache get failed"
+      - name: Elaborate and gate axioms
+        run: |
+          set -u
+          cp lean-drafts/DM3Ch10Contact.lean /tmp/probe.lean
+          for d in reeb_alpha reeb_interior reeb_unique alpha_eval_dm3 horizontal_iff_unit_radius dm3_ne_reeb unit_cylinder_tangent helix_solves_ode helix_is_legendrian transverse_exact_expansion xi_zero variational_explicit_solution variational_exponential_bound; do
+            echo "#print axioms DM3Ch10.$d" >> /tmp/probe.lean
+          done
+          set +e
+          lake env lean /tmp/probe.lean > /tmp/out.txt 2>&1
+          rc=$?
+          set -e
+          cat /tmp/out.txt
+          if [ "$rc" -ne 0 ]; then echo "::error::elaboration failed ($rc)"; exit 1; fi
+          if grep -n "sorry" /tmp/out.txt; then exit 1; fi
+          python3 tools/axiom_gate.py /tmp/out.txt 13
