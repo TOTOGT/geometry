@@ -132,14 +132,19 @@ theorem variational_explicit_solution (ξ0 z0 t : ℝ) :
     HasDerivAt (xi ξ0 z0) (-2 * (1 - exp (-(z0 + t))) * xi ξ0 z0 t) t := by
   have h1 : HasDerivAt (fun s : ℝ => -s) (-1) t := (hasDerivAt_id t).neg
   have h2 : HasDerivAt (fun s : ℝ => exp (-s)) (exp (-t) * (-1)) t := h1.exp
-  have h3 := ((hasDerivAt_id t).const_mul (-2 : ℝ)).add
-    ((h2.const_sub (1 : ℝ)).const_mul (2 * exp (-z0)))
-  have h4 := (h3.exp).const_mul ξ0
+  have h3 : HasDerivAt (fun s : ℝ => -2 * s + 2 * exp (-z0) * (1 - exp (-s)))
+      (-2 + 2 * exp (-z0) * exp (-t)) t := by
+    have h := ((hasDerivAt_id' t).const_mul (-2 : ℝ)).add
+      ((h2.const_sub (1 : ℝ)).const_mul (2 * exp (-z0)))
+    refine h.congr_deriv ?_
+    ring
+  have h4 : HasDerivAt (xi ξ0 z0)
+      (ξ0 * (exp (-2 * t + 2 * exp (-z0) * (1 - exp (-t))) *
+        (-2 + 2 * exp (-z0) * exp (-t)))) t := (h3.exp).const_mul ξ0
   have e : exp (-(z0 + t)) = exp (-z0) * exp (-t) := by rw [neg_add, exp_add]
   refine h4.congr_deriv ?_
   unfold xi
   rw [e]
-  simp only [id]
   ring
 
 theorem variational_exponential_bound (ξ0 z0 t : ℝ) :
