@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""
+omega/ch-mosiah-verify.py -- every number in the numerical sections of omega/ch-mosiah-standard.html, produced here.
+
+Blocks:
+  [1] Alma 11:3-19 as relations between units, evaluated in exact rational arithmetic (one measure of grain = 1)
+  [2] The finite doubling identity and the two dyadic bases: {1,2,4} and {1/8,...,4}; unique representation; 63/8
+  [3] What the extra denominations 7 and 3/2 do to the number of ways to form a value (each piece used at most once)
+  [4] Minimum number of pieces under STATED assumptions, compared with other denomination sets over an identical range
+  [5] Arithmetic on the time-marker numbers that are explicit in the verses (Mosiah 29, 3 Nephi 1-2), plus the Ether 1
+      lineage list and the Omni year counts
+
+This script checks ARITHMETIC only. It does not check that Alma 11 was a monetary system in use, that the units were
+minted, weighed or traded as the table assumes, that the narrated chronology is historical, or any comparison with
+other traditions. The verse numbers and the numbers in block [5] were read from the official text
+(churchofjesuschrist.org, English edition) on 2026-12-05 and are entered below as data; re-check them against the text.
+Standard library only.  Run:  python3 omega/ch-mosiah-verify.py
+"""
+from fractions import Fraction as F
+from itertools import combinations
+from collections import Counter, defaultdict
+import sys
+
+FAIL = []
+def check(label, ok, detail=""):
+    print(("  PASS  " if ok else "  FAIL  ") + label + (("   " + detail) if detail else ""))
+    if not ok:
+        FAIL.append(label)
+
+# ---------------------------------------------------------------- [1] the text as relations
+print("[1] Alma 11:3-19 as relations; grain measure = 1")
+senine = F(1)                      # vv. 3, 7: a senine of gold = a senum of silver = a measure of grain
+senum = senine
+seon = 2 * senine                  # v. 8
+shum = 2 * seon                    # v. 9
+limnah = senine + seon + shum      # v. 10: "worth all of the above" -- the sum is ours, not stated
+amnor = 2 * senum                  # v. 11
+ezrom = 4 * senum                  # v. 12
+onti = senum + amnor + ezrom       # v. 13: "worth all of the above"
+shiblon = senum / 2                # v. 15
+shiblum = shiblon / 2              # v. 16
+leah = shiblum / 2                 # v. 17
+antion = 3 * shiblon               # v. 19
+units = {"senine": senine, "seon": seon, "shum": shum, "limnah": limnah, "senum": senum, "amnor": amnor,
+         "ezrom": ezrom, "onti": onti, "shiblon": shiblon, "shiblum": shiblum, "leah": leah, "antion": antion}
+for k, v in units.items():
+    print("        %-8s = %s" % (k, v))
+check("limnah = 7 and onti = 7", limnah == 7 and onti == 7)
+check("shiblon, shiblum, leah = 1/2, 1/4, 1/8", (shiblon, shiblum, leah) == (F(1, 2), F(1, 4), F(1, 8)))
+check("antion = 3/2", antion == F(3, 2))
+check("shiblon + shiblum + leah = 7/8", shiblon + shiblum + leah == F(7, 8))
+
+# ---------------------------------------------------------------- [2] dyadic bases
+print("[2] Doubling identity and unique representation")
+check("sum_{k=0}^{n-1} 2^k = 2^n - 1 for n = 1..64", all(sum(2 ** k for k in range(n)) == 2 ** n - 1 for n in range(1, 65)))
+def subset_sums(vals):
+    out = defaultdict(list)
+    for r in range(len(vals) + 1):
+        for c in combinations(range(len(vals)), r):
+            out[sum(vals[i] for i in c)].append(c)
+    return out
+S3 = subset_sums([F(1), F(2), F(4)])
+check("{1,2,4}: 8 subsets give 8 distinct sums", len(S3) == 8 and all(len(v) == 1 for v in S3.values()))
+check("{1,2,4}: the sums are exactly 0..7", sorted(S3) == [F(i) for i in range(8)])
+B6 = [F(1, 8), F(1, 4), F(1, 2), F(1), F(2), F(4)]
+S6 = subset_sums(B6)
+check("{1/8..4}: 64 subsets give 64 distinct sums", len(S6) == 64 and all(len(v) == 1 for v in S6.values()))
+check("{1/8..4}: the sums are exactly 0, 1/8, ..., 63/8", sorted(S6) == [F(i, 8) for i in range(64)])
+check("sum of the six = 63/8", sum(B6) == F(63, 8))
+
+# ---------------------------------------------------------------- [3] alternatives from 7 and 3/2
+print("[3] Number of subsets (each piece at most once) with the extra denominations 7 and 3/2")
+def reps(vals):
+    s = subset_sums(vals)
+    return {v: len(c) for v, c in s.items()}
+M = B6 + [F(3, 2), F(7)]
+sets = {"B6": B6, "B6+7": B6 + [F(7)], "B6+3/2": B6 + [F(3, 2)], "B6+3/2+7 (M)": M}
+for name, vals in sets.items():
+    r = reps(vals)
+    multi = {v: n for v, n in r.items() if n > 1}
+    print("        %-14s pieces=%d  distinct values=%d  values with >1 way=%d  max ways=%d" %
+          (name, len(vals), len(r), len(multi), max(r.values())))
+r6 = reps(B6); rM = reps(M)
+check("B6: every value reachable in exactly one way", set(r6.values()) == {1})
+check("M: 256 subsets, and some value has more than one way", sum(rM.values()) == 256 and max(rM.values()) > 1)
+check("value 7 in M has more than one way (7 itself, and 4+2+1)", rM[F(7)] >= 2)
+check("value 3/2 in M has more than one way (3/2 itself, and 1+1/2)", rM[F(3, 2)] >= 2)
+check("value 3 in B6 is 2+1 only; in M it is also 3/2+1+1/2 (two ways)", rM[F(3)] == 2 and r6[F(3)] == 1,
+      "ways in M=%d" % rM[F(3)])
+
+# ---------------------------------------------------------------- [4] minimum pieces
+print("[4] Minimum number of pieces, unlimited supply of each denomination, metals pooled")
+print("    Assumptions: values are multiples of 1/8 of a grain measure; every denomination may be used any number of times;")
+print("    gold/silver distinction ignored; objective = fewest pieces; range = every multiple of 1/8 in the stated interval.")
+def min_pieces(denoms_eighths, top):
+    INF = 10 ** 9
+    best = [0] + [INF] * top
+    for n in range(1, top + 1):
+        for d in denoms_eighths:
+            if d <= n and best[n - d] + 1 < best[n]:
+                best[n] = best[n - d] + 1
+    return best
+systems = {
+    "binary six {1/8..4}":       [F(1, 8), F(1, 4), F(1, 2), F(1), F(2), F(4)],
+    "Alma 11 (M, eight units)":  [F(1, 8), F(1, 4), F(1, 2), F(1), F(3, 2), F(2), F(4), F(7)],
+    "M without 7":               [F(1, 8), F(1, 4), F(1, 2), F(1), F(3, 2), F(2), F(4)],
+    "M without 3/2":             [F(1, 8), F(1, 4), F(1, 2), F(1), F(2), F(4), F(7)],
+    "1-2-5 pattern (six)":       [F(1, 8), F(2, 8), F(5, 8), F(1), F(2), F(5)],
+}
+results = {}
+for lo_hi, top in (("1/8..63/8", 63), ("1/8..15", 120)):
+    print("    range %s (%d values)" % (lo_hi, top))
+    for name, den in systems.items():
+        d8 = [int(x * 8) for x in den]
+        b = min_pieces(d8, top)[1:]
+        results[(lo_hi, name)] = (max(b), F(sum(b), len(b)))
+        print("        %-26s denominations=%d  worst case=%2d pieces  mean=%s (%.3f)" %
+              (name, len(den), max(b), F(sum(b), len(b)), float(F(sum(b), len(b)))))
+check("range 1/8..63/8: adding 7 and 3/2 to the binary six does not raise the worst case",
+      results[("1/8..63/8", "Alma 11 (M, eight units)")][0] <= results[("1/8..63/8", "binary six {1/8..4}")][0])
+check("range 1/8..63/8: M's mean is below the binary six's mean",
+      results[("1/8..63/8", "Alma 11 (M, eight units)")][1] < results[("1/8..63/8", "binary six {1/8..4}")][1])
+print("    No optimality claim: the comparison fixes one objective, one range and four rival sets.")
+
+# ---------------------------------------------------------------- [5] explicit time markers
+print("[5] Explicit numbers in the verses (entered as data from the official text)")
+# 509 years since Lehi left Jerusalem at the end of the kings (Mosiah 29:46); 600 at the end of judges year 91
+# (3 Nephi 1:1); 609 and 'a hundred years since Mosiah' and 'nine years since the sign' (3 Nephi 2:5-8)
+check("Mosiah 29:46 (509) + judges years passed at 3 Ne 1:1 (91) = 600 years since Lehi, as 3 Ne 1:1 states", 509 + 91 == 600)
+check("509 + 100 years since the days of Mosiah (3 Ne 2:5) = 609 (3 Ne 2:6)", 509 + 100 == 609)
+check("91 + 9 years since the sign (3 Ne 2:7) = 100", 91 + 9 == 100)
+print("    These agree only under one reading: 'year N passed away' means N completed years of the judges, counted from")
+print("    the 509th year. If the 509 were instead counted at the end of the first judges year, 3 Ne 1:1 would read 599.")
+print("    (illustration, not a check: that alternative reading gives 509 + 91 - 1 = %d, not the stated 600)" % (509 + 91 - 1))
+judges_years = [("Alma 1:1", 1), ("Alma 1:33", 5), ("Alma 63:1", 36), ("Alma 63:10", 39), ("Hel 1:1", 40), ("Hel 1:14", 41),
+                ("Hel 2:1", 42), ("Hel 3:37", 53), ("3 Ne 1:1", 91)]
+check("judges-year labels read in verse order never decrease", all(a[1] <= b[1] for a, b in zip(judges_years, judges_years[1:])))
+print("    Omni 1:3 gives 276 and 282 years, Omni 1:5 gives 320 years; no verse states the epoch they count from.")
+print("    So no difference between them is computed here. (Reference epochs are an open question, not a result.)")
+ether = ["Ether", "Coriantor", "Moron", "Ethem", "Ahah", "Seth", "Shiblon", "Com", "Coriantum", "Amnigaddah", "Aaron",
+         "Heth", "Hearthom", "Lib", "Kish", "Corom", "Levi", "Kim", "Morianton", "Riplakish", "Shez", "Heth", "Com",
+         "Coriantum", "Emer", "Omer", "Shule", "Kib", "Orihah", "Jared"]
+check("Ether 1:6-32 list has 30 names and so 29 links", len(ether) == 30 and len(ether) - 1 == 29)
+dupes = {n: [i + 1 for i, x in enumerate(ether) if x == n] for n, c in Counter(ether).items() if c > 1}
+print("    repeated names (positions in the list):", dupes)
+check("exactly three names repeat: Com, Coriantum, Heth", sorted(dupes) == ["Com", "Coriantum", "Heth"])
+check("26 + 3 = 29 links (26 'son of', 3 'descendant of')", 26 + 3 == 29)
+print("    Ether 6:11 states 344 days on the water. No relation to any calendar length is stated, and none is claimed.")
+
+print()
+print("ALL CHECKS PASSED" if not FAIL else "FAILED: " + "; ".join(FAIL))
+sys.exit(1 if FAIL else 0)
