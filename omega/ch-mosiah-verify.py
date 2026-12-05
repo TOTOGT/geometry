@@ -8,6 +8,7 @@ Blocks:
   [3] What the extra denominations 7 and 3/2 do to the number of ways to form a value (each piece used at most once)
   [4] Minimum number of pieces under STATED assumptions, compared with other denomination sets over an identical range
   [6] Weighing models: one pan (binary) and two pans (ternary), and where Alma 11's eight units stand under the one-pan objective
+  [7] The BBP series for pi (partial sums, hexadecimal digits) and a worked Eyring rate-equation example
   [5] Arithmetic on the time-marker numbers that are explicit in the verses (Mosiah 29, 3 Nephi 1-2), plus the Ether 1
       lineage list and the Omni year counts
 
@@ -171,6 +172,55 @@ while F(N + 1, 8) in Msums:
 print("    Alma 11's eight units (each piece at most once) reach every multiple of 1/8 up to %d/8 and no further; eight binary pieces reach 255/8." % N)
 check("Alma 11's eight units cover 1/8..131/8 contiguously (131 values), less than the 255 eight binary pieces would", N == 131 and N < 255)
 print("    So Alma 11 is not optimal under the one-pan objective. That objective is not the text's; no claim of optimality is made either way.")
+
+# ---------------------------------------------------------------------------------------------------------
+print("\n[7] Two formulas named on the page: the BBP series for pi and the Eyring rate equation (arithmetic only)")
+# BBP: pi = sum_k 16^-k ( 4/(8k+1) - 2/(8k+4) - 1/(8k+5) - 1/(8k+6) ), exact rational partial sums
+def bbp_partial(n):
+    return sum(F(1, 16 ** k) * (F(4, 8 * k + 1) - F(2, 8 * k + 4) - F(1, 8 * k + 5) - F(1, 8 * k + 6)) for k in range(n))
+PI_DEC = "3.14159265358979323846264338327950288419716939937510"      # data: first 50 decimals of pi
+from decimal import Decimal, getcontext
+getcontext().prec = 60
+approx = bbp_partial(60)
+err = abs(Decimal(approx.numerator) / Decimal(approx.denominator) - Decimal(PI_DEC))
+check("BBP partial sum with 60 terms agrees with pi to 50 decimals", err < Decimal(10) ** -49, "error %.2e" % err)
+# the terms shrink by about 1/16 each step, which is why the tail after 60 terms is below 16^-59
+# hexadecimal digits of the fractional part from the exact partial sum, versus the spigot form (modular exponentiation)
+def hex_from_sum(nd):
+    x = approx - 3
+    out = ""
+    for _ in range(nd):
+        x *= 16
+        d = int(x); out += "0123456789ABCDEF"[d]; x -= d
+    return out
+def bbp_digit(n):          # n-th hexadecimal digit after the point, n >= 1, using only the BBP series with modular powers
+    def S(j, n):
+        t = F(0)
+        for k in range(n):
+            t += F(pow(16, n - 1 - k, 8 * k + j), 8 * k + j)
+        for k in range(n, n + 30):
+            t += F(1, 16 ** (k - n + 1) * (8 * k + j))
+        return t
+    x = 4 * S(1, n - 1 + 1) - 2 * S(4, n) - S(5, n) - S(6, n)
+    x = x - (x.numerator // x.denominator)
+    return "0123456789ABCDEF"[int(x * 16)]
+direct = hex_from_sum(24)
+spigot = "".join(bbp_digit(n) for n in range(1, 25))
+print("    hex digits of pi after the point, from the exact sum: " + direct)
+print("    the same digits from the digit-extraction form:       " + spigot)
+check("digit-extraction form reproduces the first 24 hexadecimal digits of pi", direct == spigot)
+check("the first hexadecimal digits are 243F6A88 (pi = 3.243F6A88...)", direct.startswith("243F6A88"))
+# Eyring equation, standard form k = kappa (kB T / h) exp(-dG / (R T)), SI exact constants (2019 definitions)
+import math
+kB, h, R = 1.380649e-23, 6.62607015e-34, 8.314462618
+T, dG = 298.15, 80000.0
+pref = kB * T / h
+k = pref * math.exp(-dG / (R * T))
+print("    kB*T/h at 298.15 K = %.3e per second; with dG = 80 kJ/mol the rate k = %.3e per second (kappa = 1)" % (pref, k))
+check("worked Eyring example: kB T/h at 298.15 K is about 6.2e12 per second", abs(pref - 6.21e12) / 6.21e12 < 0.01)
+check("worked Eyring example: k for 80 kJ/mol at 298.15 K lies between 0.05 and 0.07 per second", 0.05 < k < 0.07)
+check("each extra 5.7 kJ/mol at 298.15 K lowers k by about a factor of 10 (R T ln 10 = %.2f kJ/mol)" % (R * T * math.log(10) / 1000),
+      abs(R * T * math.log(10) / 1000 - 5.71) < 0.01)
 
 print()
 print("ALL CHECKS PASSED" if not FAIL else "FAILED: " + "; ".join(FAIL))
