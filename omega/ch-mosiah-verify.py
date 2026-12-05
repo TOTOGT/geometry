@@ -7,6 +7,7 @@ Blocks:
   [2] The finite doubling identity and the two dyadic bases: {1,2,4} and {1/8,...,4}; unique representation; 63/8
   [3] What the extra denominations 7 and 3/2 do to the number of ways to form a value (each piece used at most once)
   [4] Minimum number of pieces under STATED assumptions, compared with other denomination sets over an identical range
+  [6] Weighing models: one pan (binary) and two pans (ternary), and where Alma 11's eight units stand under the one-pan objective
   [5] Arithmetic on the time-marker numbers that are explicit in the verses (Mosiah 29, 3 Nephi 1-2), plus the Ether 1
       lineage list and the Omni year counts
 
@@ -146,6 +147,30 @@ print("    repeated names (positions in the list):", dupes)
 check("exactly three names repeat: Com, Coriantum, Heth", sorted(dupes) == ["Com", "Coriantum", "Heth"])
 check("26 + 3 = 29 links (26 'son of', 3 'descendant of')", 26 + 3 == 29)
 print("    Ether 6:11 states 344 days on the water. No relation to any calendar length is stated, and none is claimed.")
+
+
+# ---------------------------------------------------------------- [6] weighing models
+print("[6] Weighing models (mathematical models only, not reconstructions of any equipment)")
+from itertools import product
+# one pan: n weights give at most 2^n - 1 distinct positive totals (2^n subsets minus the empty one); {1,2,4,..} attains it
+check("one pan, 4 weights {1,2,4,8}: totals 1..15, each exactly once", sorted(sum(c) for r in range(1, 5) for c in combinations([1, 2, 4, 8], r)) == list(range(1, 16)))
+best_one = max(len({sum(c) for r in range(1, 5) for c in combinations(ws, r)}) for ws in combinations(range(1, 41), 4))
+check("one pan: no set of 4 positive integers (searched among 1..40) weighs more than 15 distinct totals", best_one == 15, "max=%d (the bound 2^4-1 holds for any weights)" % best_one)
+# two pans: each weight has three states (left, off, right): at most 3^n signed totals, symmetric about 0, so at most (3^n-1)/2 positive values
+tern = {}
+for co in product((-1, 0, 1), repeat=4):
+    tern.setdefault(sum(c * w for c, w in zip(co, (1, 3, 9, 27))), []).append(co)
+check("two pans, 4 weights {1,3,9,27}: totals 1..40 each exactly once with coefficients in {-1,0,1}",
+      sorted(v for v in tern if v > 0) == list(range(1, 41)) and all(len(c) == 1 for c in tern.values()) and len(tern) == 81)
+check("(3^n - 1)/2 = 40 for n = 4", (3 ** 4 - 1) // 2 == 40)
+# where Alma 11's eight units stand under the ONE-PAN objective (largest N with every multiple 1/8..N/8 a subset total)
+Msums = {sum(c) for r in range(9) for c in combinations(M, r)}
+N = 0
+while F(N + 1, 8) in Msums:
+    N += 1
+print("    Alma 11's eight units (each piece at most once) reach every multiple of 1/8 up to %d/8 and no further; eight binary pieces reach 255/8." % N)
+check("Alma 11's eight units cover 1/8..131/8 contiguously (131 values), less than the 255 eight binary pieces would", N == 131 and N < 255)
+print("    So Alma 11 is not optimal under the one-pan objective. That objective is not the text's; no claim of optimality is made either way.")
 
 print()
 print("ALL CHECKS PASSED" if not FAIL else "FAILED: " + "; ".join(FAIL))
