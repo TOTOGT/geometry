@@ -1,5 +1,7 @@
 # Euler Illustrated: Completion Report
 
+Late changes (this revision): stale "PENDING / uncertified" wording removed from Ch 1-5, 8, 9, notes N-Q, errata, final verdicts and referee package; Greaves corrections; editorial PDF.
+
 Edition label: **Edition of 6 December 2026, corrected, with figures. Candidate, not peer reviewed.**
 This is not a claim that the book, the mathematics or the Lean certification is complete. See "Unresolved" below.
 
@@ -45,12 +47,12 @@ Failed workflows: after PR #40 merged (commit 4244346) about thirty per-module E
 - All 72 pages loaded at 375 px with JavaScript on and off: horizontal overflow measured, page errors collected (none). Five pages overflowed (Ch 2, Ch 10, Ch 26, index, errata_phase3); the first four were fixed and re-measured at 375 px. errata_phase3.html still overflows at 375 px (other uncommitted edits in that file) and was not changed.
 - The new figures were rendered at 1280 px and 375 px, JavaScript on and off, and the screenshots were inspected; labels that collided (Figure 6.3 and 6.4 text, Ch 39 points) were corrected.
 - Internal links and anchors across all pages: 0 broken anchors; relative links to ../book4, ../book6, ../book7 and ../portfolio all exist. External links: the two DM3-lab run pages were opened in a browser; LICENSE-CONTENT, grossi-ops.github.io and creativecommons.org were not fetched.
-- Euler_Illustrated.pdf: 461 pages from the 72 pages in nav order plus a cover page. Automated check for blank or near-blank pages and a text search for each new figure; the cover, the front matter, the Ch 6, 10, 39 and 43 figure pages and a contact sheet of the first eight pages were inspected visually. **Not every one of the 461 pages was inspected.** Known layout flaws in the PDF: page 92 has an orphaned heading (9.2) and page 100 is nearly blank, both from the existing page-break rules of Ch 9.
+- Euler_Illustrated.pdf (editorial print edition, 411 pages): title page, author's name, preface, contents, reading guide and notation as front matter; running chapter titles and page numbers; no copyright page, colophon, licence footer, corporate branding, AI attribution or commercial text (text search for these terms returns nothing); verification status gathered in one section ("Formal Verification Status") instead of banners at chapter starts; bibliography, errata, verification register and mathematical attribution kept. Repository licence files and the interactive website are untouched. Earlier version described below: 461 pages from the 72 pages in nav order plus a cover page. Automated check for blank or near-blank pages and a text search for each new figure; the cover, the front matter, the Ch 6, 10, 39 and 43 figure pages and a contact sheet of the first eight pages were inspected visually. **Not every one of the 461 pages was inspected.** Known layout flaws in the PDF: page 92 has an orphaned heading (9.2) and page 100 is nearly blank, both from the existing page-break rules of Ch 9.
 
 ## 6. Unresolved
 
 - Mathematics: FullLevelBound is still an explicit hypothesis; Theorem A is conditional on its imports and unrefereed; Route D has not been read by a specialist; E20 stays OPEN in the register with the same-model withdrawal noted; the formal link from SinglePrimeRP to FullLevelBound is not written.
-- Citations: not verified against primary sources in this pass (Deligne-Rapoport, Katz-Mazur, Weil I locators remain INVOKED-through-CL as the pages say). UNCHECKED.
+- Citations: Greaves 1976 (Acta Arith. 29, 257-274) has now been read in full from the author's scan and its 15 referencing pages corrected (report: receipts/greaves_1976_verification_report.md; READ, estimates not re-derived; the Chapter 6 claim that it is "the same arithmetic problem" was overstated and is rewritten). The other citations (Deligne-Rapoport, Katz-Mazur, Weil I locators) are not verified against primary sources and remain INVOKED-through-CL as the pages say. UNCHECKED.
 - Figures: Ch 29, 33, 34 have no static snapshot, because those files carry another session's uncommitted edits that I did not stage; note_fm_sieves has none either. Several older canvas figures have no axis labels (for example Ch 33 and Ch 40); I did not redraw them. Only the figures added in this edition carry a "Reading the figure / Scope" caption; older figures keep their existing captions. Appendices A-D and the conclusion have no figures.
 - Prose layers (question, intuition, statement, evidence and limits) were not restructured chapter by chapter; only the passages named above were rewritten. UNCHECKED.
 - The Deuring/other per-module workflow failures: root cause inferred from one sample.
@@ -58,4 +60,4 @@ Failed workflows: after PR #40 merged (commit 4244346) about thirty per-module E
 
 ## 7. Commits (branch main, local)
 
-9046a58d, 233257c4, f7c564c8, 9dc8706b (attribution only: Sonnet 5.5 <pg083183@gmail.com>). Earlier local commit e6c62cbd on branch euler-bridge (bridge doc and UNTESTED Lean skeleton) is not on main.
+9046a58d, 233257c4, f7c564c8, 9dc8706b, 75e5f280, and the later commit adding the stale-status sweep, the Greaves corrections, the editorial PDF and this report (local; the push is blocked from this environment). Earlier local commit e6c62cbd on branch euler-bridge (bridge doc and UNTESTED Lean skeleton) is not on main.
