@@ -1,0 +1,13 @@
+# Zenodo metadata (draft for approval; nothing uploaded)
+- Reserved DOI: 10.5281/zenodo.24965244 (unpublished draft)
+- Resource type: Book. Title: Euler 1747, Illustrated. Subtitle: Sums of two numbers whose prime factors are congruent to 1 modulo 4
+- Creator: Nogueira Grossi, Pablo (ORCID 0009-0000-6496-2186). Research identity: dm3-lab. Publisher: G6 LLC
+- Edition: First Edition, December 2026. Version 1.0. Publication date: set at approval
+- Series: Principia Orthogona, Book VII. ISBN: 979-8-9954416-1-8 (Principia Orthogona complete-series eBook per Bowker records; this volume has no ISBN of its own). Author to confirm; do not claim a Euler-specific ISBN
+- Licence: CC BY-NC-ND 4.0
+- Community: principia-orthogona
+- Keywords: Euler's conjecture; additive number theory; restricted prime factors; Hurwitz quaternions; Hecke operators; supersingular isogeny graphs; Ramanujan–Petersson; Lean 4; formal verification
+- Related: HHKK preprint, hexagon:2611.00370v1 (unrefereed; no arXiv number), isSupplementedBy the receipts
+- AI disclosure: developed with substantial assistance from Claude (Anthropic) and GPT (OpenAI) under the author's direction; the author takes responsibility
+- Files: Euler_Illustrated.pdf, Verification_Addendum.pdf, f8u-final-receipt.zip, f8u-final-evidence.zip, EVIDENCE-MANIFEST.md, SHA256SUMS
+- Description status line: "R10, 7 Dec 2026: F8Final.euler_1747_unconditional kernel-checked in CI with standard axioms, by the F8 route; imports an unaudited Ramanujan–Petersson development; does not certify the book."
