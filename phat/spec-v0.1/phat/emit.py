@@ -29,12 +29,31 @@ def emit_positive(c, prelude):
 
 def negatives(prelude):
     """(name, source, expected) ; expected is 'fail' or 'pass'."""
-    P = HEADER + prelude + "\n"
+    P = HEADER + prelude + "\n-- PHAT-NEGATIVE-BEGIN\n"
     return [
         ("neg_altered_statement", P + "theorem altered : PhatDemo.piApprox ≥ 4 := by decide\n", 'fail'),
         ("neg_altered_statement_iff", P + "example : (PhatDemo.piApprox ≥ 3) ↔ (PhatDemo.piApprox ≥ 4) := Iff.rfl\n", 'fail'),
         ("neg_wrong_decoding", P + "example : (PhatDemo.primeCount 10 = 4) ↔ (PhatDemo.dbl 10 = 4) := Iff.rfl\n", 'fail'),
         ("neg_incompatible_declaration", P + "def PhatDemo.piApprox : Nat := 4\n", 'fail'),
         # Lean cannot see SLU: a misleading SLU sentence does not affect elaboration. This MUST pass, documenting the limit.
-        ("pos_misleading_slu_not_detected_by_lean", P + "-- slu (misleading): \"pi is at most 2\"\ntheorem phat_misleading : PhatDemo.piApprox ≥ 3 := by decide\n", 'pass'),
+        ("pos_misleading_slu_not_detected_by_lean", HEADER + prelude + "\n" + "-- slu (misleading): \"pi is at most 2\"\ntheorem phat_misleading : PhatDemo.piApprox ≥ 3 := by decide\n#print axioms phat_misleading\n", 'pass'),
     ]
+
+# Intended failure reasons (regexes are matched against Lean's output; adjust from the first CI logs if Lean 4.32 words them differently).
+NEG_REASON = {
+    "neg_altered_statement": r"decide|false|proposition",
+    "neg_altered_statement_iff": r"type mismatch|not defeq|definitionally|Iff\.rfl|rfl",
+    "neg_wrong_decoding": r"type mismatch|not defeq|definitionally|Iff\.rfl|rfl",
+    "neg_incompatible_declaration": r"already.*declared|has already been declared",
+}
+ALLOWED_AXIOMS = ["propext", "Classical.choice", "Quot.sound"]
+
+def inventory(c, prelude):
+    pos = emit_positive(c, prelude)
+    import re
+    thms = re.findall(r"^theorem (phat\w*)", pos, re.M)
+    files = {"positive.lean": {"expect": "pass", "theorems": thms}}
+    for name, src, exp in negatives(prelude):
+        f = name + ".lean"
+        files[f] = {"expect": exp, "theorems": ["phat_misleading"]} if exp == 'pass' else {"expect": exp, "error_regex": NEG_REASON[name]}
+    return {"allowed_axioms": ALLOWED_AXIOMS, "files": files}
