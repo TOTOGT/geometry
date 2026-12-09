@@ -87,7 +87,7 @@ have reported it. Now something does.
 - Helical Vortex Energy Harvester (HVEH)
 - Helical Vortex Energy Harvesting (HVEH)
 - Home Affordable Modification Program (HAMP)
-- House on 6 February 1967 (NSF)   # cited source in omega/ch-mosiah-standard.html: a U.S. House document, NSF is the National Science Foundation (standard acronym); not coined
+- House on 6 February 1967 (NSF)   # sentence fragment in omega/ch-mosiah-standard.html (National Medal of Science presented at the White House, 6 Feb 1967); (NSF) is a parenthetical source tag, not coined vocabulary
 - Hubble Outer Planet Atmospheres Legacy (OPAL)
 - Identity classes proposed for investigation (STATED)   # heading in PHAT SLU design note v3; evidence label
 - In curved spacetime (GR)

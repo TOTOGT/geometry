@@ -26,7 +26,7 @@ If you read one file, read this one. PHAT is a formal language (sources `.ckfu`;
 | Mathlib pilot | tested in a cloud workspace; workflow written, not yet run |
 | Lean-native prototype | tested; small fragment only |
 | v0.2 and Mathlib GitHub workflows | written and YAML-validated; not yet run |
-| Release audit by an independent AI reviewer (GPT) | not yet done: `spec-v0.2/review/GPT-AUDIT-PROMPT.md` |
+| Release audit by GPT, an independent AI reviewer | not yet done: `spec-v0.2/review/GPT-AUDIT-PROMPT.md` |
 | External expert review | not yet requested |
 
 ## Reproduce
