@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHAT demonstration: one object, three representations</title>
+<meta name="description" content="One mathematical object shown in SLU, mathematical notation and Lean, decoded by the PHAT reference implementation and elaborated by Lean 4.32.0. Includes deliberate breakages and the real decoder errors.">
+<style>
+:root{--bg:#fafaf7;--fg:#1c1f24;--mut:#5b6470;--line:#d9dbd5;--card:#ffffff;--acc:#1f4e79;--ok:#1d6b3a;--bad:#9b2226;--warn:#8a5a00;--code:#f1f2ee}
+@media(prefers-color-scheme:dark){:root{--bg:#14171a;--fg:#e6e8ea;--mut:#9aa4af;--line:#2b3138;--card:#1b1f23;--acc:#7fb2e5;--ok:#6cc58a;--bad:#ef8a8e;--warn:#e0b25c;--code:#20252a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Georgia,"Times New Roman",serif}
+header,main,footer{max-width:980px;margin:0 auto;padding:0 16px}
+header{padding-top:28px}
+h1{font:600 1.55rem/1.25 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0 0 6px}
+h2{font:600 1.05rem system-ui,sans-serif;margin:28px 0 10px}
+p.lead{color:var(--mut);margin:0 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:500 .9rem system-ui,sans-serif;padding:8px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.reps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){.reps{grid-template-columns:1fr}}
+.rep{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.rep .tag{font:600 .72rem system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.rep .src{margin-top:6px;font-size:1.02rem;overflow-wrap:anywhere}
+.rep.math .src{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:1.15rem}
+.rep.lean .src{font:.92rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.canon{margin:12px 0;background:var(--code);border-radius:8px;padding:10px 14px;font:.88rem ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.canon b{font-family:system-ui,sans-serif;font-weight:600;color:var(--mut);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.fact{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--card)}
+.fact b{display:block;font:600 .72rem system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{font:600 .8rem system-ui,sans-serif;background:var(--code)}
+td code,.fact code{font:.85rem ui-monospace,Menlo,monospace}
+.res{white-space:pre-wrap;margin-top:10px;border-left:4px solid var(--line);padding:8px 12px;background:var(--card);border-radius:0 6px 6px 0;font:.9rem ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.res.rej{border-left-color:var(--bad)}.res.acc{border-left-color:var(--ok)}
+.res .code{font:700 .9rem system-ui,sans-serif}
+.rej .code{color:var(--bad)}.acc .code{color:var(--ok)}
+.note{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);padding:10px 14px;border-radius:0 8px 8px 0;margin:22px 0;font-size:.95rem}
+footer{color:var(--mut);font-size:.88rem;padding:10px 16px 40px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+<h1>One object, three representations</h1>
+<p class="lead">A mathematical object in PHAT carries SLU (a controlled spoken-language form), mathematical notation and Lean, all decoded to one canonical statement. The text below was produced by the PHAT reference implementation, and the Lean statements were elaborated by Lean 4.32.0. Nothing on this page is computed in your browser.</p>
+</header>
+<main>
+<h2>Choose an object</h2>
+<div class="seg" id="pick" role="group" aria-label="Object"></div>
+<div class="reps" id="reps" aria-live="polite"></div>
+<div class="canon" id="canon"></div>
+<div class="facts" id="facts"></div>
+
+<h2>Symbols visible to this object</h2>
+<table id="syms"><thead><tr><th>symbol</th><th>kind</th><th>context</th><th>Lean constant</th><th>SLU word</th></tr></thead><tbody></tbody></table>
+
+<h2>Break it on purpose</h2>
+<p>Each button below was run through the real decoder. The message is what it said, not a simulation.</p>
+<div class="seg" id="tamper" role="group" aria-label="Breakages"></div>
+<div id="tres"></div>
+
+<div class="note"><strong>What this does not show.</strong> Lean cannot read SLU: a sentence that agrees with the other dimensions but is misleading to a human would be accepted. The SLU fragment is controlled and reads stiffly, and no human readability study has been run. The corpus is arithmetic and recurrences written by the project author, with a stand-in value for pi in the demo. Whether PHAT is better than writing the same facts in Lean alone is answered in <a href="spec-v0.2/review/WHY-PHAT.md">WHY-PHAT.md</a>: for size, it is not better than optimized Lean.</div>
+</main>
+<footer>
+<span id="meta"></span><br>
+Reproduce: <code>python -m phat expand examples/arith.ckfu examples/corpus_b.ckfu examples/structures/sequences.ckfu</code> from <code>phat/spec-v0.2</code>.
+</footer>
+<script>
+(function(){
+var DATA={"objects": [{"id": "fib_rec", "contexts": ["fibonacci"], "slu": "for every natural number n, the fibonacci of the sum of n and 2 is equal to the sum of the fibonacci of n and the fibonacci of the sum of n and 1", "math": "∀ n : ℕ, fib(n + 2) = fib(n) + fib(n + 1)", "lean": "∀ n : Nat, PhatDemo.fib (n + 2) = PhatDemo.fib n + PhatDemo.fib (n + 1)", "proof": "fun n => rfl", "canonical": "(A n Nat (= (fibonacci.fib (+ n 2)) (+ (fibonacci.fib n) (fibonacci.fib (+ n 1)))))", "axioms": [], "symbols": [["fib", "fun1", "fibonacci", "PhatDemo.fib", "fibonacci"]]}, {"id": "pi_ge_three", "contexts": ["geometry"], "slu": "pi is at least 3", "math": "π ≥ 3", "lean": "PhatDemo.piApprox ≥ 3", "proof": "by decide", "canonical": "(>= geometry.π 3)", "axioms": [], "symbols": [["π", "const", "geometry", "PhatDemo.piApprox", "pi"], ["π", "fun1", "counting", "PhatDemo.primeCount", "prime count"]]}, {"id": "pi_count_10", "contexts": ["counting"], "slu": "the prime count of 10 is equal to 4", "math": "π(10) = 4", "lean": "PhatDemo.primeCount 10 = 4", "proof": "by decide", "canonical": "(= (counting.π 10) 4)", "axioms": [], "symbols": [["π", "const", "geometry", "PhatDemo.piApprox", "pi"], ["π", "fun1", "counting", "PhatDemo.primeCount", "prime count"]]}], "tamper": {"fib_rec": [{"label": "SLU says product", "what": "Change \"sum\" to \"product\" in the SLU sentence only", "result": "REJECTED", "code": "E_SLU_MISMATCH", "message": "E_SLU_MISMATCH: slu dimension of 't' decodes to a different statement than the canonical one:\n    slu: ∀ n : Nat, PhatDemo.fib (n + 2) = PhatDemo.fib n * PhatDemo.fib (n + 1)\n    canonical: ∀ n : Nat, PhatDemo.fib (n + 2) = PhatDemo.fib n + PhatDemo.fib (n + 1) (line 8)"}, {"label": "Lean says n + 3", "what": "Change n + 2 to n + 3 in the Lean dimension only", "result": "REJECTED", "code": "E_LEAN_MISMATCH", "message": "E_LEAN_MISMATCH: lean dimension of 't' decodes to a different statement than the canonical one:\n    lean: ∀ n : Nat, PhatDemo.fib (n + 3) = PhatDemo.fib n + PhatDemo.fib (n + 1)\n    canonical: ∀ n : Nat, PhatDemo.fib (n + 2) = PhatDemo.fib n + PhatDemo.fib (n + 1) (line 8)"}, {"label": "unknown symbol", "what": "Misspell the symbol: fibb", "result": "REJECTED", "code": "E_UNRESOLVED", "message": "E_UNRESOLVED: symbol 'fibb' not visible in contexts ['fibonacci'] (line 8)"}, {"label": "no change", "what": "Control: the unmodified object", "result": "ACCEPTED", "code": null, "message": "accepted"}], "pi_ge_three": [{"label": "both contexts open", "what": "Use pi while geometry and counting are both in scope", "result": "REJECTED", "code": "E_AMBIGUOUS", "message": "E_AMBIGUOUS: symbol 'π' is ambiguous in contexts ['geometry', 'counting']: ['counting.π', 'geometry.π']; qualify it (ctx.name) (line 8)"}, {"label": "geometry only", "what": "pi in context geometry (a constant)", "result": "ACCEPTED", "code": null, "message": "accepted"}, {"label": "counting only", "what": "pi in context counting (a function)", "result": "ACCEPTED", "code": null, "message": "accepted"}], "pi_count_10": [{"label": "both contexts open", "what": "Use pi while geometry and counting are both in scope", "result": "REJECTED", "code": "E_AMBIGUOUS", "message": "E_AMBIGUOUS: symbol 'π' is ambiguous in contexts ['geometry', 'counting']: ['counting.π', 'geometry.π']; qualify it (ctx.name) (line 8)"}, {"label": "geometry only", "what": "pi in context geometry (a constant)", "result": "ACCEPTED", "code": null, "message": "accepted"}, {"label": "counting only", "what": "pi in context counting (a function)", "result": "ACCEPTED", "code": null, "message": "accepted"}]}, "lean_version": "Lean 4.32.0 (commit 8c9756b2), core only", "gate": "85 theorems; allowed axioms only; fail-closed gate 6/6", "corpus": "arith + corpus_b + sequences (82 objects, 3 relations)"};
+var cur=0, $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function rep(cls,tag,txt){var d=el('div','rep '+cls);d.appendChild(el('div','tag',tag));d.appendChild(el('div','src',txt));return d}
+function show(){
+  var o=DATA.objects[cur];
+  [].forEach.call($('pick').children,function(b,i){b.setAttribute('aria-pressed',i===cur)});
+  var r=$('reps');r.textContent='';
+  r.appendChild(rep('slu','SLU (spoken)',o.slu));r.appendChild(rep('math','Mathematical notation',o.math));r.appendChild(rep('lean','Lean',o.lean));
+  $('canon').textContent='';var b=el('b','',"Canonical statement (the one object all three decode to)");$('canon').appendChild(b);$('canon').appendChild(document.createTextNode(o.canonical));
+  var f=$('facts');f.textContent='';
+  var ax=o.axioms&&o.axioms.length?o.axioms.join(', '):'none';
+  [['Contexts',o.contexts.join(', ')],['Lean proof text',o.proof],['Lean 4.32.0 axiom report',ax],['Declaration','phat_'+o.id+' (elaborated; Iff.rfl check passed)']].forEach(function(p){var d=el('div','fact');d.appendChild(el('b','',p[0]));d.appendChild(el('code','',p[1]));f.appendChild(d)});
+  var tb=$('syms').tBodies[0];tb.textContent='';
+  o.symbols.forEach(function(s){var tr=el('tr');s.forEach(function(c){tr.appendChild(el('td','',c))});tb.appendChild(tr)});
+  var tp=$('tamper');tp.textContent='';$('tres').textContent='';
+  (DATA.tamper[o.id]||[]).forEach(function(t){var b=el('button','',t.label);b.type='button';b.setAttribute('aria-pressed','false');
+    b.onclick=function(){[].forEach.call(tp.children,function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');
+      var r=$('tres');r.textContent='';r.appendChild(el('p','',t.what));var m=el('div','res '+(t.result==='REJECTED'?'rej':'acc'));m.appendChild(el('span','code',t.result+(t.code?' '+t.code:'')));m.appendChild(el('div','',t.message));r.appendChild(m)};
+    tp.appendChild(b)});
+}
+DATA.objects.forEach(function(o,i){var b=el('button','',o.id);b.type='button';b.onclick=function(){cur=i;show()};$('pick').appendChild(b)});
+$('meta').textContent=DATA.lean_version+'. Corpus: '+DATA.corpus+'. Lean gate: '+DATA.gate+'.';
+show();
+})();
+</script>
+</body>
+</html>

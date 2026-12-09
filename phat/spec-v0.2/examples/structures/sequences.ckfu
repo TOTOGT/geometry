@@ -1,0 +1,50 @@
+-- Corpus S: three recursively defined sequences, hand-authored by one author in the v0.1 object language.
+-- Independent of corpus A in subject matter (recurrences instead of arithmetic identities), NOT independent in authorship or language.
+context arith;
+context fibonacci;
+context triangular;
+context factorial;
+context mixed extends arith, fibonacci, triangular, factorial;
+
+symbol sq   : fun1 in arith      lean "PhatDemo.sq"   slu "square";
+symbol dbl  : fun1 in arith      lean "PhatDemo.dbl"  slu "double";
+symbol fib  : fun1 in fibonacci  lean "PhatDemo.fib"  slu "fibonacci";
+symbol tri  : fun1 in triangular lean "PhatDemo.tri"  slu "triangular";
+symbol fact : fun1 in factorial  lean "PhatDemo.fact" slu "factorial";
+
+-- recurrences, all three dimensions written out
+object fib_rec in fibonacci {
+  slu:  "for every natural number n, the fibonacci of the sum of n and 2 is equal to the sum of the fibonacci of n and the fibonacci of the sum of n and 1";
+  math: "∀ n : ℕ, fib(n + 2) = fib(n) + fib(n + 1)";
+  lean: "∀ n : Nat, PhatDemo.fib (n + 2) = PhatDemo.fib n + PhatDemo.fib (n + 1)";
+  proof: "fun n => rfl";
+}
+object tri_succ in triangular {
+  slu:  "for every natural number n, the triangular of the sum of n and 1 is equal to the sum of the triangular of n and the sum of n and 1";
+  math: "∀ n : ℕ, tri(n + 1) = tri(n) + (n + 1)";
+  lean: "∀ n : Nat, PhatDemo.tri (n + 1) = PhatDemo.tri n + (n + 1)";
+  proof: "fun n => rfl";
+}
+object fact_succ in factorial {
+  slu:  "for every natural number n, the factorial of the sum of n and 1 is equal to the product of the sum of n and 1 and the factorial of n";
+  math: "∀ n : ℕ, fact(n + 1) = (n + 1) * fact(n)";
+  lean: "∀ n : Nat, PhatDemo.fact (n + 1) = (n + 1) * PhatDemo.fact n";
+  proof: "fun n => rfl";
+}
+
+-- value tables (regular structure)
+family fib_val in fibonacci : "fib({0}) = {1}" rows (0, 0) (1, 1) (2, 1) (3, 2) (4, 3) (5, 5) (6, 8) (7, 13) (8, 21) (9, 34) (10, 55) (11, 89) (12, 144) (13, 233) (14, 377) (15, 610) proof "by decide";
+family tri_val in triangular : "tri({0}) = {1}" rows (0, 0) (1, 1) (2, 3) (3, 6) (4, 10) (5, 15) (6, 21) (7, 28) (8, 36) (9, 45) (10, 55) (11, 66) (12, 78) (13, 91) (14, 105) (15, 120) (16, 136) (17, 153) (18, 171) (19, 190) (20, 210) proof "by decide";
+family fact_val in factorial : "fact({0}) = {1}" rows (0, 1) (1, 1) (2, 2) (3, 6) (4, 24) (5, 120) (6, 720) (7, 5040) (8, 40320) proof "by decide";
+
+-- irregular cross-structure facts (no shared template)
+object sq6_is_tri8 in mixed { math: "sq(6) = tri(8)"; proof: "by decide"; }
+object fib12_is_sq12 in mixed { math: "fib(12) = sq(12)"; proof: "by decide"; }
+object fact3_is_tri3 in mixed { math: "fact(3) = tri(3)"; proof: "by decide"; }
+object dbl_tri4 in mixed { math: "dbl(tri(4)) = 20"; proof: "by decide"; }
+object fact5_ge_fib10 in mixed { math: "fact(5) >= fib(10)"; proof: "by decide"; }
+object tri_fact_chain in mixed { math: "tri(fact(3)) = 21"; proof: "by decide"; }
+
+relate fib_rec_comm : proved_equivalence in fibonacci :
+  "∀ n : ℕ, fib(n + 2) = fib(n) + fib(n + 1)" ~ "∀ n : ℕ, fib(n + 2) = fib(n + 1) + fib(n)"
+  proof "Iff.intro (fun h n => by have := h n; omega) (fun h n => by have := h n; omega)";

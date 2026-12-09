@@ -1,0 +1,38 @@
+# PHAT: external review entry point
+
+If you read one file, read this one. PHAT is a formal language (sources `.ckfu`; spoken language SLU; Lean implementation "PHAT Lean") being developed as a testbed for cumulative formalization at scale. This is a research project with measured results and stated limits, not a product.
+
+**Not claimed:** that PHAT outperforms optimized Lean (on bytes the evidence says it does not); that PHAT formalizes all mathematics (that is the long-term objective); that SLU or notation text means to a human what the Lean statement says (Lean cannot read SLU; no human study).
+
+## Read in this order
+
+1. `spec-v0.2/review/BRIEF-2pp.md`: two pages. Question, what exists, evidence, what is not shown, the decision we want help with.
+2. `spec-v0.2/review/WHY-PHAT.md`: why a separate layer at all, against Lean alone. Contains the result that goes against PHAT.
+3. `demo.html`: one object in SLU, notation and Lean; deliberate breakages with the real decoder errors.
+4. `spec-v0.2/review/SPEC-CONCISE.md` and `spec-v0.2/grammar/phat.ebnf`: the language.
+5. `spec-v0.2/results/BENCHMARK-v02.md`: four architectures, whole infrastructure counted, with equivalence checks.
+6. `spec-v0.2/review/LEAN-VERIFICATION-SCOPE-v0.1.md`: exactly what Lean checked for the frozen baseline.
+7. `spec-v0.2/review/DSL-STUDY.md`, `spec-v0.2/review/MATHLIB-PILOT.md`: Lean-native prototype and Mathlib pilot.
+8. `spec-v0.2/review/CLAIMS-REGISTER.md`: every claim, its evidence, its status.
+9. `spec-v0.2/LIMITATIONS.md`: 24 numbered limitations, with status.
+
+## Status in one table
+
+| item | state |
+|---|---|
+| v0.1 baseline (frozen, tag `phat-v0.1-baseline`) | tested: 36 tests; 29 theorems in Lean 4.32.0; GitHub Actions run reported Success; artifact reconciliation pending |
+| v0.2 identity-preserving codec | tested: 47 tests |
+| v0.2 four-architecture benchmark | tested on one machine; Lean timings beyond 10,000 objects not measured |
+| Mathlib pilot | tested in a cloud workspace; workflow written, not yet run |
+| Lean-native prototype | tested; small fragment only |
+| v0.2 and Mathlib GitHub workflows | written and YAML-validated; not yet run |
+| Release audit by an independent AI reviewer (GPT) | not yet done: `spec-v0.2/review/GPT-AUDIT-PROMPT.md` |
+| External expert review | not yet requested |
+
+## Reproduce
+
+From `phat/spec-v0.2`: `scripts/reproduce.sh` (about a minute). Add `--bench` (about 25 minutes) and `--mathlib` (about 8 GB). Pinned: Lean `v4.32.0`; Mathlib `v4.32.0` via `mathlib-pilot/lake-manifest.json`; Python standard library only. `SHA256SUMS` lists every file.
+
+## Preserved, untouched
+
+Earlier PHAT programme experiments v0.1 to v0.7 and all their negative results (`research-record.html`, Series A); the frozen manifesto; reports and packages listed on `index.html`.

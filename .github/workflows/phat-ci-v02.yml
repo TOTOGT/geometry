@@ -1,0 +1,65 @@
+name: phat-ci-v02
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [phat-development]
+    paths: ['phat/spec-v0.2/**', '.github/workflows/phat-ci-v02.yml']
+permissions:
+  contents: read
+jobs:
+  v02:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: phat/spec-v0.2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Python tests (normal and -O)
+        run: |
+          python -B -m unittest discover -s tests -v
+          python -B -O -m unittest discover -s tests
+      - name: Install Lean (core only; version from lean/lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean/lean-toolchain)"
+          "$HOME/.elan/bin/elan" default "$(cat lean/lean-toolchain)"
+          "$HOME/.elan/bin/lean" --version
+      - name: Generate Lean for corpora A+B+S and run the fail-closed gate
+        id: gate
+        run: |
+          python -B -m phat lean examples/arith.ckfu examples/corpus_b.ckfu examples/structures/sequences.ckfu --prelude lean/PreludeV2.lean --out out-v02
+          python -B scripts/run_lean_checks.py out-v02 --inventory ci/lean-inventory-v02.json --results results
+      - name: Lean-native pilot controls
+        if: always()
+        run: python -B scripts/run_native_checks.py | tee results/native-pilot.json
+      - name: Four-architecture benchmark (Lean timings on the runner, not on the author machine)
+        if: always()
+        run: python -B -m phat.bench4 --out results/benchmark-v02-ci.json
+      - name: Evidence record
+        if: always()
+        run: |
+          mkdir -p results
+          {
+            echo "commit: $GITHUB_SHA"; echo "run: $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+            echo "lean: $( (lean --version) 2>&1 | head -1 )"; echo "python: $(python --version)"
+            echo "runner cpu: $(nproc) cores"; echo "gate outcome: ${{ steps.gate.outcome }}"
+            echo; echo "sha256:"; (cd out-v02 && sha256sum *.lean manifest.json); sha256sum results/*.json results/logs/* 2>/dev/null
+          } | tee results/EVIDENCE-v02.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        id: up
+        if: always()
+        with:
+          name: phat-v0.2-ci-evidence
+          path: |
+            phat/spec-v0.2/results/
+            phat/spec-v0.2/out-v02/
+          if-no-files-found: error
+      - name: Artifact digest
+        if: always()
+        run: |
+          echo "artifact digest: ${{ steps.up.outputs.artifact-digest }}" >> "$GITHUB_STEP_SUMMARY"
