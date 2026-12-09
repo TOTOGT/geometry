@@ -27,7 +27,7 @@ If you read one file, read this one. PHAT is a formal language (sources `.ckfu`;
 | Mathlib pilot | tested in a cloud workspace; GitHub workflow run 48300820673 Success at `cd603d55`; artifact not opened |
 | Lean-native prototype | tested; small fragment only |
 | v0.2 and Mathlib GitHub workflows | run 48300820796 (v0.2) and 48300820673 (Mathlib) Success at `cd603d55`; artifact digests recorded, contents not yet compared |
-| Release audit by GPT, an independent AI reviewer | not yet done: `spec-v0.2/review/GPT-AUDIT-PROMPT.md` |
+| Release audit by GPT, a second AI reviewer (not a human review) | preliminary report received on `c9438caf` (archive checksums 98/98; Lean not run in its environment). Findings D-001 to D-005 confirmed and fixed at `c8f11877`; remediation verification and the Lean, benchmark and adversarial steps pending. See `spec-v0.2/review/AUDIT-EVIDENCE-2026-12-09.md` |
 | External expert review | not yet requested |
 
 ## Reproduce

@@ -1,397 +1,188 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PHAT — Beyond Formalization</title><meta name="description" content="A research architecture for cumulative mathematical intelligence, and its first executable language. Transmit only what is new. Reconstruct what is known. Verify what is claimed. Updated 9 December 2026: PHAT language v0.1 (.ckfu source, SLU, PHAT Lean), six research properties, scaling results with decoder cost, and the research record with negative results. Lean verification of the language has not yet been run.">
-<link rel="canonical" href="https://totogt.github.io/geometry/phat/">
-<meta property="og:type" content="article"><meta property="og:site_name" content="dm3-lab">
-<meta property="og:title" content="PHAT — Beyond Formalization"><meta property="og:description" content="A research architecture for cumulative mathematical intelligence, and its first executable language. Transmit only what is new. Reconstruct what is known. Verify what is claimed. Updated 9 December 2026: PHAT language v0.1 (.ckfu source, SLU, PHAT Lean), six research properties, scaling results with decoder cost, and the research record with negative results. Lean verification of the language has not yet been run.">
-<meta property="og:url" content="https://totogt.github.io/geometry/phat/"><meta property="og:image" content="https://totogt.github.io/geometry/phat/og-phat.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="PHAT — Beyond Formalization. dm3-lab research architecture.">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="PHAT — Beyond Formalization"><meta name="twitter:description" content="A research architecture for cumulative mathematical intelligence, and its first executable language. Transmit only what is new. Reconstruct what is known. Verify what is claimed. Updated 9 December 2026: PHAT language v0.1 (.ckfu source, SLU, PHAT Lean), six research properties, scaling results with decoder cost, and the research record with negative results. Lean verification of the language has not yet been run."><meta name="twitter:image" content="https://totogt.github.io/geometry/phat/og-phat.png">
-<meta name="dcterms.modified" content="2026-12-09"><meta name="color-scheme" content="light"><meta name="theme-color" content="#ffffff">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHAT: an experimental formal language for cumulative mathematical knowledge</title>
+<meta name="description" content="Research question, implementation, measured results and unfavorable results for PHAT, an experimental formal language built on Lean. Independent research prototype, v0.2.">
+<meta name="color-scheme" content="light dark">
 <style>
-:root{--ink:#14161a;--mute:#5a6270;--rule:#dfe3e8;--bg:#fff;--soft:#f6f7f9;--acc:#1f3a5f;--acc2:#8a5a00;--neg:#7a2e2e}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 "Iowan Old Style","Palatino Linotype",Georgia,serif}
-a{color:var(--acc);text-underline-offset:2px}
-.wrap{max-width:46rem;margin:0 auto;padding:0 16px}
-header.top{border-bottom:1px solid var(--rule);font:600 13px/1 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
-header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px}
-header.top span.l{color:var(--ink)}header.top span.r{color:var(--mute);font-weight:500;letter-spacing:.04em;text-transform:none}
-h1{font:700 clamp(2rem,6vw,2.9rem)/1.1 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.02em;margin:2.2rem 0 .5rem}
-.sub{font:400 1.2rem/1.4 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--mute);margin:0 0 1.6rem}
-.motto{border-left:3px solid var(--acc);padding:.2rem 0 .2rem 1rem;margin:1.4rem 0;font-size:1.25rem;font-style:italic}
-h2{font:700 1.45rem/1.25 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;margin:3rem 0 .8rem;padding-top:1.2rem;border-top:1px solid var(--rule);letter-spacing:-.01em}
-h2 .n{color:var(--mute);font-weight:500;margin-right:.5rem}
-h3{font:700 1.05rem/1.3 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;margin:1.6rem 0 .4rem}
-h4{font:700 .95rem/1.3 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;margin:1.3rem 0 .3rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
-p{margin:.7rem 0}ul{padding-left:1.2rem}li{margin:.3rem 0}
-nav.toc{font:14px/1.9 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;margin:1.2rem 0;color:var(--mute)}
-nav.toc a{margin-right:.9rem;white-space:nowrap}
-.box{background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:1rem 1.2rem;margin:1.4rem 0;font-size:.98rem}
-.box b.k{font:700 12px/1 -apple-system,"Segoe UI",Helvetica,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);display:block;margin-bottom:.5rem}
-.tw{overflow-x:auto;margin:1rem 0;-webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;width:100%;font:14.5px/1.45 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
-th,td{border-bottom:1px solid var(--rule);padding:.55rem .6rem;text-align:left;vertical-align:top}
-th{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-.chip{display:inline-block;font:600 11.5px/1 -apple-system,"Segoe UI",Helvetica,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:.28rem .5rem;border-radius:3px;border:1px solid;white-space:nowrap}
-.pos{color:#1d5c3a;border-color:#9cc9b0;background:#f1f8f4}.neg{color:var(--neg);border-color:#d9b3b3;background:#fbf3f3}.neu{color:var(--acc2);border-color:#e3cd9c;background:#fcf8ee}.pro{color:var(--acc);border-color:#b7c5da;background:#f3f6fa}
-figure{margin:1.6rem 0}figcaption{font:13.5px/1.5 -apple-system,"Segoe UI",Helvetica,sans-serif;color:var(--mute);margin-top:.5rem}
-svg{max-width:100%;height:auto;display:block;margin:0 auto}
-code,pre{font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-pre{background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:.9rem 1rem;overflow-x:auto}
-.big{display:flex;gap:1rem;flex-wrap:wrap;margin:1.2rem 0}
-.big div{flex:1 1 11rem;border:1px solid var(--rule);border-radius:6px;padding:.9rem 1rem}
-.big b{display:block;font:700 2rem/1.1 -apple-system,"Segoe UI",Helvetica,sans-serif;letter-spacing:-.02em}
-.big span{font:13.5px/1.4 -apple-system,"Segoe UI",Helvetica,sans-serif;color:var(--mute)}
-.man{border:1px solid var(--rule);border-radius:6px;padding:.2rem 1.2rem 1rem;margin:1.2rem 0}
-.man summary{cursor:pointer;padding:.9rem 0;font:15px/1.4 -apple-system,"Segoe UI",Helvetica,sans-serif}.man blockquote{margin:1rem 0;padding-left:1rem;border-left:3px solid var(--acc);font-style:italic}
-footer{border-top:1px solid var(--rule);margin-top:4rem;padding:1.6rem 0 3rem;font:13.5px/1.6 -apple-system,"Segoe UI",Helvetica,sans-serif;color:var(--mute)}
-@media(max-width:520px){body{font-size:16.5px}th,td{padding:.45rem .4rem}.big b{font-size:1.7rem}}
-@media print{header.top,nav.toc{display:none}body{font-size:11pt}.wrap{max-width:none;padding:0}h2{break-after:avoid}figure,table,.box,.man,.big div{break-inside:avoid}a{color:var(--ink);text-decoration:none}.tw{overflow:visible}pre{white-space:pre-wrap}}
-/* ---- additions 2026-12-09: PHAT language v0.1 ---- */
-.stamp{font:600 12px/1 -apple-system,"Segoe UI",Helvetica,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:2rem 0 -1.4rem}
-.glos{width:100%}.glos td:first-child{white-space:nowrap;font-weight:700;width:1%;padding-right:1.2rem}
-.glos code{font-size:13px}
-.obj{border:1px solid var(--rule);border-radius:10px;padding:1.1rem;background:linear-gradient(#fff,#fafbfc);margin:1.6rem 0}
-.obj .src{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:.6rem .8rem;color:var(--mute);overflow-x:auto;white-space:pre}
-.obj .core{margin:.9rem auto;max-width:30rem;text-align:center;border:2px solid var(--acc);border-radius:8px;padding:.7rem .9rem;background:#f3f6fa}
-.obj .core b{display:block;font:700 12px/1 -apple-system,"Segoe UI",Helvetica,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:.35rem}
-.obj .core span{font:13.5px/1.45 -apple-system,"Segoe UI",Helvetica,sans-serif;color:var(--ink)}
-.obj .arrows{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;color:var(--acc);text-align:center;font:600 12px/1 -apple-system,"Segoe UI",Helvetica,sans-serif;letter-spacing:.04em;margin:-.1rem 0 .1rem}
-.obj .arrows svg{height:30px;width:18px;margin:0 auto .15rem}
-.obj .reps{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
-.rep{border:1px solid var(--rule);border-radius:8px;padding:.8rem .9rem;background:#fff}
-.rep h4{margin:0 0 .5rem}
-.rep .v{font:600 1.05rem/1.4 -apple-system,"Segoe UI",Helvetica,sans-serif;margin:0;word-break:break-word}
-.rep .v.m{font-size:1.5rem;font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:400}
-.rep .v.l{font:500 .92rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.rep p.c{font:12.5px/1.45 -apple-system,"Segoe UI",Helvetica,sans-serif;color:var(--mute);margin:.5rem 0 0}
-.obj .pair{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.9rem}
-.obj .pair div{border:1px dashed #b7c5da;border-radius:8px;padding:.6rem .8rem;font:13px/1.45 -apple-system,"Segoe UI",Helvetica,sans-serif}
-.obj .pair code{font-size:12.5px}
-.props{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));gap:.8rem;margin:1.2rem 0}
-.props div{border:1px solid var(--rule);border-radius:8px;padding:.8rem .9rem}
-.props b{display:block;font:700 .98rem/1.3 -apple-system,"Segoe UI",Helvetica,sans-serif}
-.props i{display:block;font:italic 13.5px/1.45 -apple-system,"Segoe UI",Helvetica,sans-serif;color:var(--mute);margin-top:.25rem;font-style:normal}
-.chartbox{border:1px solid var(--rule);border-radius:10px;padding:1rem;margin:1.4rem 0;background:#fff}
-.ctrl{display:flex;flex-wrap:wrap;gap:.9rem 1.4rem;margin-bottom:.8rem;font:13px/1.2 -apple-system,"Segoe UI",Helvetica,sans-serif}
-.ctrl .g{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.ctrl .g>span{color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-size:11.5px;font-weight:600}
-.seg{display:inline-flex;border:1px solid #b7c5da;border-radius:6px;overflow:hidden}
-.seg button{appearance:none;border:0;background:#fff;color:var(--acc);font:600 13px/1 -apple-system,"Segoe UI",Helvetica,sans-serif;padding:.55rem .8rem;cursor:pointer;min-height:36px}
-.seg button+button{border-left:1px solid #b7c5da}
-.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
-.seg button:focus-visible,.pts button:focus-visible{outline:2px solid #2d6cdf;outline-offset:2px}
-#plot{width:100%;position:relative}
-#plot svg{width:100%;height:auto;overflow:visible}
-#plot text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
-.pts{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 .2rem}
-.pts button{appearance:none;border:1px solid #b7c5da;background:#fff;color:var(--ink);border-radius:6px;padding:.45rem .7rem;font:600 12.5px/1 -apple-system,"Segoe UI",Helvetica,sans-serif;cursor:pointer;min-height:36px}
-.pts button[aria-pressed=true]{background:#f3f6fa;border-color:var(--acc);color:var(--acc)}
-.read{font:14.5px/1.55 -apple-system,"Segoe UI",Helvetica,sans-serif;background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:.7rem .9rem;margin-top:.6rem}
-.read b{font-variant-numeric:tabular-nums}
-.legend{display:flex;gap:1.2rem;flex-wrap:wrap;font:13px/1.2 -apple-system,"Segoe UI",Helvetica,sans-serif;color:var(--mute);margin:.2rem 0 .4rem}
-.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--acc);vertical-align:middle;margin-right:.4rem}
-.legend i.l{border-top:3px dashed var(--acc2)}
-.warn{border-left:4px solid var(--acc2);background:#fcf8ee;border-radius:0 6px 6px 0;padding:.8rem 1.1rem;margin:1.2rem 0;font-size:.98rem}
-.warn b.k{font:700 12px/1 -apple-system,"Segoe UI",Helvetica,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc2);display:block;margin-bottom:.4rem}
-.statusgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.8rem;margin:1.2rem 0}
-.statusgrid div{border:1px solid var(--rule);border-radius:8px;padding:.8rem .9rem}
-.statusgrid b{display:block;font:700 1.5rem/1.15 -apple-system,"Segoe UI",Helvetica,sans-serif;letter-spacing:-.01em}
-.statusgrid span{font:13px/1.4 -apple-system,"Segoe UI",Helvetica,sans-serif;color:var(--mute)}
-.statusgrid .pend b{color:var(--acc2)}
-@media(max-width:640px){.obj .src{white-space:pre-wrap;word-break:break-word}.obj .reps,.obj .arrows,.obj .pair{grid-template-columns:1fr}.obj .arrows{display:none}.rep{position:relative}.rep::before{content:"";position:absolute;left:50%;top:-.8rem;height:.8rem;border-left:2px solid #b7c5da}.ctrl{gap:.7rem}.seg button{padding:.6rem .65rem}}
-@media print{.chartbox .ctrl,.pts{display:none}}
-</style></head><body>
-<header class="top"><div class="wrap"><span class="l">dm3-lab</span><span class="r">PHAT research initiative · updated 9 Dec 2026</span></div></header>
-<main class="wrap">
-<h1>PHAT — Beyond Formalization</h1>
-<p class="sub">A research architecture for cumulative mathematical intelligence.</p>
-<p class="motto">Transmit only what is new. Reconstruct what is known. Verify what is claimed.</p>
-<p>PHAT asks a question that sits beside the effort to formalize all of mathematics: once mathematics has been formalized, can the accumulated, verified knowledge become a <em>language</em> in which the next questions are posed, so that intelligence can concentrate on the unknown? Lean is used throughout as the independent verification layer. PHAT is not a replacement for it.</p>
-<div class="box"><b class="k">What this page claims, and what it does not</b>
-<p style="margin:.2rem 0">This is an introduction to a research programme, not a product. <strong>It does not claim that PHAT outperforms Lean.</strong> Every programme experiment (v0.1 to v0.7) is negative, inconclusive, or limited to context size, and all are reported below with their limits. The first version of the PHAT <em>language</em> (v0.1, 9 December 2026) is an interpreter whose Lean files have not yet been run through Lean: <strong>formal validity is not claimed</strong>. The experiments are small pilots by one researcher and have not been peer reviewed; one independent re-run of the Python tests has been done. That is what this page invites.</p></div>
-<nav class="toc" aria-label="Sections"><a href="#direction-2026">Direction</a> <a href="#names">Names</a> <a href="#object">Object</a> <a href="#properties">Properties</a> <a href="#scaling">Scaling</a> <a href="#status">Status</a> <a href="#manifesto">Manifesto</a> <a href="#layers">Layers</a> <a href="#silos">Silos</a> <a href="#compression">Compression</a> <a href="#ckfu">.ckfu</a> <a href="#record">Record</a> <a href="#v06">v0.6</a> <a href="#direction">Direction (earlier)</a> <a href="#materials">Materials</a> <a href="#collaborate">Collaborate</a></nav><p class="stamp">Update, 9 December 2026</p>
-<h2 id="direction-2026" style="border-top:0;padding-top:0"><span class="n">1</span>Research direction: cumulative formalization at the scale of mathematics</h2>
-<p>The programme's question has sharpened. Formalizing a theorem is no longer the hard part of the problem as a whole. The harder part is that formal knowledge must <em>accumulate</em>: new results should reuse what is known, compose with it, keep a stable identity under every representation, and stay readable to people. That has to work for mathematics as a whole, not one library at a time. A proof assistant verifies that a statement follows. It does not, by itself, tell you whether two libraries mean the same object by the same name, whether a result is still intelligible after ten thousand others have been added, or what it costs to carry what is already known.</p>
-<p>The work therefore moves from measuring file sizes toward building a <strong>language</strong>: a formal language whose objects carry a precise mathematical statement together with the human-readable forms people use to think about it, and whose decoding rules are explicit rather than inferred. On 9 December 2026 the first executable interpreter of that language was built and tested. It is small, and most of what it was built to test is still untested. It is reported below with its negative results.</p>
-<div class="box"><b class="k">Status in one paragraph</b>
-<p style="margin:.2rem 0">PHAT language v0.1 is an experimental interpreter in Python. Its Python tests pass. <strong>Lean 4.32.0 has elaborated its generated statements and proofs (29 theorems for v0.1, 85 for v0.2) with only standard axioms, in a separate environment, and the GitHub Actions run reported Success; reconciling that run's evidence artifact is pending.</strong> That checks proofs against Lean statements, not what the SLU or notation text means to a human. On a small corpus it is much larger than plain Lean once its own decoder is counted. On a synthetic corpus of a few thousand or more very regular objects it is smaller than naive Lean, but <strong>it is larger than optimized Lean at every size tested</strong>. These are the author's results, reproduced only in part by one independent check, and none has been peer reviewed.</p></div>
+:root{--bg:#fbfbf9;--fg:#1d2024;--mut:#4f5863;--line:#d6d8d2;--soft:#f1f2ee;--acc:#1f4e79;--ok:#1d6b3a;--bad:#9b2226;--warn:#7a4f00;
+--sA:#7a8591;--sB:#1f4e79;--sD:#b3541e;--sC:#b3541e}
+@media(prefers-color-scheme:dark){:root{--bg:#14171a;--fg:#e6e8ea;--mut:#a3adb8;--line:#2f353c;--soft:#1c2024;--acc:#8dbbe8;--ok:#79cf97;--bad:#f09a9d;--warn:#e3b865;--sA:#9aa5b1;--sB:#8dbbe8;--sD:#e8905a;--sC:#e8905a}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,"Times New Roman",serif}
+.wrap{max-width:780px;margin:0 auto;padding:0 18px}
+.skip{position:absolute;left:-999px;top:0;background:var(--bg);color:var(--fg);padding:8px 12px;border:1px solid var(--line)}
+.skip:focus{left:8px;top:8px;z-index:9}
+nav.site{border-bottom:1px solid var(--line);font:500 .86rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+nav.site .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;padding-top:11px;padding-bottom:11px}
+nav.site a{color:var(--mut);text-decoration:none;padding:3px 0}
+nav.site a[aria-current=page]{color:var(--fg);border-bottom:2px solid var(--acc)}
+nav.site a:hover{color:var(--acc)}
+a{color:var(--acc)}
+a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1{font:600 1.85rem/1.22 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:30px 0 8px;letter-spacing:-.01em}
+h2{font:600 1.22rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:40px 0 10px;padding-top:6px}
+h3{font:600 1rem/1.35 system-ui,sans-serif;margin:22px 0 6px}
+p{margin:0 0 14px}
+.byline{font:.92rem/1.5 system-ui,sans-serif;color:var(--mut);margin:0 0 4px}
+.status{font:.9rem/1.5 system-ui,sans-serif;border-left:3px solid var(--warn);padding:6px 12px;margin:16px 0;background:var(--soft)}
+.q{border-left:3px solid var(--acc);margin:20px 0;padding:2px 0 2px 16px;font-size:1.12rem}
+.q p{margin:0 0 8px}
+.small{font:.88rem/1.5 system-ui,sans-serif;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font:.88rem/1.45 system-ui,sans-serif;margin:10px 0 18px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+code,pre,.mono{font:.86rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);padding:10px 12px;overflow-x:auto;margin:10px 0 16px;white-space:pre}
+code{background:var(--soft);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+pre code{background:none;padding:0}
+.tag{display:inline-block;font:600 .72rem/1.4 system-ui,sans-serif;padding:1px 7px;border:1px solid var(--line);border-radius:3px;letter-spacing:.03em;white-space:nowrap}
+.t-ok{color:var(--ok);border-color:var(--ok)}.t-bad{color:var(--bad);border-color:var(--bad)}.t-warn{color:var(--warn);border-color:var(--warn)}.t-mut{color:var(--mut)}
+figure{margin:20px 0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font:.86rem/1.5 system-ui,sans-serif;color:var(--mut);margin-top:6px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--fg)}
+svg .mut{fill:var(--mut)}
+svg .box{fill:var(--soft);stroke:var(--line)}
+svg .ln{stroke:var(--mut);fill:none}
+.eq{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin-bottom:5px}
+details{margin:8px 0}summary{cursor:pointer;font:500 .92rem system-ui,sans-serif}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:18px 0 40px;font:.86rem/1.55 system-ui,sans-serif;color:var(--mut)}
+.toc{font:.9rem/1.7 system-ui,sans-serif;margin:8px 0 0}
+.toc a{margin-right:14px;white-space:nowrap}
+@media(max-width:560px){body{font-size:16px}h1{font-size:1.5rem}.wrap{padding:0 16px}}
+@media print{:root{--bg:#fff;--fg:#000;--mut:#333;--line:#bbb;--soft:#f3f3f3;--acc:#000}nav.site,.skip,.noprint{display:none}body{font-size:11pt}a{text-decoration:underline}
+a[href^=http]::after{content:" (" attr(href) ")";font-size:.75em;word-break:break-all}h2{break-after:avoid}figure,table,pre{break-inside:avoid}.wrap{max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="site" aria-label="PHAT site"><div class="wrap"><a href="index.html" aria-current="page">Overview</a><a href="technical-review.html">Technical review</a><a href="demo.html">Demonstration</a><a href="research-record.html">Research record</a><a href="programme-overview.html">Earlier programme overview</a><a href="https://github.com/TOTOGT/geometry/tree/main/phat">Source</a></div></nav>
+<main id="main" class="wrap">
 
-<h2 id="names"><span class="n">2</span>PHAT, .ckfu, SLU and PHAT Lean</h2>
-<p>Four names, one thing each. They follow the naming convention adopted on 9 December 2026 (<a href="PHAT-NAMING-CONVENTION-2026-12-09.md">naming convention</a>). The frozen manifesto and its earlier usage are unchanged.</p>
-<div class="tw"><table class="glos"><tbody>
-<tr><td>PHAT</td><td>The formal language. (The name also continues to denote the research programme; this page says "the PHAT language" or "the PHAT programme" where it matters.)</td></tr>
-<tr><td><code>.ckfu</code></td><td>The source-file extension of the PHAT language. A <code>.ckfu</code> file declares contexts, symbols and objects.</td></tr>
-<tr><td>SLU</td><td>The spoken language of PHAT: the human-readable, speakable form of every object. In v0.1 it is a small controlled fragment of English with a decoder, not general language.</td></tr>
-<tr><td>PHAT Lean</td><td>The Lean-specific reconstruction and verification implementation. In v0.1 it means the plain Lean 4 that the interpreter emits and that CI is meant to check.</td></tr></tbody></table></div>
-<p style="font-size:.95rem;color:var(--mute)">The earlier experimental payload format described in section 11 is from the programme experiments (v0.4 to v0.5) and is a different artefact from the language's source syntax. Grammar of the language: <a href="spec-v0.1/grammar/phat.ebnf">phat.ebnf</a>.</p>
+<h1>PHAT: an experimental formal language for cumulative mathematical knowledge</h1>
+<p class="byline">Pablo Nogueira Grossi, founder and independent researcher, dm3-lab. Research prototype v0.2, 9 December 2026.</p>
+<p class="status"><strong>Review status.</strong> Preliminary audit completed; remediation verification pending. No independent reproduction of the Lean results and no human expert review has taken place yet. See <a href="#review">the evidence by review level</a>.</p>
 
-<h2 id="object"><span class="n">3</span>One object, three native representations</h2>
-<p>An object in the language is one canonical statement with three native representations: speakable (SLU), mathematical notation, and Lean. They are not three documents. The interpreter decodes each one and requires that all three resolve to the same statement, and the object's identity is registered once, within a context.</p>
-<figure class="obj" role="group" aria-labelledby="objcap">
-<div class="src" aria-label="Source in a .ckfu file">object pi_count_10 in counting {
-  slu:   "the prime count of 10 is equal to 4";
-  math:  "π(10) = 4";
-  lean:  "PhatDemo.primeCount 10 = 4";   proof: "by decide";
-}</div>
-<div class="core"><b>Canonical object</b><span>identity <code>counting.pi_count_10</code> · statement: relation (=) between the application of symbol <code>counting.π</code> to 10, and 4</span></div>
-<div class="arrows" aria-hidden="true"><div><svg viewBox="0 0 18 30"><path d="M9 2v26M3 8l6-6 6 6M3 22l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>decode ⇄ encode</div><div><svg viewBox="0 0 18 30"><path d="M9 2v26M3 8l6-6 6 6M3 22l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>decode ⇄ encode</div><div><svg viewBox="0 0 18 30"><path d="M9 2v26M3 8l6-6 6 6M3 22l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>decode ⇄ encode</div></div>
-<div class="reps">
-<div class="rep"><h4>SLU</h4><p class="v">the prime count of 10 is equal to 4</p><p class="c">Speakable. Controlled fragment; anything outside it is rejected.</p></div>
-<div class="rep"><h4>Mathematical notation</h4><p class="v m">π(10) = 4</p><p class="c">Here π is a function, because the context is <code>counting</code>.</p></div>
-<div class="rep"><h4>Lean</h4><p class="v l">PhatDemo.primeCount 10 = 4</p><p class="c">Checked by Lean in CI. The kernel sees only this statement and its proof.</p></div></div>
-<div class="pair"><div><b>geometry.π</b> is a <em>constant</em>, resolved to <code>PhatDemo.piApprox</code> (an integer stand-in for the demonstration, not the real number π).</div><div><b>counting.π</b> is a <em>function</em>, resolved to <code>PhatDemo.primeCount</code>. A context that sees both must qualify the name, or the interpreter rejects it as ambiguous.</div></div>
-<figcaption id="objcap">The same symbol means different things in different contexts. The decoding rule is explicit and checkable, which is the point of the language. The Lean kernel does not verify SLU or notation, and v0.1 shows this: a deliberately misleading SLU sentence is rejected by the interpreter but would be accepted by Lean.</figcaption></figure>
-
-<h2 id="properties"><span class="n">4</span>Six research properties, measured separately</h2>
-<p>"It compiles" collapses several different questions. The programme treats these as six distinct properties and does not let one stand in for another. Lean's kernel addresses the first only.</p>
-<div class="props"><div><b>Validity</b><i>Is it proved?</i></div><div><b>Fidelity</b><i>Does it express the intended mathematics?</i></div><div><b>Readability</b><i>Can a human understand it?</i></div><div><b>Identity</b><i>Is the object unambiguously identified, independent of its abbreviated name?</i></div><div><b>Composability</b><i>Can it coexist with other verified knowledge?</i></div><div><b>Compressibility</b><i>Can it be reconstructed without unnecessary repetition?</i></div></div>
-<p>Results for PHAT language v0.1 (validity and compressibility updated with v0.2 evidence). A property is marked NOT TESTED when nothing was run that could support it, even where a proxy number exists.</p>
-<div class="tw"><table><thead><tr><th>Property</th><th>Status</th><th>What was measured, and its limit</th></tr></thead><tbody>
-<tr><td><b>Validity</b></td><td><span class="chip pos">pass, scoped</span></td><td>29 theorems (corpus A+B) and, in v0.2, 85 theorems elaborate in Lean 4.32.0 core with only propext, Classical.choice and Quot.sound; the four negative controls fail for their intended reasons. Local run 6/6; GitHub Actions run 48284428218 Success, with the <code>positive.lean</code> and <code>manifest.json</code> hashes matching the local run (other files not yet compared). Scope: Lean statements and proofs, not the meaning of SLU or notation, and not Mathlib beyond the 28-object pilot.</td></tr>
-<tr><td><b>Fidelity</b></td><td><span class="chip pos">pass, internal only</span></td><td>SLU, notation and Lean decodings agree with one another on 66/66 checks; 29/29 injected alterations were detected. This is consistency among the representations. Fidelity to the intended mathematics is <span class="chip neu">not tested</span>.</td></tr>
-<tr><td><b>Readability</b></td><td><span class="chip neu">not tested</span></td><td>No human study. All 22 demonstration objects have decodable SLU (mean 12.3 words), but that is a proxy, and the fragment reads stiffly.</td></tr>
-<tr><td><b>Identity</b></td><td><span class="chip pos">pass, registry level</span></td><td>Unique identifiers, context-dependent resolution, and rejection of ambiguity, collisions and mislabelled relations: 7/7 controls. Identity across independent libraries such as Mathlib is <span class="chip neu">not tested</span>.</td></tr>
-<tr><td><b>Composability</b></td><td><span class="chip pos">pass, registry level</span></td><td>Two corpora merge (22 to 27 objects); an identical redeclaration is idempotent; an incompatible one is rejected. Composition with Lean libraries is <span class="chip neu">not tested</span>.</td></tr>
-<tr><td><b>Compressibility</b></td><td><span class="chip neg">fail on the demo; fail against optimized Lean</span></td><td>With the decoder counted, 32,267 B against 2,342 B for plain Lean on the demo. Smaller than naive Lean above a few thousand repetitive objects; larger than optimized Lean at every size tested (v0.2). See the next section.</td></tr></tbody></table></div>
-<p>Negative controls: 11 of 11 deliberately broken inputs are rejected for the intended reason. They cover ambiguous symbols, unresolved symbols, arity errors, incompatible declarations (also across files), misleading SLU, SLU outside the fragment, an altered Lean statement, an incorrect symbol map, and mislabelled identity relations. Files: <a href="spec-v0.1/results/RESULTS.md">RESULTS.md</a> · <a href="spec-v0.1/examples/arith.ckfu">example corpus</a> · <a href="spec-v0.1/examples/negative/n01_ambiguous_symbol.ckfu">negative controls (n01 to n11)</a>.</p>
-
-<h2 id="scaling"><span class="n">5</span>Scaling: a small-corpus failure and a preliminary large-corpus effect</h2>
-<p>A language that must be decoded has a fixed cost: the decoder itself. In v0.1 the decoder is 29,839 bytes of Python (10,174 bytes after zlib compression), and it is counted in every PHAT figure below. On a handful of objects that fixed cost dominates, so PHAT is larger than plain Lean. The question is whether the fixed cost is eventually repaid by repetition. The chart uses the measured results of the v0.1 benchmark: one family of repeated objects (<code>sq(k) = k·k</code>), written as one template and a table of rows in PHAT, and as one separate <code>theorem</code> per object in Lean.</p>
-<div class="chartbox" id="chartbox">
-<div class="ctrl" role="group" aria-label="Chart options">
-<div class="g"><span>Measure</span><div class="seg" id="c-metric"><button type="button" data-v="raw" aria-pressed="true">Raw bytes</button><button type="button" data-v="z" aria-pressed="false">zlib-9</button></div></div>
-<div class="g"><span>Decoder cost</span><div class="seg" id="c-dec"><button type="button" data-v="in" aria-pressed="true">Counted</button><button type="button" data-v="out" aria-pressed="false">Excluded</button></div></div></div>
-<div class="legend"><span><i></i>PHAT (template and rows, plus symbol table<span id="decnote">, plus decoder</span>)</span><span><i class="l"></i>Naive Lean (one theorem per object)</span></div>
-<div id="plot" role="img" aria-label="Log-log chart of file size against number of objects for PHAT and naive Lean. The table below gives every value."></div>
-<div class="pts" id="pts" role="group" aria-label="Select a corpus size"></div>
-<div class="read" id="readout" aria-live="polite"></div>
-</div>
-<noscript><p>The chart needs JavaScript; the table below contains every value.</p></noscript>
-<div class="tw"><table id="scaletable"><thead><tr><th class="num">Objects</th><th class="num">PHAT (B)</th><th class="num">Lean (B)</th><th>PHAT vs Lean</th><th class="num">PHAT zlib (B)</th><th class="num">Lean zlib (B)</th><th>PHAT vs Lean, zlib</th></tr></thead><tbody><tr><td class="num">10</td><td class="num">30,292</td><td class="num">462</td><td>65.6&times; larger</td><td class="num">10,428</td><td class="num">136</td><td>76.7&times; larger</td></tr><tr><td class="num">100</td><td class="num">31,266</td><td class="num">4,946</td><td>6.32&times; larger</td><td class="num">10,857</td><td class="num">816</td><td>13.3&times; larger</td></tr><tr><td class="num">1,000</td><td class="num">43,655</td><td class="num">53,335</td><td>18.1% smaller</td><td class="num">16,034</td><td class="num">9,310</td><td>1.72&times; larger</td></tr><tr><td class="num">10,000</td><td class="num">194,498</td><td class="num">573,178</td><td>66.1% smaller</td><td class="num">76,009</td><td class="num">97,963</td><td>22.4% smaller</td></tr><tr><td class="num">100,000</td><td class="num">1,972,881</td><td class="num">6,131,561</td><td>67.8% smaller</td><td class="num">725,367</td><td class="num">1,056,930</td><td>31.4% smaller</td></tr></tbody></table></div>
-<p style="font-size:.95rem;color:var(--mute)">Every PHAT figure includes the symbol table and the full decoder source. Rows reproduced from <a href="spec-v0.1/results/benchmark.json">benchmark.json</a>, generated by <code>python -m phat bench</code>. The small demonstration corpus (22 mixed objects, prelude counted on both sides) is a separate measurement: 32,267 B against 2,342 B, and 11,096 B against 732 B after zlib.</p>
-<h3>How to read it</h3>
-<ul>
-<li><strong>Small corpora: the failure is real and expected.</strong> At 10 objects PHAT is about 65 times larger, and about 77 times after zlib. The decoder is a cost that nothing yet repays.</li>
-<li><strong>Large regular corpora: a preliminary effect.</strong> In raw bytes the first measured size at which PHAT is smaller is 1,000 objects; in zlib-compressed bytes it is 10,000. At 100,000 objects PHAT is 67.8% smaller raw (about 3.1 times) and 31.4% smaller after zlib. The crossover is between measured points and was not located exactly.</li>
-<li><strong>Compression changes the picture.</strong> Both sides compress well because the objects are repetitive. After zlib the advantage is roughly half as large in proportion, and appears an order of magnitude later.</li></ul>
-<div class="warn"><b class="k">v0.1 caveat, kept: the Lean baseline above is naive</b>
-<p style="margin:.2rem 0">The Lean side writes every object as its own separate <code>theorem</code>. Real Lean has shared definitions, parameterized theorems, macros and metaprograms, and none of them is in this comparison. Optimized Lean was not part of this comparison; it is measured in the v0.2 update below, and it is smaller than PHAT. The earlier programme result v0.4 already found that ordinary parameterized Lean and a Lean metaprogram beat PHAT once the interpreter is counted, which is a reason to expect that this margin will shrink or vanish against optimized Lean. The synthetic corpus is also a single maximally regular family; real mathematics is not. Other cautions: the decoder is Python source, and a leaner decoder would change the numbers; Lean's own toolchain is not charged to either side.</p></div>
-<div class="warn"><b class="k">Update, 9 December 2026: optimized Lean has now been measured, and PHAT does not beat it</b>
-<p style="margin:.2rem 0">The v0.1 comparison above used a naive Lean baseline (one theorem per object). The v0.2 benchmark adds <strong>optimized Lean</strong>: one Lean metaprogram per repeated shape, explicit theorems elsewhere. <strong>On bytes, with the decoder counted, PHAT is larger than optimized Lean at every size tested</strong> (about 1.5 times at 10,000 objects and 1.2 times at 100,000). PHAT is smaller than naive Lean above a few thousand repetitive objects, which is what v0.1 showed; against a reasonable optimization the advantage is gone. Baseline B is one reasonable optimization, not the strongest possible one, so a stronger Lean baseline would only widen the gap.</p></div>
-<h3>Four architectures, same content (v0.2)</h3>
-<p>A explicit Lean; B optimized Lean; C hand-written PHAT; D PHAT produced automatically from the fully explicit form. Every variant was elaborated in Lean 4.32.0 and compared name by name: the same declaration inventory, the same statement types and the same axioms. Total bytes, whole infrastructure counted (A and B include the Lean prelude; C and D add the prelude and the 32,371-byte v0.2 Python decoder). The v0.1 chart above uses the v0.1 decoder (29,839 bytes) and the naive baseline; both series are kept.</p>
-<div class="tw"><table><thead><tr><th>Corpus</th><th class="num">Objects</th><th class="num">A explicit Lean</th><th class="num">B optimized Lean</th><th class="num">C manual PHAT</th><th class="num">D automatic PHAT</th><th>D vs B</th></tr></thead><tbody><tr><td>Demo corpus A+B</td><td class="num">27</td><td class="num">3,923</td><td class="num">3,965</td><td class="num">36,397</td><td class="num">35,178</td><td>8.87 times larger</td></tr><tr><td>Sequences S (hand-written)</td><td class="num">77</td><td class="num">8,902</td><td class="num">6,304</td><td class="num">39,117</td><td class="num">36,876</td><td>5.85 times larger</td></tr><tr><td>Synthetic, 1,000</td><td class="num">1,000</td><td class="num">84,063</td><td class="num">11,737</td><td class="num">46,787</td><td class="num">46,789</td><td>3.99 times larger</td></tr><tr><td>Synthetic, 10,000</td><td class="num">10,000</td><td class="num">882,906</td><td class="num">135,580</td><td class="num">197,630</td><td class="num">197,632</td><td>1.46 times larger</td></tr><tr><td>Synthetic, 100,000 (sizes only)</td><td class="num">100,000</td><td class="num">9,321,289</td><td class="num">1,643,963</td><td class="num">1,976,013</td><td class="num">1,976,015</td><td>1.20 times larger</td></tr></tbody></table></div>
-<ul>
-<li><strong>Where PHAT is smaller.</strong> On the hand-written sequences corpus the PHAT artifact alone (what an author maintains) is 3,668 bytes against 6,304 for optimized Lean (which includes its prelude). This is 77 objects of one author-written corpus and the decoder is not included in that figure; with the 32,371-byte decoder counted, PHAT totals 36,876 bytes against 6,304. The synthetic series shows no crossover with optimized Lean at any size tested.</li>
-<li><strong>Verification costs more, not less.</strong> At 10,000 repetitive objects, Lean elaboration took 26.863 s for explicit Lean, 25.138 s for optimized Lean and 56.377 s for PHAT-emitted Lean, because every PHAT object also carries an <code>Iff.rfl</code> check that its decoded statement equals the authored one. Peak memory: 1.04 GB, 2.09 GB (optimized Lean imports Lean itself) and 1.47 GB. One machine, median of three.</li>
-<li><strong>Decoding.</strong> PHAT reconstructs 10,000 objects in 0.275 s (167 MB) and 100,000 in 2.788 s (946 MB). Lean timings beyond 10,000 objects were not measured.</li>
-<li><strong>Not shown.</strong> That PHAT outperforms optimized Lean; that its three representations convey meaning to a human; that these corpora are independent of the author. A Lean-native prototype and a small Mathlib pilot are reported in the status section. The question the data raise is whether PHAT should be a Lean library rather than a separate language: see <a href="spec-v0.2/review/WHY-PHAT.md">Why PHAT? Why not Lean alone?</a> and the full tables in <a href="spec-v0.2/results/BENCHMARK-v02.md">BENCHMARK-v02.md</a>.</li></ul>
-
-<h2 id="status"><span class="n">6</span>Status of PHAT language v0.1 and v0.2 (9 December 2026)</h2>
-<div class="statusgrid">
-<div><b>51 / 51</b><span>Python tests pass for v0.2 (normal and optimized mode; 4 were added after the Phase D audit and have not yet run in CI); v0.1 keeps its 36 / 36. Run in the author's cloud environment; v0.1 also on the author's computer and by a second reviewer (an AI model, not a human review)</span></div>
-<div><b>29 and 85</b><span>theorems elaborate in Lean 4.32.0 with only the three standard axioms: 29 for the frozen v0.1 corpus, 85 for the v0.2 corpora. The four negative controls fail for their intended reasons</span></div>
-<div><b>28 + 2</b><span>objects and bridge theorems against Mathlib (tag v4.32.0): PHAT symbols bound to <code>Nat.fib</code>, <code>Nat.factorial</code>, <code>Nat.primeCounting</code></span></div>
-<div class="pend"><b>Lean CI: v0.1 and v0.2 Success</b><span>GitHub Actions: v0.1 run 48284428218 (commit 41f8f12); v0.2 run 48300820796 and Mathlib pilot run 48300820673 (commit cd603d5). Two v0.1 file hashes were matched against a local run; the other artifact files were not compared. Failed and fixed runs are listed in <a href="spec-v0.2/review/AUDIT-EVIDENCE-2026-12-09.md">AUDIT-EVIDENCE</a>.</span></div></div>
-<!-- STATUS: v0.2 and Mathlib CI results go in the block above only after those runs, with run URL, commit, toolchain version and artifact digest. -->
-<p><strong>What "validity" means here.</strong> Lean checked that each proof proves its stated Lean statement, that the statement decoded from the PHAT dimensions equals the authored Lean statement, and that only standard axioms are used. It did not and cannot check that the SLU or notation text means to a human what the Lean statement says. Exact scope, declaration inventory, axiom reports and verbatim negative-control errors: <a href="spec-v0.2/review/LEAN-VERIFICATION-SCOPE-v0.1.md">Lean verification scope</a>. The Lean runs reported here were made in a separate cloud environment; the GitHub Actions artifact is the record of authority and will be compared with them by SHA-256.</p>
-<p><strong>The gate.</strong> Its script was found, by inspection by the second reviewer, to be able to pass an empty inventory (PHAT-001) and to accept a non-standard axiom (PHAT-002). Both were reproduced against the first version and fixed before any CI run. The intended-reason checks for the four negative controls, which began as guesses about Lean's wording, were then confirmed against real Lean 4.32.0 output.</p>
-<h3>What changed in v0.2</h3>
-<ul>
-<li><strong>Identity-preserving encoding (limitation L14, closed).</strong> The encoder preserves object ids, contexts, statements and proofs, and discovers nested application automatically; 11 new tests check that decoding the encoding equals the source in every respect, on every corpus.</li>
-<li><strong>A performance defect found by scaling.</strong> The v0.1 lexer recounted line numbers from the start of the file for every token (quadratic). A 100,000-row corpus did not finish loading. Fixed; the v0.1 published byte counts do not depend on load speed.</li>
-<li><strong>A Lean-native prototype (84 lines).</strong> Three dimensions of an object checked inside Lean; ambiguity, redeclaration and unresolved-symbol errors come from Lean itself. A naive version reserves common English words for every importing file (11 of 11 test identifiers failed); a scoped version avoids that. Multi-word SLU phrases, SLU rendering and identity levels are not implemented there.</li>
-<li><strong>A Mathlib pilot.</strong> 28 objects bound to real Mathlib constants elaborate against Mathlib; two bridge theorems prove this project's own definitions of the Fibonacci numbers and factorial equal Mathlib's. Small, and the proofs of the bridges were written by hand.</li></ul>
-<h3>Principal limitations</h3>
-<ul>
-<li>The Lean kernel never verifies SLU. A misleading SLU sentence that is consistent with the other dimensions is accepted (a control documents this).</li>
-<li>Agreement among the three representations is internal consistency. A symbol map that is wrong everywhere in the same way would not be caught.</li>
-<li>The language covers natural numbers, unary functions, constants, addition, multiplication, five relations and one-variable universal statements. The v0.1 demonstration uses an integer stand-in for pi.</li>
-<li>The corpora are written by the project author. There is no human readability study. Cross-library identity is tested only for two sequences.</li>
-<li>Optimized Lean beyond the baseline used here (Mathlib-scale libraries, typeclass abstraction, <code>decide</code> over ranges) remains an outstanding benchmark.</li></ul>
-<p>Register of 25 limitations: <a href="spec-v0.2/LIMITATIONS.md">LIMITATIONS.md</a> (v0.1's 22 are in <a href="spec-v0.1/LIMITATIONS.md">spec-v0.1</a>). Source, tests and reproduction: <a href="spec-v0.2/README.md">spec-v0.2</a>. For reviewers: <a href="REVIEW.md">single entry point</a>, <a href="demo.html">interactive demonstration</a>, <a href="spec-v0.2/review/CLAIMS-REGISTER.md">claims register</a>. Design record: <a href="PHAT-SLU-DESIGN-NOTE-2026-12-09-v4.md">design note v4</a>. Chronological results: <a href="research-record.html#language-v01">research record</a>.</p>
-
-<h2 id="manifesto"><span class="n">7</span>The manifesto (frozen v2)</h2>
-<p>The manifesto states ambition and method, not results. It is version-independent and is frozen: later work is recorded in the research record, not by editing it. Standalone copy: <a href="manifesto.html">manifesto.html</a> · source <a href="PHAT-MANIFESTO-v2.md">PHAT-MANIFESTO-v2.md</a>.</p>
-<details class="man" id="mandet"><summary><b>Read the full frozen manifesto</b> (about three minutes)</summary><h3 style="margin-top:1.1rem">PHAT manifesto v2 — foundational statement, architecture and epistemic map</h3><p>FROZEN v2. Merged from PHAT-MANIFESTO.md (v1, adopted 6 Dec 2026) and PHAT-MANIFESTO-v2-ADDENDUM.md; originals and the pre-freeze draft (PHAT-MANIFESTO-v2-draft1.md) retained for provenance. Expresses research ambition and method, not established results.</p>
-<blockquote>
-<p>Transmit only what is new. Reconstruct what is known. Verify what is claimed.</p>
-</blockquote>
-<p>Mathematics should not grow in complexity merely because it grows in knowledge. What has been established should become the vocabulary through which the unknown is investigated. PHAT separates accumulated mathematical knowledge from the machinery that interprets it, allowing new mathematical expressions to carry only the information necessary to extend what is already known.</p>
+<div class="q">
+<p><strong>Question.</strong> Once mathematical knowledge has been formally verified, can it become part of a cumulative language that makes subsequent mathematical discovery more efficient?</p>
 <p>The ultimate ambition is not the compression of mathematical files. It is the compression of the known, so that intelligence can concentrate on the unknown.</p>
-<h4>Four permanent layers</h4>
-<p>| Layer | Function | Distribution |</p>
-<p>| --- | --- | --- |</p>
-<p>| PHAT runtime | parsing, composition, expansion (encode and decode) | installed once, versioned |</p>
-<p>| PHAT lexicon | shared mathematical vocabulary | versioned, hash-referenced, reusable |</p>
-<p>| <code>.ckfu</code> | mathematical seed and parameters; never carries its interpreter | transmitted independently |</p>
-<p>| Lean kernel | formal verification | independent infrastructure |</p>
-<p>A <code>.ckfu</code> file is a native mathematical information format, not a self-extracting archive. Complexity resides in the shared language, not in each expression.</p>
-<h4>Two rules that follow</h4>
-<ol>
-<li>Compression is judged only across genuinely independent developments, with Lean given the same shared infrastructure (libraries, macros, metaprograms, shared dictionaries).</li>
-<li>The wider benefit (how much of a new problem is discharged from existing knowledge: proof-search time, context use, repeated derivations, unresolved obligations, genuinely new reasoning) is a hypothesis to be measured, not a claim. Status ladder ASSUMED &lt; CITED &lt; PENDING &lt; READ &lt; LOCAL &lt; CI &lt; CERT is never inherited upward.</li>
-</ol>
-<h4>The epistemic map (conceptual, not a measurable partition of mathematics)</h4>
-<p>Two things must never be conflated: the state of mathematical knowledge, and the state of PHAT's access to it.</p>
-<p>| Silo | State of mathematics | Sub-states (PHAT's access / certification) | Operation |</p>
-<p>|---|---|---|---|</p>
-<p>| I | We know | I-a established and kernel-verified; I-b established but not retrieved by PHAT; I-c established in the literature, not formally verified here | Compress and reuse |</p>
-<p>| II | We know that we do not know | II-a identified open questions; II-b conjectures; II-c genuinely unresolved obligations | Investigate and prove |</p>
-<p>| III | We do not know that we do not know | undiscovered questions, structures and relationships: an exploratory frontier, not an enumerable database | Explore and discover |</p>
-<p><strong>Search-outcome rule.</strong> An unsuccessful search returns <code>UNRESOLVED_BY_SYSTEM</code>, never <code>UNKNOWN_TO_MATHEMATICS</code>. A missing dependency, a failed retrieval or a failed proof attempt can mean incomplete retrieval, inadequate automation or missing formalization; it is not evidence that a result is unknown.</p>
-<p><strong>Entry into Silo II.</strong> Silo II holds (a) questions recognized as open in the literature and (b) questions or conjectures newly formulated within PHAT. A newly formulated conjecture may enter Silo II without being a previously recognized open problem; its novelty status stays <code>unverified</code> until checked against prior mathematics. <code>UNRESOLVED_BY_SYSTEM</code> items are tracked separately and are not Silo II until a literature-backed or explicitly formulated statement exists.</p>
-<p>Transitions: III -&gt; II through discovery; II -&gt; I through mathematical proof. Admission into PHAT's certified knowledge base requires kernel verification; mathematical knowledge (Silo I) and formal certification are distinct, so established-but-uncertified results (I-c) belong to Silo I without being certified. Boundaries stay revisable: a failed proof, discovered error or overlooked hypothesis can move a claim out of Silo I.</p>
-<p>Division of labor: formalization consolidates the known; PHAT compresses it; reasoning resolves known unknowns; creativity exposes unknown unknowns; verification governs what enters established knowledge.</p>
-<blockquote>
-<p>The purpose of compressing knowledge is to liberate intelligence for discovery.
-What we know becomes our language. What we know we do not know becomes our research. What we do not yet know we do not know becomes our frontier.</p>
-</blockquote>
-<h4>Scientific methodology</h4>
-<p>PHAT is a research programme whose claims are measurable hypotheses, tested by reproducible experiments, with negative results preserved. The programme does not depend on winning any particular compression or retrieval benchmark. It proposes an architecture in which established knowledge becomes infrastructure for subsequent discovery: an expandable, compositional language of accumulated mathematical knowledge.</p>
-<p>PHAT is evaluated not only on how efficiently it solves problems but on how effectively it carries knowledge forward, through three questions:</p>
-<p>| Silo | Experimental question |</p>
-<p>|---|---|</p>
-<p>| I - Known | Does accumulated knowledge reduce subsequent reasoning costs? |</p>
-<p>| II - Known unknowns | Does PHAT isolate unresolved obligations more precisely? |</p>
-<p>| III - Unknown unknowns | Does exploration expose meaningful questions that no arm was explicitly instructed to investigate? |</p>
-<p>Conceptual long-term metric (not yet operational; counting theorems alone does not measure knowledge): the marginal cost of extending verified knowledge, MC_n = (change in reasoning cost) / (change in verified knowledge).</p>
-<p>This manifesto is independent of implementation versions. Versioned results live in PHAT-RESEARCH-RECORD.md.</p></details><script>addEventListener("beforeprint",function(){document.getElementById("mandet").open=true})</script>
+</div>
 
-<h2 id="layers"><span class="n">8</span>Four permanent layers</h2>
-<p>Knowledge, interpretation, expression and verification are kept separate. A <code>.ckfu</code> expression never carries its interpreter; complexity lives in the shared language, not in each expression.</p>
-<figure><svg viewBox="0 0 640 250" role="img" aria-labelledby="lt" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
-<title id="lt">The four permanent PHAT layers</title>
-<g stroke="#1f3a5f" fill="#fff"><rect x="40" y="10" width="560" height="50" rx="6"/><rect x="40" y="70" width="560" height="50" rx="6"/><rect x="40" y="130" width="560" height="50" rx="6"/><rect x="40" y="190" width="560" height="50" rx="6" stroke-width="2.4"/></g>
-<g font-size="13.5" fill="#14161a"><text x="58" y="31" font-weight="700">PHAT runtime</text><text x="58" y="49" fill="#5a6270" font-size="12.5">parsing, composition, expansion · installed once, versioned</text>
-<text x="58" y="91" font-weight="700">PHAT lexicon</text><text x="58" y="109" fill="#5a6270" font-size="12.5">shared mathematical vocabulary · versioned, hash-referenced, reusable</text>
-<text x="58" y="151" font-weight="700">.ckfu</text><text x="58" y="169" fill="#5a6270" font-size="12.5">mathematical seed and parameters · never carries its interpreter</text>
-<text x="58" y="211" font-weight="700">Lean kernel</text><text x="58" y="229" fill="#5a6270" font-size="12.5">formal verification · independent infrastructure</text></g></svg><figcaption>Layers as stated in the manifesto. Lean verifies independently of everything above it.</figcaption></figure>
+<p>PHAT is a testbed for that question, built on Lean. Lean is the verification foundation: every PHAT statement that is checked is checked by the Lean kernel, and nothing here competes with Lean or Mathlib. What PHAT adds, as an experiment, is a layer above verified statements: every object carries three native and mutually checked representations, a stable identity with explicit levels of sameness, and a compact encoding. The project asks whether such a layer pays for itself, and the measurements below say it does not yet on size.</p>
+<p class="toc"><a href="#motivation">Motivation</a> <a href="#today">Implemented today</a> <a href="#arch">Architecture</a> <a href="#example">Worked example</a> <a href="#results">Results</a> <a href="#against">Against PHAT</a> <a href="#props">Six properties</a> <a href="#open">Open questions</a> <a href="#access">Access</a> <a href="#review">Review status</a></p>
 
-<h2 id="silos"><span class="n">9</span>Three epistemic silos</h2>
-<p>A conceptual map, not a measurable partition of mathematics. It separates the state of mathematical knowledge from the state of PHAT's access to it. Two rules govern it. An unsuccessful search returns <code>UNRESOLVED_BY_SYSTEM</code>, never "unknown to mathematics". Admission to PHAT's certified knowledge requires kernel verification.</p>
-<figure><svg viewBox="0 0 640 332" role="img" aria-labelledby="st sd" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
-<title id="st">The three epistemic silos</title><desc id="sd">Three nested regions. Silo I, what we know, innermost. Silo II, what we know we do not know, the surrounding ring. Silo III, what we do not know we do not know, the open outer frontier. Discovery moves III to II; proof with kernel verification moves II to I.</desc>
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f3a5f"/></marker></defs>
-<rect x="8" y="8" width="624" height="316" rx="10" fill="#fff" stroke="#9aa3b0" stroke-dasharray="5 5"/>
-<text x="24" y="34" font-size="13" font-weight="700" fill="#14161a" letter-spacing=".06em">SILO III · WE DO NOT KNOW THAT WE DO NOT KNOW</text>
-<text x="24" y="53" font-size="12.5" fill="#5a6270">An exploratory frontier, not an enumerable database. Explore and discover.</text>
-<rect x="50" y="92" width="540" height="220" rx="10" fill="#f3f6fa" stroke="#1f3a5f" stroke-width="1.2"/>
-<text x="66" y="118" font-size="13" font-weight="700" fill="#14161a" letter-spacing=".06em">SILO II · WE KNOW THAT WE DO NOT KNOW</text>
-<text x="66" y="137" font-size="12.5" fill="#5a6270">Open questions, conjectures, unresolved obligations. Investigate and prove.</text>
-<rect x="130" y="176" width="380" height="122" rx="10" fill="#fff" stroke="#1f3a5f" stroke-width="2.2"/>
-<text x="148" y="200" font-size="13" font-weight="700" fill="#14161a" letter-spacing=".06em">SILO I · WE KNOW</text>
-<text x="148" y="220" font-size="12.5" fill="#5a6270">I-a established and kernel-verified</text>
-<text x="148" y="238" font-size="12.5" fill="#5a6270">I-b established, not retrieved by PHAT</text>
-<text x="148" y="256" font-size="12.5" fill="#5a6270">I-c established in the literature, not verified here</text>
-<text x="148" y="282" font-size="12.5" fill="#14161a" font-style="italic">Compress and reuse.</text>
-<line x1="560" y1="60" x2="560" y2="90" stroke="#1f3a5f" stroke-width="1.8" marker-end="url(#a)"/>
-<text x="436" y="76" font-size="12" font-weight="700" fill="#1f3a5f">discovery  III → II</text>
-<line x1="470" y1="146" x2="470" y2="174" stroke="#1f3a5f" stroke-width="1.8" marker-end="url(#a)"/>
-<text x="482" y="164" font-size="12" font-weight="700" fill="#1f3a5f">proof + kernel  II → I</text>
-</svg><figcaption>Transitions: III → II through discovery; II → I through mathematical proof. Boundaries stay revisable: a failed proof or a discovered error can move a claim out of Silo I. A newly formulated conjecture may enter Silo II with its novelty status "unverified".</figcaption></figure>
+<h2 id="motivation">Motivation</h2>
+<p>Formalized mathematics accumulates in libraries that are large and correct, and that are hard to read, query and reconcile across authors. A statement may exist in several libraries under different names; the same symbol may mean different things in different areas (the letter <span class="eq">π</span> is a constant in geometry and the prime-counting function in number theory); and the connection between a formal statement and the sentence a mathematician would say is held in no checked artifact. If cumulative formalization is to reach the scale of mathematics as a whole, these become engineering costs that can be measured. PHAT is a small, inspectable system for measuring them. The long-term objective is the scale. What exists today is the testbed.</p>
 
-<h2 id="compression"><span class="n">10</span>Four kinds of compression</h2>
-<p>The experiments distinguish four things that are easily confused. This taxonomy is this page's working framing of the research record, not part of the frozen manifesto.</p>
-<div class="tw"><table><thead><tr><th>Kind</th><th>Question</th><th>Where tested</th><th>Status</th></tr></thead><tbody>
-<tr><td><b>Archival</b></td><td>Can the same mathematical files be stored or transmitted in fewer bytes?</td><td>v0.3, v0.4, v0.4b</td><td><span class="chip neg">not supported</span> on the tested corpus</td></tr>
-<tr><td><b>Semantic</b></td><td>Can a typed vocabulary of established statements be retrieved by meaning and dependency?</td><td>v0.5 pass 1, Exp. 3</td><td><span class="chip neu">weak</span> retrieval; no gain over ordinary retrieval</td></tr>
-<tr><td><b>Cognitive</b></td><td>Does a compact vocabulary reduce the context and reasoning an agent must spend on the next task?</td><td>v0.5 Exp. 3, v0.6, v0.7</td><td><span class="chip neu">context only</span> context reduced; total cost not shown</td></tr>
-<tr><td><b>Generative</b></td><td>Can accumulated structures generate useful new questions, rather than only shorten old references?</td><td>v0.4, v0.7</td><td><span class="chip pro">open</span> prototype; no advantage shown</td></tr></tbody></table></div>
-
-<h2 id="ckfu"><span class="n">11</span>The <code>.ckfu</code> format</h2>
-<p style="font-size:.95rem;color:var(--mute)">Naming note, 9 December 2026: <code>.ckfu</code> is now the source-file extension of the PHAT language (section 2). This section describes the earlier experimental payload format of programme experiments v0.4 to v0.5, kept as it was.</p>
-<p><code>.ckfu</code> is a native mathematical information format, not a self-extracting archive. A file holds a header and records: the runtime version it needs, the lexicon it refers to by name, version and hash prefix, and the expected output hash; then the records themselves. The interpreter is never inside the file. In v0.4b the decoder reproduced all 67 held-out source files byte for byte. The format has not been shown to be smaller than ordinary Lean for independent developments.</p>
-<pre>ckfu 0.5-exp
-needs phat-rt&gt;=0.4.0
-lex axle-train@0   (illustrative; statement-id registry)
----
-@known     9f0a1308f638  8365d84916cd     # statement id, its established counterpart
-@frontier  f4f4cb4e4f3f  READ            # statement id, status on the ladder</pre>
-<p style="font-size:.95rem;color:var(--mute)">Excerpt of an experimental v0.5 file, shortened for display. Status ladder, never inherited upward: ASSUMED &lt; CITED &lt; PENDING &lt; READ &lt; LOCAL &lt; CI &lt; CERT.</p>
-
-<h2 id="record"><span class="n">12</span>Research record: programme experiments v0.1 to v0.7</h2>
-<p>Every result is kept, including the negative ones. These rows are the <em>PHAT programme</em> experiments. The separate series for the <em>PHAT language</em> (v0.1, 9 December 2026) is in sections 1 to 6 above and in the <a href="research-record.html#language-v01">research record</a>; the two version numbers are unrelated. Full text: <a href="research-record.html">research-record.html</a> · <a href="PHAT-RESEARCH-RECORD.md">PHAT-RESEARCH-RECORD.md</a>.</p>
-<div class="tw"><table><thead><tr><th>Version</th><th>Tested</th><th>Result</th><th>Status</th></tr></thead><tbody><tr><td><b>v0.1</b></td><td>Reversible encoding</td><td>Encoding shown to be reversible. <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-DESIGN-v0.2.md">report</a></td><td><span class="chip pos">demonstrated</span></td></tr>
-<tr><td><b>v0.2</b></td><td>Composition of expressions</td><td>Prototype; no performance claim. <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-DESIGN-v0.2.md">report</a></td><td><span class="chip pro">prototype</span></td></tr>
-<tr><td><b>v0.3</b></td><td>Structural encoding vs xz on the archival Euler package</td><td>PHAT+xz does not beat Lean+xz. <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-XZ-BENCHMARK-v0.3.md">report</a></td><td><span class="chip neg">negative</span></td></tr>
-<tr><td><b>v0.4</b></td><td>Generative rule vs ordinary Lean abstraction</td><td>Ordinary parameterized Lean and a Lean metaprogram beat PHAT once its interpreter is counted. The PHAT rule alone is smaller than the metaprogram only if the interpreter is excluded. <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-GENERATIVE-v0.4.md">report</a></td><td><span class="chip neg">negative</span></td></tr>
-<tr><td><b>v0.4b</b></td><td>Shared-infrastructure size study (133 AXLE files, 67 held out)</td><td>PHAT payloads are 1.3% larger than raw Lean+xz; a same-budget dictionary baseline is 24% smaller. The decoder is lossless (67/67 held-out files byte-exact). <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-V04B-ECOSYSTEM.md">report</a></td><td><span class="chip neg">negative</span></td></tr>
-<tr><td><b>v0.5 pass 1</b></td><td>Dependency retrieval on AXLE; known vs frontier representation</td><td>Top-20 dependency recall at most 9%. The known/frontier representation was demonstrated. <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-V05-KNOWLEDGE-FRONTIER-pass1.md">report</a></td><td><span class="chip neu">partial</span></td></tr>
-<tr><td><b>v0.5 Exp. 3</b></td><td>30 Mathlib targets; Lean automation vs AI+retrieval vs AI+PHAT vocabulary</td><td>Automation solved 14/30; both AI arms then solved 16/16. PHAT arm cost +0.38 checks and about 3.1k tokens per target (sign test p = 0.0625, against PHAT). The benchmark is saturated. <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-V05-EXP3-PILOT-REPORT.md">report</a></td><td><span class="chip neg">negative, saturated</span></td></tr>
-<tr><td><b>v0.6</b></td><td>Cumulative-knowledge pilot: 12 connected tasks on a new recurrence</td><td>12/12 verified in both arms. Context loaded: 26,661 B vs 7,819 B (-70.7%). Total tokens: 821,171 vs 819,208 (-0.24%). Kernel checks 13 vs 16. <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-V06-PILOT-REPORT.md">report</a></td><td><span class="chip neu">context only</span></td></tr>
-<tr><td><b>v0.7</b></td><td>Frontier engine: three research cycles, ordinary Lean vs PHAT</td><td>Repaired counterexample search agrees with a Python oracle on 14/14 test statements. Verified theorems 13 vs 13 (+1 closed by automation); tokens within 1.1%; no kernel-level reuse across cycles in either arm; three infrastructure defects documented. <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-V07-FRONTIER-ENGINE-REPORT.md">report</a></td><td><span class="chip neg">inconclusive</span></td></tr></tbody></table></div>
-<p style="font-size:.95rem;color:var(--mute)">Limits common to all rows: small pilots, one researcher, one model family, one run per cell. Tasks in v0.6 and v0.7 were authored by the researcher, and no novelty check against the literature has been done on any discovered statement.</p>
-
-<h2 id="v06"><span class="n">13</span>v0.6: what was measured, and what was not</h2>
-<div class="big"><div><b>-70.7%</b><span>context bytes loaded (26,661 B with the ordinary library vs 7,819 B with the PHAT index), 12 tasks</span></div><div><b>-0.24%</b><span>total tokens (821,171 vs 819,208), within noise</span></div><div><b>0</b><span>demonstrated reduction in total reasoning cost</span></div></div>
-<p>The context reduction is real in the sense that it was measured, but it is small beside the roughly 65k tokens of fixed context each agent carries, so it did not change total cost. Context reduction is not reasoning-cost reduction, and a 12-task measurement does not support any claim about how either scales. The central question, whether mathematical intelligence becomes more economical as verified knowledge accumulates, remains open. The Silo II mechanism was not exercised in v0.6 because no task failed.</p>
-
-<h2 id="direction"><span class="n">14</span>Earlier direction (programme, 6 December 2026)</h2>
-<p style="font-size:.95rem;color:var(--mute)">Written on 6 December and kept. The research direction as of 9 December is in section 1.</p>
-<p><strong>Generative structure discovery.</strong> Return to PHAT's original ambition: symbols that stand for whole reusable structures, not merely shorter references to theorems, and test whether established structures can generate new questions by composition.</p>
-<p><strong>The mathematical frontier engine.</strong> A persistent research cycle: read the established vocabulary, propose compatible structures, generate conjectures, check for existing equivalents, search for counterexamples, attempt kernel proofs, register verified results in Silo I, keep unresolved conjectures in Silo II with provenance, and reuse the expanded vocabulary in the next cycle. A prototype exists (v0.7). In its first pilot it recorded the cycle faithfully but showed no advantage over ordinary persistent Lean, and one typed schema produced kernel-verified instances rather than a new abstraction.</p>
-<p><strong>Open questions.</strong> Does accumulated verified knowledge lower the marginal cost of extending it? Can unresolved obligations be isolated more precisely? Can exploration expose questions no one instructed the system to ask? A proposed, untested extension would give conceptual structures awaiting formalization a defined place (intuition, recognition, formalization, verification) without letting them be mistaken for established knowledge.</p>
-
-<h2 id="materials"><span class="n">15</span>Materials and reproducibility</h2>
+<h2 id="today">What PHAT implements today</h2>
+<p>Names are fixed. PHAT is the formal language; <code>.ckfu</code> is its source file extension; SLU is its controlled spoken language; PHAT Lean is the Lean implementation and verification layer.</p>
 <ul>
-<li><strong>For reviewers (9 December 2026):</strong> <a href="REVIEW.md">entry point</a> · <a href="demo.html">interactive demonstration</a> · <a href="spec-v0.2/review/BRIEF-2pp.md">two-page brief</a> · <a href="spec-v0.2/review/WHY-PHAT.md">Why PHAT? Why not Lean alone?</a> · <a href="spec-v0.2/review/SPEC-CONCISE.md">concise specification</a> · <a href="spec-v0.2/results/BENCHMARK-v02.md">four-architecture benchmark</a> · <a href="spec-v0.2/results/benchmark-v02.json">benchmark-v02.json</a> · <a href="spec-v0.2/results/mathlib-pilot.json">mathlib-pilot.json</a> · <a href="spec-v0.2/review/DSL-STUDY.md">Lean DSL study</a> · <a href="spec-v0.2/review/MATHLIB-PILOT.md">Mathlib pilot</a> · <a href="spec-v0.2/review/CLAIMS-REGISTER.md">claims register</a></li>
-<li><strong>PHAT language v0.1 (9 December 2026):</strong> <a href="spec-v0.1/README.md">implementation</a> · <a href="spec-v0.1/grammar/phat.ebnf">grammar</a> · <a href="spec-v0.1/examples/arith.ckfu">example .ckfu</a> · <a href="spec-v0.1/results/RESULTS.md">results</a> · <a href="spec-v0.1/results/benchmark.json">benchmark.json</a> · <a href="spec-v0.1/results/metrics.json">metrics.json</a> · <a href="spec-v0.1/LIMITATIONS.md">limitations</a> · <a href="PHAT-SLU-DESIGN-NOTE-2026-12-09-v4.md">design note v4</a> (<a href="PHAT-SLU-DESIGN-NOTE-2026-12-09-v3.md">v3 kept</a>) · <a href="PHAT-NAMING-CONVENTION-2026-12-09.md">naming convention</a></li>
-<li><strong>Standalone documents:</strong> <a href="manifesto.html">manifesto</a> · <a href="research-record.html">research record</a> · <a href="PHAT-MANIFESTO-v2.md">manifesto (markdown)</a> · <a href="PHAT-RESEARCH-RECORD.md">record (markdown)</a></li>
-<li><strong>Reports:</strong> <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-XZ-BENCHMARK-v0.3.md">v0.3</a> · <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-GENERATIVE-v0.4.md">v0.4</a> · <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-V04B-ECOSYSTEM.md">v0.4b</a> · <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-V05-KNOWLEDGE-FRONTIER-pass1.md">v0.5 pass 1</a> · <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-V05-EXP3-PILOT-REPORT.md">v0.5 Exp. 3</a> · <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-V06-PILOT-REPORT.md">v0.6</a> · <a href="https://github.com/TOTOGT/geometry/blob/main/phat/PHAT-V07-FRONTIER-ENGINE-REPORT.md">v0.7</a></li>
-<li><strong>Experiment packages (tools, logs, prompts):</strong> <a href="phat-v0.3-xz-bench.tar.gz">v0.3</a> · <a href="gen_v04.tgz">v0.4</a> · <a href="v04b.tgz">v0.4b</a> · <a href="v05_pass1.tgz">v0.5 pass 1</a> · <a href="v05_exp3_pilot.tgz">v0.5 Exp. 3</a> · <a href="v06_pilot.tgz">v0.6</a> · <a href="v07_pilot.tgz">v0.7</a></li>
-<li><strong>Environment of the Lean experiments:</strong> Lean 4.32 with Mathlib commit 81a5d257. Accepted theorems use only the standard axioms propext, Classical.choice and Quot.sound.</li>
-<li><strong>Related:</strong> <a href="https://totogt.github.io/AXLE/">AXLE</a>, the Lean corpus used in v0.4b and v0.5 · <a href="https://totogt.github.io/geometry/">Principia Orthogona and the dm3-lab geometry site</a></li>
+<li><strong>Language and interpreter.</strong> A grammar, parser and deterministic decoder in the Python standard library. Three dimensions of an object (SLU, mathematical notation, Lean) decode to one canonical statement. Eleven error codes, eleven negative controls, 51 tests.</li>
+<li><strong>Identity.</strong> A registry of symbols resolved by context, with a directed context graph and no shadowing, and relation levels (syntactic, definitional, proved equivalence, analogy) that must carry matching evidence.</li>
+<li><strong>Identity-preserving codec (v0.2).</strong> An encoder that compresses repeated shapes into families and a decoder that reconstructs the original objects with their ids, so that decoding an encoding returns the source.</li>
+<li><strong>Verification gate.</strong> A fail-closed script that elaborates the emitted Lean with Lean 4.32.0, compares the declaration inventory, restricts axioms to <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>, and confirms that each negative control fails for its stated reason.</li>
+<li><strong>Four-architecture benchmark.</strong> Explicit Lean, optimized Lean, manual PHAT and automatic PHAT, checked equivalent in Python and in Lean.</li>
+<li><strong>Lean-native prototype and Mathlib pilot.</strong> An 84-line Lean implementation of the three-dimension check, and 28 objects bound to Mathlib constants at tag v4.32.0 with two bridge theorems.</li>
 </ul>
-<p style="font-size:.95rem;color:var(--mute)">Not independently audited: the infrastructure and reference proofs were written by the researcher. The packages contain no Mathlib source; a pinned Lean and Mathlib are needed to rerun them.</p>
 
-<h2 id="collaborate"><span class="n">16</span>An invitation</h2>
-<p>This work needs critics more than admirers. If you work on Lean or Mathlib, on formalization, on mathematical information retrieval, or on AI for mathematics, three kinds of help are especially welcome:</p>
-<ul><li><strong>Independent review</strong> of the experimental designs, the baselines I chose, and the places where I may have given Lean or PHAT an unfair advantage.</li>
-<li><strong>Replication</strong> on a corpus or a task family I have not used, particularly a library too large to read in full, where the hypothesis is actually under stress.</li>
-<li><strong>Collaboration</strong> on a fair test of the generative question: can verified structures yield useful new questions that an ordinary persistent library does not?</li></ul>
-<p>Write to <a href="mailto:g6llc@proton.me?subject=PHAT%20research">g6llc@proton.me</a>. Corrections to anything on this page are welcome, and will be recorded as corrections.</p>
-<footer>Pablo Nogueira Grossi · dm3-lab (G6 LLC) · Updated 9 December 2026 (PHAT language v0.1 and v0.2). Earlier content from 6 December 2026 is preserved.<br>This page is a research introduction. It makes no commercial offer and no claim that PHAT outperforms Lean. Nothing on it was reviewed by a third party.</footer>
-<script>
-(function(){
-// Source: spec-v0.1/results/benchmark.json (python -m phat bench). Values are bytes.
-var D=[{n:10,r:[30292,462],z:[10428,136]},{n:100,r:[31266,4946],z:[10857,816]},{n:1000,r:[43655,53335],z:[16034,9310]},{n:10000,r:[194498,573178],z:[76009,97963]},{n:100000,r:[1972881,6131561],z:[725367,1056930]}];
-var DEMO={n:22,label:'Demo corpus',r:[32267,2342],z:[11096,732],demo:true};
-var DEC={r:29839,z:10174};
-var st={m:'raw',d:'in',sel:100000};
-var C='#1f3a5f',A='#8a5a00',NS='http://www.w3.org/2000/svg';
-function f(x){return x.toLocaleString('en-US')}
-function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
-function val(p){var k=st.m==='raw'?'r':'z';var ph=p[k][0]-(st.d==='out'?DEC[k]:0);return[Math.max(ph,1),p[k][1]]}
-function cmp(a,b){if(a<b){var s=(1-a/b)*100;return'<b>'+s.toFixed(1)+'% smaller</b> ('+(b/a).toFixed(2)+' times)'}var x=a/b;return'<b>'+(x>=10?x.toFixed(1):x.toFixed(2))+' times larger</b>'}
-function pts(){return D.concat([DEMO])}
-function readout(){var p=pts().filter(function(q){return q.n===st.sel&&!!q.demo===(st.sel===22)})[0]||D[4],v=val(p);
- document.getElementById('readout').innerHTML=(p.demo?'<b>Demo corpus</b> (22 mixed objects; prelude counted on both sides; a different measurement from the series)':'<b>'+f(p.n)+' objects</b>')+': PHAT <b>'+f(v[0])+' B</b>, Lean <b>'+f(v[1])+' B</b>. PHAT is '+cmp(v[0],v[1])+' than naive Lean'+(st.d==='out'?' <span style="color:#8a5a00">(decoder excluded: not a fair total)</span>':'')+', measured in '+(st.m==='raw'?'raw bytes':'zlib-9 bytes')+'.'}
-function draw(){var box=document.getElementById('plot'),W=Math.max(box.clientWidth,260),narrow=W<520,H=Math.round(Math.max(250,Math.min(W*.62,380)));
- var m={l:narrow?46:60,r:narrow?12:18,t:26,b:narrow?40:44},pw=W-m.l-m.r,ph=H-m.t-m.b;
- var xs=[10,100000],ys=[100,10000000];
- function X(n){return m.l+(Math.log10(n)-1)/4*pw}
- function Y(v){return m.t+ph-(Math.log10(v)-2)/5*ph}
- var s=el('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H,'aria-hidden':'true'});
- for(var e=2;e<=7;e++){var y=Y(Math.pow(10,e));s.appendChild(el('line',{x1:m.l,x2:m.l+pw,y1:y,y2:y,stroke:'#e6e9ee'}));s.appendChild(el('text',{x:m.l-6,y:y+4,'text-anchor':'end','font-size':11,fill:'#5a6270'},e===2?'100':e===3?'1 KB':e===4?'10 KB':e===5?'100 KB':e===6?'1 MB':'10 MB'))}
- for(var q=1;q<=5;q++){var x=X(Math.pow(10,q));s.appendChild(el('line',{x1:x,x2:x,y1:m.t,y2:m.t+ph,stroke:'#eef0f3'}));s.appendChild(el('text',{x:x,y:H-m.b+16,'text-anchor':'middle','font-size':11,fill:'#5a6270'},f(Math.pow(10,q))))}
- s.appendChild(el('text',{x:m.l+pw/2,y:H-4,'text-anchor':'middle','font-size':11.5,fill:'#5a6270'},'objects in the corpus (log scale)'));
- s.appendChild(el('text',{x:m.l-6,y:14,'text-anchor':'start','font-size':11.5,fill:'#5a6270'},'file size (log scale)'));
- var P=D.map(function(p){var v=val(p);return[X(p.n),Y(v[0]),Y(v[1]),p]});
- function path(i,col,dash){var d=P.map(function(a,k){return(k?'L':'M')+a[0].toFixed(1)+' '+a[i].toFixed(1)}).join('');var e=el('path',{d:d,fill:'none',stroke:col,'stroke-width':2.4});if(dash)e.setAttribute('stroke-dasharray','6 4');s.appendChild(e)}
- path(1,C,0);path(2,A,1);
- var cross=null;for(var k=0;k<D.length;k++){var v=val(D[k]);if(v[0]<v[1]){cross=D[k];break}}
- if(cross){var cx=X(cross.n);s.appendChild(el('line',{x1:cx,x2:cx,y1:m.t,y2:m.t+ph,stroke:'#2d6cdf','stroke-dasharray':'2 4'}));var left=cx>m.l+pw*.45;var lab=el('text',{x:left?cx-6:cx+6,y:m.t+ph-8,'font-size':11,fill:'#2d6cdf','text-anchor':left?'end':'start'},(narrow?'PHAT smaller from ':'first measured size where PHAT is smaller: ')+f(cross.n));s.appendChild(lab)}
- else s.appendChild(el('text',{x:m.l+8,y:m.t+ph-8,'font-size':11,fill:'#7a2e2e'},'no crossover within the measured range'));
- P.forEach(function(a){var on=st.sel===a[3].n;s.appendChild(el('circle',{cx:a[0],cy:a[1],r:on?6:4,fill:on?C:'#fff',stroke:C,'stroke-width':2}));s.appendChild(el('circle',{cx:a[0],cy:a[2],r:on?6:4,fill:on?A:'#fff',stroke:A,'stroke-width':2}))});
- box.innerHTML='';box.appendChild(s)}
-function buttons(){var b=document.getElementById('pts');b.innerHTML='';pts().forEach(function(p){var x=document.createElement('button');x.type='button';x.textContent=p.demo?'Demo (22)':f(p.n);x.setAttribute('aria-pressed',String(st.sel===p.n));x.onclick=function(){st.sel=p.n;render()};b.appendChild(x)})}
-function seg(id,key){var g=document.getElementById(id);Array.prototype.forEach.call(g.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(st[key]===b.getAttribute('data-v')));b.onclick=function(){st[key]=b.getAttribute('data-v');render()}})}
-function render(){seg('c-metric','m');seg('c-dec','d');document.getElementById('decnote').textContent=st.d==='in'?', plus decoder':'; decoder excluded';buttons();draw();readout()}
-var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(draw,80)});
-if(window.ResizeObserver){new ResizeObserver(function(){clearTimeout(t);t=setTimeout(draw,60)}).observe(document.getElementById('plot'))}
-render();
-})();
-</script>
-</main></body></html>
+<h2 id="arch">Architecture</h2>
+<figure><svg viewBox="0 0 760 430" role="img" aria-labelledby="archT archD"><title id="archT">PHAT architecture</title><desc id="archD">One object has three representations, SLU, mathematical notation and Lean. A decoder resolves each to one canonical statement using a context-aware symbol registry. Agreement is checked in Python. An encoder and reconstruction loop preserves identity. Elaboration emits Lean, and the Lean kernel verifies the statements and proofs.</desc><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs><text x="4" y="56" font-size="13" font-weight="700">1</text><rect class="box" x="30" y="28" width="200" height="50" rx="3"/><text x="130" y="47" text-anchor="middle" font-size="12" font-weight="600">SLU</text><text x="130" y="62" text-anchor="middle" font-size="12" class="mut">controlled spoken language</text><rect class="box" x="290" y="28" width="200" height="50" rx="3"/><text x="390" y="47" text-anchor="middle" font-size="12" font-weight="600">Mathematical notation</text><text x="390" y="62" text-anchor="middle" font-size="12" class="mut">ordinary symbols</text><rect class="box" x="540" y="28" width="200" height="50" rx="3"/><text x="640" y="47" text-anchor="middle" font-size="12" font-weight="600">Lean</text><text x="640" y="62" text-anchor="middle" font-size="12" class="mut">statement and proof text</text><text x="4" y="158" font-size="13" font-weight="700">2</text><rect class="box" x="110" y="122" width="540" height="62" rx="3"/><text x="380" y="141" text-anchor="middle" font-size="12" font-weight="600">Decoder to one canonical statement</text><text x="380" y="156" text-anchor="middle" font-size="12" class="mut">symbols resolved by context; ambiguity and collisions are errors</text><line class="ln" x1="120" y1="78" x2="260" y2="122" marker-end="url(#ah)"/><line class="ln" x1="380" y1="78" x2="380" y2="122" marker-end="url(#ah)"/><line class="ln" x1="640" y1="78" x2="500" y2="122" marker-end="url(#ah)"/><text x="4" y="262" font-size="13" font-weight="700">3</text><rect class="box" x="20" y="226" width="270" height="62" rx="3"/><text x="155" y="245" text-anchor="middle" font-size="12" font-weight="600">Identity registry</text><text x="155" y="260" text-anchor="middle" font-size="12" class="mut">stable ids, contexts, dependencies</text><rect class="box" x="470" y="226" width="270" height="62" rx="3"/><text x="605" y="245" text-anchor="middle" font-size="12" font-weight="600">Encoder (families) and decoder</text><text x="605" y="260" text-anchor="middle" font-size="12" class="mut">D(E(X)) equals X, including ids</text><line class="ln" x1="380" y1="184" x2="155" y2="226" marker-end="url(#ah)"/><line class="ln" x1="380" y1="184" x2="605" y2="226" marker-end="url(#ah)"/><line class="ln" x1="470" y1="262" x2="290" y2="262" marker-end="url(#ah)"/><text x="380" y="256" font-size="11" class="mut" text-anchor="middle">reconstruction</text><line class="ln" x1="290" y1="276" x2="470" y2="276" marker-end="url(#ah)" stroke-dasharray="4 3"/><text x="4" y="362" font-size="13" font-weight="700">4</text><rect class="box" x="110" y="330" width="250" height="56" rx="3"/><text x="235" y="349" text-anchor="middle" font-size="12" font-weight="600">Elaboration</text><text x="235" y="364" text-anchor="middle" font-size="12" class="mut">emitted Lean, Iff.rfl identity checks</text><rect class="box" x="420" y="330" width="230" height="56" rx="3"/><text x="535" y="349" text-anchor="middle" font-size="12" font-weight="600">Lean kernel</text><text x="535" y="364" text-anchor="middle" font-size="12" class="mut">checks statements and proofs; axiom report</text><line class="ln" x1="605" y1="288" x2="235" y2="330" marker-end="url(#ah)"/><line class="ln" x1="360" y1="358" x2="420" y2="358" marker-end="url(#ah)"/><text x="380" y="414" font-size="11" class="mut" text-anchor="middle">Not covered by any step: whether the SLU or notation text means to a human what the Lean statement says.</text></svg>
+<figcaption>Figure 1. Rows: (1) one object in three native representations; (2) decoding; (3) identity registry and the encode and reconstruct loop; (4) elaboration and the kernel. Rows 2 and 3 run in the Python reference interpreter; row 4 is Lean 4.32.0. Only the kernel in row 4 verifies mathematical content. Nothing checks SLU against human understanding.</figcaption>
+</figure>
+
+<h2 id="example">A worked example</h2>
+<p>One object, from a six-row family in context <code>arith</code>, decoded by the v0.2 interpreter (recorded output, run on the author's machine):</p>
+<div class="tw"><table>
+<tr><th>Identity</th><td><code>square_value_2</code> in context <code>arith</code>; depends on symbol <code>arith.sq</code></td></tr>
+<tr><th>SLU</th><td>the square of 3 is equal to 9</td></tr>
+<tr><th>Mathematical notation</th><td class="eq">sq(3) = 9</td></tr>
+<tr><th>Lean</th><td><code>PhatDemo.sq 3 = 9</code>, proof <code>by decide</code></td></tr>
+</table></div>
+<p>The source file states the family once: <code>family square_value in arith : "sq({0}) = {1}" rows (1, 1) (2, 4) (3, 9) (4, 16) (5, 25) (6, 36) proof "by decide";</code>. Expanded to six explicit objects the text is 973 bytes; the family form is 193 bytes. Re-encoding the expansion and comparing with the original gives no differences in ids, contexts, statements or proofs (<code>equiv.diff</code> is empty). The <a href="demo.html">demonstration</a> shows this object, and the cases the interpreter rejects, with the origin of each result labeled.</p>
+
+<h2 id="results">Results that hold</h2>
+<div class="tw"><table>
+<tr><th>Result</th><th>Where</th><th>Status</th></tr>
+<tr><td>29 theorems of the v0.1 corpus elaborate in Lean 4.32.0 with allowed axioms; four deliberate breakages fail for the intended reasons.</td><td><a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/review/LEAN-VERIFICATION-SCOPE-v0.1.md">scope note</a></td><td><span class="tag t-ok">tested, author and CI</span></td></tr>
+<tr><td>85 theorems across the v0.2 corpora elaborate with allowed axioms.</td><td><a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/review/CLAIMS-REGISTER.md">claim 9</a></td><td><span class="tag t-ok">tested, author and CI</span></td></tr>
+<tr><td>The four architectures have identical declaration inventories, statement types and axiom sets in Lean on every corpus tested (27 to 10,000 objects).</td><td><a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/results/benchmark-v02.json">benchmark-v02.json</a></td><td><span class="tag t-ok">tested, author</span></td></tr>
+<tr><td>Decoding then encoding then decoding returns the source, ids included, on every corpus.</td><td><a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/review/CLAIMS-REGISTER.md">claim 7</a></td><td><span class="tag t-ok">tested, author</span></td></tr>
+<tr><td>Ambiguous symbols, identity collisions, unresolved symbols and altered statements are rejected by the interpreter; Lean rejects the four breakages tested.</td><td><a href="demo.html">demonstration</a></td><td><span class="tag t-ok">tested, author and CI</span></td></tr>
+<tr><td>28 Mathlib-bound objects elaborate against Mathlib v4.32.0; two bridge theorems equate this project's definitions with Mathlib's.</td><td><a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/review/MATHLIB-PILOT.md">pilot note</a></td><td><span class="tag t-ok">tested, author and CI</span></td></tr>
+</table></div>
+<p class="small">Statuses use the project's claims register: tested means run and passed, with the place and the party stated there. The corpora were written by the project author.</p>
+
+<h2 id="bench">Size, fairly measured</h2>
+<p><strong>Optimized Lean is smaller than PHAT at every size measured, with the decoder counted.</strong> At 10,000 repetitive objects automatic PHAT is 197,632 bytes against 135,580 for optimized Lean (1.46 times) and 882,906 for explicit Lean (0.22 times). At 100,000 objects the ratios are 1.20 and 0.21. On the project's own 27-object demo corpus PHAT is 35,178 bytes and explicit Lean is 3,923. PHAT is smaller than naive, explicit Lean from about 1,000 repetitive objects upward in this synthetic corpus (84,063 against 46,789 bytes at 1,000), and the comparison that matters is optimized Lean, which a Lean user can write with one metaprogram per repeated shape. PHAT does not outperform it on bytes, and this page does not claim that it does.</p>
+<figure><svg viewBox="0 0 720 380" role="img" aria-labelledby="t28218"><title id="t28218">Total bytes against corpus size, four-architecture benchmark, synthetic squares</title><line x1="74" x2="570" y1="328.0" y2="328.0" stroke="var(--line)"/><text x="68" y="332.0" text-anchor="end" font-size="11" class="mut">1,000</text><line x1="74" x2="570" y1="255.5" y2="255.5" stroke="var(--line)"/><text x="68" y="259.5" text-anchor="end" font-size="11" class="mut">10,000</text><line x1="74" x2="570" y1="182.9" y2="182.9" stroke="var(--line)"/><text x="68" y="186.9" text-anchor="end" font-size="11" class="mut">100,000</text><line x1="74" x2="570" y1="110.4" y2="110.4" stroke="var(--line)"/><text x="68" y="114.4" text-anchor="end" font-size="11" class="mut">1,000,000</text><line x1="74" x2="570" y1="37.8" y2="37.8" stroke="var(--line)"/><text x="68" y="41.8" text-anchor="end" font-size="11" class="mut">10,000,000</text><line x1="74.0" x2="74.0" y1="328" y2="332" stroke="var(--line)"/><text x="74.0" y="346" text-anchor="middle" font-size="11" class="mut">10</text><line x1="198.0" x2="198.0" y1="328" y2="332" stroke="var(--line)"/><text x="198.0" y="346" text-anchor="middle" font-size="11" class="mut">100</text><line x1="322.0" x2="322.0" y1="328" y2="332" stroke="var(--line)"/><text x="322.0" y="346" text-anchor="middle" font-size="11" class="mut">1,000</text><line x1="446.0" x2="446.0" y1="328" y2="332" stroke="var(--line)"/><text x="446.0" y="346" text-anchor="middle" font-size="11" class="mut">10,000</text><line x1="570.0" x2="570.0" y1="328" y2="332" stroke="var(--line)"/><text x="570.0" y="346" text-anchor="middle" font-size="11" class="mut">100,000</text><text x="322.0" y="372" text-anchor="middle" font-size="12">objects in corpus (log scale)</text><text transform="translate(14 172.0) rotate(-90)" text-anchor="middle" font-size="12">total bytes, infrastructure counted</text><polyline points="74.0,313.6 198.0,259.9 322.0,188.4 446.0,114.3 570.0,40.1" fill="none" stroke="var(--sA)" stroke-width="2.2" /><circle cx="74.0" cy="313.6" r="3.6" fill="var(--sA)"/><circle cx="198.0" cy="259.9" r="3.6" fill="var(--sA)"/><circle cx="322.0" cy="188.4" r="3.6" fill="var(--sA)"/><circle cx="446.0" cy="114.3" r="3.6" fill="var(--sA)"/><circle cx="570.0" cy="40.1" r="3.6" fill="var(--sA)"/><text x="578.0" y="36.1" font-size="12" font-weight="600" fill="var(--sA)" style="fill:var(--sA)">A explicit Lean</text><polyline points="74.0,318.7 198.0,305.4 322.0,250.4 446.0,173.3 570.0,94.7" fill="none" stroke="var(--sB)" stroke-width="2.2" /><rect x="70.5" y="315.2" width="7" height="7" fill="var(--sB)"/><rect x="194.5" y="301.9" width="7" height="7" fill="var(--sB)"/><rect x="318.5" y="246.9" width="7" height="7" fill="var(--sB)"/><rect x="442.5" y="169.8" width="7" height="7" fill="var(--sB)"/><rect x="566.5" y="91.2" width="7" height="7" fill="var(--sB)"/><text x="578.0" y="108.7" font-size="12" font-weight="600" fill="var(--sB)" style="fill:var(--sB)">B optimized Lean</text><polyline points="74.0,217.4 198.0,216.5 322.0,206.8 446.0,161.5 570.0,88.9" fill="none" stroke="var(--sD)" stroke-width="2.2" stroke-dasharray="6 3"/><polygon points="74.0,212.9 69.8,220.9 78.2,220.9" fill="var(--sD)"/><polygon points="198.0,212.0 193.8,220.0 202.2,220.0" fill="var(--sD)"/><polygon points="322.0,202.3 317.8,210.3 326.2,210.3" fill="var(--sD)"/><polygon points="446.0,157.0 441.8,165.0 450.2,165.0" fill="var(--sD)"/><polygon points="570.0,84.4 565.8,92.4 574.2,92.4" fill="var(--sD)"/><text x="578.0" y="84.9" font-size="12" font-weight="600" fill="var(--sD)" style="fill:var(--sD)">D automatic PHAT</text></svg><figcaption>Figure 2. Total bytes against corpus size (synthetic repetitive corpus; PHAT totals include the 32,371-byte decoder source and the 837-byte prelude; neither the Python interpreter nor the Lean toolchain is counted for any variant; Lean not run at 100,000). Source: <code>benchmark-v02.json</code>. Manual PHAT (C) coincides with D within 0.1 percent and is omitted from the plot, not from the <a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/results/BENCHMARK-v02.md">table</a>.</figcaption></figure><figure><svg viewBox="0 0 720 380" role="img" aria-labelledby="t56550"><title id="t56550">Size ratio of automatic PHAT to each Lean baseline against corpus size; 1 means equal</title><line x1="74" x2="570" y1="328.0" y2="328.0" stroke="var(--line)"/><text x="68" y="332.0" text-anchor="end" font-size="11" class="mut">0.1</text><line x1="74" x2="570" y1="224.0" y2="224.0" stroke="var(--line)"/><text x="68" y="228.0" text-anchor="end" font-size="11" class="mut">1</text><line x1="74" x2="570" y1="120.0" y2="120.0" stroke="var(--line)"/><text x="68" y="124.0" text-anchor="end" font-size="11" class="mut">10</text><line x1="74" x2="570" y1="16.0" y2="16.0" stroke="var(--line)"/><text x="68" y="20.0" text-anchor="end" font-size="11" class="mut">100</text><line x1="74.0" x2="74.0" y1="328" y2="332" stroke="var(--line)"/><text x="74.0" y="346" text-anchor="middle" font-size="11" class="mut">10</text><line x1="198.0" x2="198.0" y1="328" y2="332" stroke="var(--line)"/><text x="198.0" y="346" text-anchor="middle" font-size="11" class="mut">100</text><line x1="322.0" x2="322.0" y1="328" y2="332" stroke="var(--line)"/><text x="322.0" y="346" text-anchor="middle" font-size="11" class="mut">1,000</text><line x1="446.0" x2="446.0" y1="328" y2="332" stroke="var(--line)"/><text x="446.0" y="346" text-anchor="middle" font-size="11" class="mut">10,000</text><line x1="570.0" x2="570.0" y1="328" y2="332" stroke="var(--line)"/><text x="570.0" y="346" text-anchor="middle" font-size="11" class="mut">100,000</text><text x="322.0" y="372" text-anchor="middle" font-size="12">objects in corpus (log scale)</text><text transform="translate(14 172.0) rotate(-90)" text-anchor="middle" font-size="12">ratio (D automatic PHAT over comparator)</text><line x1="74" x2="570" y1="224.0" y2="224.0" stroke="var(--mut)" stroke-dasharray="2 3"/><polyline points="74.0,78.8 198.0,96.6 322.0,161.5 446.0,207.0 570.0,215.7" fill="none" stroke="var(--sB)" stroke-width="2.2" /><rect x="70.5" y="75.3" width="7" height="7" fill="var(--sB)"/><rect x="194.5" y="93.1" width="7" height="7" fill="var(--sB)"/><rect x="318.5" y="158.0" width="7" height="7" fill="var(--sB)"/><rect x="442.5" y="203.5" width="7" height="7" fill="var(--sB)"/><rect x="566.5" y="212.2" width="7" height="7" fill="var(--sB)"/><text x="578.0" y="219.7" font-size="12" font-weight="600" fill="var(--sB)" style="fill:var(--sB)">PHAT / B</text><polyline points="74.0,86.2 198.0,161.8 322.0,250.5 446.0,291.6 570.0,294.1" fill="none" stroke="var(--sA)" stroke-width="2.2" stroke-dasharray="6 3"/><circle cx="74.0" cy="86.2" r="3.6" fill="var(--sA)"/><circle cx="198.0" cy="161.8" r="3.6" fill="var(--sA)"/><circle cx="322.0" cy="250.5" r="3.6" fill="var(--sA)"/><circle cx="446.0" cy="291.6" r="3.6" fill="var(--sA)"/><circle cx="570.0" cy="294.1" r="3.6" fill="var(--sA)"/><text x="578.0" y="298.1" font-size="12" font-weight="600" fill="var(--sA)" style="fill:var(--sA)">PHAT / A</text></svg><figcaption>Figure 3. The same data as ratios (PHAT over B optimized Lean, PHAT over A explicit Lean). The PHAT line against optimized Lean stays above 1 at every size; against explicit Lean it crosses below 1 near a thousand objects.</figcaption></figure><figure><div style="display:flex;flex-wrap:wrap;gap:12px"><div style="flex:1 1 300px;min-width:0"><svg viewBox="0 0 350 300" role="img" aria-label="Lean elaboration time at 10,000 objects"><title>Lean elaboration time at 10,000 objects</title><line x1="74" x2="336" y1="234.0" y2="234.0" stroke="var(--line)"/><text x="68" y="238.0" text-anchor="end" font-size="11" class="mut">0</text><line x1="74" x2="336" y1="179.0" y2="179.0" stroke="var(--line)"/><text x="68" y="183.0" text-anchor="end" font-size="11" class="mut">15</text><line x1="74" x2="336" y1="124.0" y2="124.0" stroke="var(--line)"/><text x="68" y="128.0" text-anchor="end" font-size="11" class="mut">30</text><line x1="74" x2="336" y1="69.0" y2="69.0" stroke="var(--line)"/><text x="68" y="73.0" text-anchor="end" font-size="11" class="mut">45</text><line x1="74" x2="336" y1="14.0" y2="14.0" stroke="var(--line)"/><text x="68" y="18.0" text-anchor="end" font-size="11" class="mut">60</text><text transform="translate(14 124.0) rotate(-90)" text-anchor="middle" font-size="12">seconds</text><rect x="138.0" y="135.5" width="42.0" height="98.5" fill="var(--sA)"/><text x="159.0" y="131.5" text-anchor="middle" font-size="11" font-weight="600">26.9</text><text x="159.0" y="248" text-anchor="middle" font-size="11" class="mut">A</text><rect x="184.0" y="141.8" width="42.0" height="92.2" fill="var(--sB)"/><text x="205.0" y="137.8" text-anchor="middle" font-size="11" font-weight="600">25.1</text><text x="205.0" y="248" text-anchor="middle" font-size="11" class="mut">B</text><rect x="230.0" y="27.3" width="42.0" height="206.7" fill="var(--sD)"/><text x="251.0" y="23.3" text-anchor="middle" font-size="11" font-weight="600">56.4</text><text x="251.0" y="248" text-anchor="middle" font-size="11" class="mut">PHAT</text><text x="205.0" y="274" text-anchor="middle" font-size="12">Lean wall time, seconds (median of 3)</text></svg></div><div style="flex:1 1 300px;min-width:0"><svg viewBox="0 0 350 300" role="img" aria-label="Lean peak memory at 10,000 objects"><title>Lean peak memory at 10,000 objects</title><line x1="74" x2="336" y1="234.0" y2="234.0" stroke="var(--line)"/><text x="68" y="238.0" text-anchor="end" font-size="11" class="mut">0</text><line x1="74" x2="336" y1="179.0" y2="179.0" stroke="var(--line)"/><text x="68" y="183.0" text-anchor="end" font-size="11" class="mut">600</text><line x1="74" x2="336" y1="124.0" y2="124.0" stroke="var(--line)"/><text x="68" y="128.0" text-anchor="end" font-size="11" class="mut">1200</text><line x1="74" x2="336" y1="69.0" y2="69.0" stroke="var(--line)"/><text x="68" y="73.0" text-anchor="end" font-size="11" class="mut">1800</text><line x1="74" x2="336" y1="14.0" y2="14.0" stroke="var(--line)"/><text x="68" y="18.0" text-anchor="end" font-size="11" class="mut">2400</text><text transform="translate(14 124.0) rotate(-90)" text-anchor="middle" font-size="12">MB</text><rect x="138.0" y="136.3" width="42.0" height="97.7" fill="var(--sA)"/><text x="159.0" y="132.3" text-anchor="middle" font-size="11" font-weight="600">1066</text><text x="159.0" y="248" text-anchor="middle" font-size="11" class="mut">A</text><rect x="184.0" y="37.8" width="42.0" height="196.2" fill="var(--sB)"/><text x="205.0" y="33.8" text-anchor="middle" font-size="11" font-weight="600">2140</text><text x="205.0" y="248" text-anchor="middle" font-size="11" class="mut">B</text><rect x="230.0" y="95.7" width="42.0" height="138.3" fill="var(--sD)"/><text x="251.0" y="91.7" text-anchor="middle" font-size="11" font-weight="600">1509</text><text x="251.0" y="248" text-anchor="middle" font-size="11" class="mut">PHAT</text><text x="205.0" y="274" text-anchor="middle" font-size="12">Peak memory, MB</text></svg></div></div>
+<figcaption>Figure 4. Lean cost at 10,000 objects (A explicit Lean, B optimized Lean, PHAT-emitted Lean), one machine, median of three runs. PHAT-emitted Lean takes 56.4 s against 26.9 s for explicit Lean, because each object carries an <code>Iff.rfl</code> identity check. Optimized Lean needs 2140 MB at peak against 1066 MB. Decoding 100,000 objects takes 2.8 s and 946 MB; Lean was not run at 100,000.</figcaption></figure>
+<details><summary>Data table behind Figures 2 to 4</summary><div class="tw"><table>
+<tr><th>corpus</th><th class="n">objects</th><th class="n">A explicit Lean</th><th class="n">B optimized Lean</th><th class="n">C manual PHAT</th><th class="n">D automatic PHAT</th></tr><tr><td>demo (A+B)</td><td class="n">27</td><td class="n">3,923</td><td class="n">3,965</td><td class="n">36,397</td><td class="n">35,178</td></tr><tr><td>sequences (S, with arith)</td><td class="n">77</td><td class="n">8,902</td><td class="n">6,304</td><td class="n">39,117</td><td class="n">36,876</td></tr><tr><td>combined (A+B+S)</td><td class="n">82</td><td class="n">9,359</td><td class="n">6,914</td><td class="n">39,616</td><td class="n">37,162</td></tr><tr><td>synthetic squares N=10</td><td class="n">10</td><td class="n">1,580</td><td class="n">1,344</td><td class="n">33,424</td><td class="n">33,426</td></tr><tr><td>synthetic squares N=100</td><td class="n">100</td><td class="n">8,674</td><td class="n">2,048</td><td class="n">34,398</td><td class="n">34,400</td></tr><tr><td>synthetic squares N=1000</td><td class="n">1,000</td><td class="n">84,063</td><td class="n">11,737</td><td class="n">46,787</td><td class="n">46,789</td></tr><tr><td>synthetic squares N=10000</td><td class="n">10,000</td><td class="n">882,906</td><td class="n">135,580</td><td class="n">197,630</td><td class="n">197,632</td></tr><tr><td>synthetic squares N=100000 (sizes only, Lean not run)</td><td class="n">100,000</td><td class="n">9,321,289</td><td class="n">1,643,963</td><td class="n">1,976,013</td><td class="n">1,976,015</td></tr></table></div><p class="small">Total bytes with infrastructure counted, from <code>benchmark-v02.json</code> (generator: <code>make_benchmark_md.py</code>). Compressed (zlib, xz) and artifact-only tables are in <a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/results/BENCHMARK-v02.md">BENCHMARK-v02.md</a>.</p></details>
+
+<h2 id="against">Results unfavorable to PHAT</h2>
+<ul>
+<li><strong>Optimized Lean is smaller at every size tested</strong> (1.46 times at 10,000 objects and 1.20 times at 100,000, whole infrastructure). Claim 12 in the register is marked negative for PHAT; claim 13, that PHAT outperforms optimized Lean, is marked not shown.</li>
+<li><strong>The decoder is a fixed cost of 32,371 bytes</strong>, and it is most of the total on every corpus below 10,000 objects. On the demo corpus PHAT is about nine times larger than explicit Lean.</li>
+<li><strong>PHAT-emitted Lean doubles Lean time</strong> at 10,000 objects (56.4 s against 26.9 s).</li>
+<li><strong>Lean accepts a misleading SLU sentence.</strong> A theorem whose SLU comment says "pi is at most 2" while the Lean statement says <code>PhatDemo.piApprox ≥ 3</code> elaborates without complaint. The Python interpreter catches this class of error only for SLU inside its controlled fragment, and no step tests whether a human reads the SLU as intended.</li>
+<li><strong>Earlier claims were narrower than they looked.</strong> The v0.1 advantage of 3.1 times at 100,000 objects was against a naive Lean baseline. Both series are kept on the <a href="research-record.html">research record</a>.</li>
+<li><strong>Not tested:</strong> readability by human readers; independent corpora; Lean timings beyond 10,000 objects.</li>
+</ul>
+
+<h2 id="props">Six properties, one of them size</h2>
+<p>Byte compression is one of six properties a cumulative language has to deliver. The others matter at least as much, and several are untested.</p>
+<div class="tw"><table>
+<tr><th>Property</th><th>State</th><th>Basis</th></tr>
+<tr><td>Validity</td><td><span class="tag t-ok">demonstrated, scoped</span></td><td>Lean kernel check of emitted statements; gate over 85 theorems; scoped to the corpora and to the textual inventory (limitation L25)</td></tr>
+<tr><td>Fidelity (the three forms say the same thing)</td><td><span class="tag t-warn">internal only</span></td><td>Decoders agree inside the controlled fragment; no oracle for human meaning</td></tr>
+<tr><td>Readability</td><td><span class="tag t-mut">not tested</span></td><td>No human study</td></tr>
+<tr><td>Identity</td><td><span class="tag t-ok">demonstrated at registry level</span></td><td>Stable ids preserved through encoding; collisions rejected</td></tr>
+<tr><td>Composability</td><td><span class="tag t-ok">demonstrated at registry level</span></td><td>Context graph; Mathlib pilot binds 28 objects</td></tr>
+<tr><td>Compressibility</td><td><span class="tag t-bad">fails against optimized Lean</span></td><td>Figures 2 and 3</td></tr>
+</table></div>
+<p>Demonstrated properties above are results. Statements such as "cumulative formalization at the scale of mathematics" are proposed objectives and are marked that way in the <a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/review/CLAIMS-REGISTER.md">claims register</a>.</p>
+
+<h2 id="open">Open research questions</h2>
+<ol>
+<li><strong>Does the proposed architecture justify a separate formal language, or should its capabilities be developed entirely within Lean?</strong> The 84-line native prototype reaches parity on a small fragment. Multi-word SLU, SLU rendering and relation levels are the likely hard parts. The design study is in <a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/review/DSL-STUDY.md">DSL-STUDY.md</a>.</li>
+<li>How should identity across libraries be stored, and which levels of sameness belong in the kernel's neighborhood rather than above it?</li>
+<li>Which optimized-Lean baselines would specialists regard as fair? One metaprogram per repeated shape is the baseline used here.</li>
+<li>Can the readability of SLU and notation be measured, and does it matter for discovery?</li>
+<li>Does a cumulative layer reduce the cost of finding or reusing known results, which is the efficiency the central question asks about? Nothing here measures that yet.</li>
+</ol>
+
+<h2 id="access">Specifications, source and reproducibility</h2>
+<p>For a five-minute reading path with the two-page brief, concise specification, codec, benchmark, Lean-native prototype, Mathlib pilot and limits, go to the <a href="technical-review.html"><strong>technical review</strong></a>. Direct links:</p>
+<ul>
+<li><a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/review/BRIEF-2pp.md">Two-page brief</a>, <a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/review/SPEC-CONCISE.md">concise language specification</a>, <a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/review/CLAIMS-REGISTER.md">claims register</a>, <a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/LIMITATIONS.md">limitations (25 items)</a></li>
+<li>Source and tests: <a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/">spec-v0.2</a>, frozen baseline <a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.1/">spec-v0.1</a>; checksums in <a href="https://github.com/TOTOGT/geometry/blob/main/SHA256SUMS">SHA256SUMS</a></li>
+<li>Reproduce: <code>phat/spec-v0.2/scripts/reproduce.sh</code> (tests, gate, native pilot; <code>--bench</code> about 25 minutes; <code>--mathlib</code> about 8 GB). Pinned: Lean 4.32.0, Mathlib v4.32.0, Python standard library. Entry point: <a href="https://github.com/TOTOGT/geometry/blob/main/phat/REVIEW.md">REVIEW.md</a></li>
+<li>History: <a href="research-record.html">research record</a> (earlier programme experiments, v0.1 and v0.2 results including negative ones) and the <a href="programme-overview.html">earlier programme overview</a>; the frozen <a href="manifesto.html">manifesto</a> is unchanged.</li>
+</ul>
+
+<h2 id="review">Review status, by level</h2>
+<p>These levels are different kinds of evidence and are not interchangeable. The audit by a second AI reviewer is not a certification.</p>
+<div class="tw"><table>
+<tr><th>Level</th><th>State</th></tr>
+<tr><td>Author testing</td><td>51 tests pass locally (normal and <code>-O</code>); Lean gate and benchmarks run on the author's machine and in a cloud workspace.</td></tr>
+<tr><td>GitHub Actions</td><td>v0.1 CI <a href="https://github.com/TOTOGT/geometry/actions/runs/48284428218">run 48284428218</a> success; v0.2 CI runs <a href="https://github.com/TOTOGT/geometry/actions/runs/48300820796">48300820796</a>, <a href="https://github.com/TOTOGT/geometry/actions/runs/48361453096">48361453096</a> and, at the remediation commit <code>c8f11877</code>, <a href="https://github.com/TOTOGT/geometry/actions/runs/48365920797">48365920797</a> success; Mathlib pilot <a href="https://github.com/TOTOGT/geometry/actions/runs/48300820673">48300820673</a> success; repository-wide "Verify Lean proofs" #1100 (<a href="https://github.com/TOTOGT/geometry/actions/runs/48365921005">run 48365921005</a>) success. The artifact files were not downloaded or opened by the author; digests recorded for the first runs are in the <a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/review/AUDIT-EVIDENCE-2026-12-09.md">audit evidence record</a>.</td></tr>
+<tr><td>Independent AI review</td><td>A second AI reviewer completed a preliminary audit of commit <code>c9438caf</code>: findings D-001 to D-005. All five were confirmed and fixed at <code>c8f11877</code> with regression tests. The reviewer could not run Lean, so the Lean, benchmark and adversarial steps were not performed. <strong>Preliminary audit completed, remediation verification pending.</strong></td></tr>
+<tr><td>Independent kernel reproduction</td><td>None yet.</td></tr>
+<tr><td>Human expert review</td><td>None yet. Nobody outside the project has been asked to endorse any result.</td></tr>
+</table></div>
+<p class="small">Remaining limit of the verification gate: the declaration inventory is textual (limitation L25), so a hostile corpus designed to evade it is outside what the gate promises. The checksum manifest covers the files listed in <code>check_sums_scope.py</code>; generated and third-party files are outside it.</p>
+
+</main>
+<footer><div class="wrap">
+<p>Pablo Nogueira Grossi, founder and independent researcher, dm3-lab (G6 LLC). Contact: <a href="mailto:g6llc@proton.me?subject=PHAT%20research">g6llc@proton.me</a>. This is independent research. It is not affiliated with, reviewed by or endorsed by the Lean FRO, Mathlib or any other organization. Text of this site and the project documents: CC BY 4.0 unless a file states otherwise.</p>
+<p>Page revision: 9 December 2026. Evidence base: remediation commit <a href="https://github.com/TOTOGT/geometry/commit/c8f11877a217f0aaf05cda1e4d0e51c550b37f00"><code>c8f11877</code></a> and the files named on each page.</p>
+</div></footer>
+</body>
+</html>
