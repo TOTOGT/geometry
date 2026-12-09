@@ -23,11 +23,13 @@ have reported it. Now something does.
 - AI that OpenAI itself convened (AGMAI)   # abbreviation defined inline in book8/ch-dueling-proofs; origin of the acronym not checked against the SciAm article
 - An integer linear recurrence sequence (LRS)
 - An operating system (OS)   # standard textbook term in the University of the People MSIT study book (Book 27); not coined by this corpus
+- Arm B (PHAT)   # PHAT-V06 pilot report: experiment arm label, not coined vocabulary; PHAT is the programme name
 - Atlantic Meridional Overturning Circulation (AMOC)
 - Atmospheric Water Extraction (AWE)
 - Azwinndini MURONGA (NMMU)
 - Banco Central do Brasil (BCB)
 - Book 4 (GTCT)
+- Both are taxonomies (STATED)   # heading in PHAT naming convention; STATED is an evidence label, not coined vocabulary
 - Brazil's Superior Electoral Court (TSE)
 - Buch 4 (GTCT)
 - Calculate combination index (CI)
@@ -46,6 +48,7 @@ have reported it. Now something does.
 - Computational fluid dynamics (CFD)
 - Contact-Geometric Theory of Generative Transitions (TOGT)
 - Cost burden (ACS)
+- Counterexample versus global minimality (CERT)   # heading in docs/vitruvian-audit/AUDIT.md; CERT is an evidence label
 - Cuneiform Digital Library Initiative (CDLI)
 - Density-functional theory (DFT)
 - Dietary Reference Intake (DRI)
@@ -84,7 +87,9 @@ have reported it. Now something does.
 - Helical Vortex Energy Harvester (HVEH)
 - Helical Vortex Energy Harvesting (HVEH)
 - Home Affordable Modification Program (HAMP)
+- House on 6 February 1967 (NSF)   # sentence fragment in omega/ch-mosiah-standard.html (National Medal of Science presented at the White House, 6 Feb 1967); (NSF) is a parenthetical source tag, not coined vocabulary
 - Hubble Outer Planet Atmospheres Legacy (OPAL)
+- Identity classes proposed for investigation (STATED)   # heading in PHAT SLU design note v3; evidence label
 - In curved spacetime (GR)
 - Infinities in the Language Classroom (TEFL)
 - Innovation and Technology (CSIT)
@@ -95,6 +100,7 @@ have reported it. Now something does.
 - Kitabu cha 4 (GTCT)
 - Lean 4 (AXLE)
 - Lean 4 (SH)
+- Lean elaboration and proofs (CI)   # heading in PHAT spec v0.1 README; CI is the standard acronym
 - Legendrian contact homology (LCH)
 - Lei da Propriedade Industrial (LPI)
 - Libro 4 (GTCT)
@@ -120,6 +126,7 @@ have reported it. Now something does.
 - Organizational behavior (OB)   # standard textbook term in the University of the People MSIT study book (Book 27); not coined by this corpus
 - Organoid intelligence (OI)
 - Os Sete Axiomas (PT)
+- Pablo Nogueira Grossi (STATED)   # author line in PHAT naming convention; evidence label
 - Pascal Fries's Communication-Through-Coherence (CTC)
 - Payments and Market Infrastructures (CPMI)
 - Permanent magnet generator (PMG)
@@ -144,6 +151,7 @@ have reported it. Now something does.
 - Sebastian TAPIA ARAYA (UTFSM)
 - September 2026 (NOW)
 - Shine-Dalgarno (SD)
+- Six distinct research properties (STATED)   # heading in PHAT SLU design note v4; evidence label
 - Slow-fast (SF)
 - Slow-fast crossover (SF)
 - Spinal cord injury (SCI)
@@ -191,6 +199,8 @@ have reported it. Now something does.
 - Vygotsky's Zone of Proximal Development (ZPD)
 - We present Topographical Orthogenetic Architecture (TOA)
 - We reformulate the Riemann Hypothesis (RH)
+- What was published (SRC)   # heading in docs/vitruvian-audit/AUDIT.md; SRC is an evidence label
+- WP44 statement (SRC)   # table header in docs/disaster-theory-audit WP44 dependency trace; SRC is an evidence label
 - X-ray scattering (REXS)
 - Yale Oriental Series (YOS)
 - York Foundation for the Arts (NYFA)

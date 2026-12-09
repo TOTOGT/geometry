@@ -1,0 +1,44 @@
+(* PHAT v0.1 -- grammar of .ckfu source files (ISO-style EBNF).
+   Lexical: IDENT = letter { letter | digit | "_" | "'" } (Unicode letters allowed);
+   STRING = '"' { char | '\"' } '"'; NUMBER = digit { digit }; comments: "--" to end of line. *)
+
+file      = { decl } ;
+decl      = context | symbol | object | family | relation ;
+
+context   = "context" IDENT [ "extends" IDENT { "," IDENT } ] ";" ;
+symbol    = "symbol" IDENT ":" kind "in" IDENT "lean" STRING "slu" STRING ";" ;
+kind      = "const" | "fun1" ;
+
+object    = "object" IDENT "in" ctxlist "{" { field } "}" ;
+field     = ( "slu" | "math" | "lean" | "proof" ) ":" STRING ";" ;
+
+family    = "family" IDENT "in" ctxlist ":" STRING "rows" row { row } "proof" STRING ";" ;
+row       = "(" cell { "," cell } ")" ;
+cell      = NUMBER | STRING ;
+
+relation  = "relate" IDENT ":" level "in" ctxlist ":" STRING "~" STRING [ "proof" STRING ] ";" ;
+level     = "syntactic" | "definitional" | "proved_equivalence" | "analogy" ;
+ctxlist   = IDENT { "," IDENT } ;
+
+(* ---- the three native dimensions of an object (contents of the STRINGs) ---- *)
+
+(* math dimension *)
+m_stmt    = "∀" IDENT ":" type "," m_stmt | m_sum [ relop m_sum ] ;
+m_sum     = m_prod { "+" m_prod } ;                (* left associative *)
+m_prod    = m_atom { ("*" | "·") m_atom } ;        (* left associative *)
+m_atom    = NUMBER | "(" m_sum ")" | name [ "(" m_sum ")" ] ;
+name      = IDENT | IDENT "." IDENT ;              (* second form: context-qualified *)
+relop     = "=" | "≥" | "≤" | "<" | ">" ;
+type      = "Nat" | "ℕ" ;
+
+(* lean dimension: same as math except application is juxtaposition *)
+l_atom    = NUMBER | "(" l_sum ")" | lname { l_arg } ;
+l_arg     = NUMBER | lname | "(" l_sum ")" ;
+
+(* SLU dimension: a controlled, prefix-structured fragment (unambiguous by construction) *)
+s_stmt    = "for every natural number" VAR "," s_stmt | s_term relphrase s_term ;
+relphrase = "is equal to" | "is at least" | "is at most" | "is less than" | "is greater than" ;
+s_term    = NUMBER | VAR | CONST_SLU
+          | "the" FUN_SLU "of" s_term
+          | "the sum of" s_term "and" s_term
+          | "the product of" s_term "and" s_term ;

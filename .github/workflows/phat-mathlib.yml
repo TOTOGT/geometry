@@ -1,0 +1,44 @@
+name: phat-mathlib-pilot
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [phat-development]
+    paths: ['phat/spec-v0.2/mathlib-pilot/**', 'phat/spec-v0.2/examples/mathlib/**', '.github/workflows/phat-mathlib.yml']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: phat/spec-v0.2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install elan (toolchain comes from mathlib-pilot/lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Generate, fetch the official Mathlib cache, elaborate
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/_evidence"
+          bash mathlib-pilot/run.sh 2>&1 | tee "$GITHUB_WORKSPACE/_evidence/mathlib-pilot.log"
+      - name: Evidence record
+        if: always()
+        run: |
+          cd mathlib-pilot
+          {
+            echo "commit: $GITHUB_SHA"; echo "run: $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+            echo "lean: $( (lake env lean --version) 2>&1 | head -1 )"
+            sha256sum PhatPilot.lean Bridge.lean Neg.lean lean-toolchain lakefile.toml lake-manifest.json
+          } | tee "$GITHUB_WORKSPACE/_evidence/mathlib-evidence.txt" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phat-mathlib-evidence
+          path: _evidence
+          if-no-files-found: error

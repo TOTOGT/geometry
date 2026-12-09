@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHAT demonstration: one object, three representations</title>
+<meta name="description" content="One object in SLU, mathematical notation and Lean, with identity and dependencies, the decoder errors for broken variants, encoding and reconstruction, and a misleading SLU that Lean accepts. Every result is labeled by origin.">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--bg:#fbfbf9;--fg:#1d2024;--mut:#4f5863;--line:#d6d8d2;--soft:#f1f2ee;--acc:#1f4e79;--ok:#1d6b3a;--bad:#9b2226;--warn:#7a4f00;
+--sA:#7a8591;--sB:#1f4e79;--sD:#b3541e;--sC:#b3541e}
+@media(prefers-color-scheme:dark){:root{--bg:#14171a;--fg:#e6e8ea;--mut:#a3adb8;--line:#2f353c;--soft:#1c2024;--acc:#8dbbe8;--ok:#79cf97;--bad:#f09a9d;--warn:#e3b865;--sA:#9aa5b1;--sB:#8dbbe8;--sD:#e8905a;--sC:#e8905a}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,"Times New Roman",serif}
+.wrap{max-width:780px;margin:0 auto;padding:0 18px}
+.skip{position:absolute;left:-999px;top:0;background:var(--bg);color:var(--fg);padding:8px 12px;border:1px solid var(--line)}
+.skip:focus{left:8px;top:8px;z-index:9}
+nav.site{border-bottom:1px solid var(--line);font:500 .86rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+nav.site .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;padding-top:11px;padding-bottom:11px}
+nav.site a{color:var(--mut);text-decoration:none;padding:3px 0}
+nav.site a[aria-current=page]{color:var(--fg);border-bottom:2px solid var(--acc)}
+nav.site a:hover{color:var(--acc)}
+a{color:var(--acc)}
+a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1{font:600 1.85rem/1.22 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:30px 0 8px;letter-spacing:-.01em}
+h2{font:600 1.22rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:40px 0 10px;padding-top:6px}
+h3{font:600 1rem/1.35 system-ui,sans-serif;margin:22px 0 6px}
+p{margin:0 0 14px}
+.byline{font:.92rem/1.5 system-ui,sans-serif;color:var(--mut);margin:0 0 4px}
+.status{font:.9rem/1.5 system-ui,sans-serif;border-left:3px solid var(--warn);padding:6px 12px;margin:16px 0;background:var(--soft)}
+.q{border-left:3px solid var(--acc);margin:20px 0;padding:2px 0 2px 16px;font-size:1.12rem}
+.q p{margin:0 0 8px}
+.small{font:.88rem/1.5 system-ui,sans-serif;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font:.88rem/1.45 system-ui,sans-serif;margin:10px 0 18px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+code,pre,.mono{font:.86rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--soft);border:1px solid var(--line);padding:10px 12px;overflow-x:auto;margin:10px 0 16px;white-space:pre}
+code{background:var(--soft);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+pre code{background:none;padding:0}
+.tag{display:inline-block;font:600 .72rem/1.4 system-ui,sans-serif;padding:1px 7px;border:1px solid var(--line);border-radius:3px;letter-spacing:.03em;white-space:nowrap}
+.t-ok{color:var(--ok);border-color:var(--ok)}.t-bad{color:var(--bad);border-color:var(--bad)}.t-warn{color:var(--warn);border-color:var(--warn)}.t-mut{color:var(--mut)}
+figure{margin:20px 0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font:.86rem/1.5 system-ui,sans-serif;color:var(--mut);margin-top:6px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--fg)}
+svg .mut{fill:var(--mut)}
+svg .box{fill:var(--soft);stroke:var(--line)}
+svg .ln{stroke:var(--mut);fill:none}
+.eq{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin-bottom:5px}
+details{margin:8px 0}summary{cursor:pointer;font:500 .92rem system-ui,sans-serif}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:18px 0 40px;font:.86rem/1.55 system-ui,sans-serif;color:var(--mut)}
+.toc{font:.9rem/1.7 system-ui,sans-serif;margin:8px 0 0}
+.toc a{margin-right:14px;white-space:nowrap}
+@media(max-width:560px){body{font-size:16px}h1{font-size:1.5rem}.wrap{padding:0 16px}}
+@media print{:root{--bg:#fff;--fg:#000;--mut:#333;--line:#bbb;--soft:#f3f3f3;--acc:#000}nav.site,.skip,.noprint{display:none}body{font-size:11pt}a{text-decoration:underline}
+a[href^=http]::after{content:" (" attr(href) ")";font-size:.75em;word-break:break-all}h2{break-after:avoid}figure,table,pre{break-inside:avoid}.wrap{max-width:none;padding:0}}
+
+.reps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+@media(max-width:700px){.reps{grid-template-columns:1fr}}
+.rep{border:1px solid var(--line);padding:9px 12px;min-width:0;background:var(--soft)}
+.rt{font:600 .72rem system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.rs{margin-top:4px;overflow-wrap:anywhere}.big{font-size:1.12rem}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:500 .9rem system-ui,sans-serif;padding:8px 12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:4px;cursor:pointer;min-height:40px}
+button[aria-pressed=true],button[aria-selected=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc)}
+.res{border:1px solid var(--line);padding:9px 12px;margin:8px 0;font:.88rem/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.res.rej{border-left:4px solid var(--bad)}.res.acc{border-left:4px solid var(--ok)}
+.sc{margin:0 0 8px}
+textarea,input[type=text]{font:.9rem ui-monospace,Menlo,monospace;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:8px;border-radius:3px}
+.legend td:first-child{white-space:nowrap}
+.js-only{display:none}.js .js-only{display:block}
+.js .noscript-all .sc{display:none}.js .noscript-all .sc.on{display:block}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="site" aria-label="PHAT site"><div class="wrap"><a href="index.html">Overview</a><a href="technical-review.html">Technical review</a><a href="demo.html" aria-current="page">Demonstration</a><a href="research-record.html">Research record</a><a href="programme-overview.html">Earlier programme overview</a><a href="https://github.com/TOTOGT/geometry/tree/main/phat">Source</a></div></nav>
+<main id="main" class="wrap">
+<script>document.documentElement.className+=' js';</script>
+<h1>Demonstration: one object, three representations</h1>
+<p class="byline">What this page runs, and what it only shows.</p>
+<div class="status"><strong>Read this first.</strong> This page does not run Lean and does not run the PHAT interpreter. It shows results that were produced elsewhere and labels each one. Small checks that this page does compute, in your browser, are labeled as such and are not Lean and not the interpreter.</div>
+<div class="tw"><table class="legend">
+<tr><th>Label</th><th>Meaning</th></tr>
+<tr><td><span class="tag t-mut" title="Output of the PHAT Python interpreter, copied from a run; not computed on this page">RECORDED: interpreter</span></td><td>Output of the PHAT v0.2 Python interpreter from a real run (command <code>python3 -m phat</code>), copied here.</td></tr>
+<tr><td><span class="tag t-mut" title="Output of Lean 4.32.0 copied from a run; not computed on this page">RECORDED: Lean 4.32.0</span></td><td>Output of Lean 4.32.0 from a real run, copied here from the project's logs. The kernel did not run in your browser.</td></tr>
+<tr><td><span class="tag t-ok" title="Computed by JavaScript on this page">RUN IN YOUR BROWSER</span></td><td>Computed by JavaScript on this page. It re-implements a small piece of the logic for illustration. The authoritative decoder is the Python interpreter.</td></tr>
+<tr><td><span class="tag t-warn">NOT RUN: live Lean</span></td><td>Live Lean execution. Nothing on this page performs a kernel check. To run one, use <code>phat/spec-v0.2/scripts/reproduce.sh</code>.</td></tr>
+</table></div>
+<p class="toc"><a href="#object">1 Object and identity</a> <a href="#rejected">2 Rejected variants</a> <a href="#codec">3 Encode and reconstruct</a> <a href="#misleading">4 A misleading SLU</a></p>
+
+<h2 id="object">1. One object, with identity and dependencies</h2>
+<p><span class="tag t-mut" title="Output of the PHAT Python interpreter, copied from a run; not computed on this page">RECORDED: interpreter</span> <span class="tag t-mut" title="Output of Lean 4.32.0 copied from a run; not computed on this page">RECORDED: Lean 4.32.0</span></p>
+<div class="seg" role="group" aria-label="Choose an object" id="pick"></div>
+<div class="noscript-all" id="objs"><section class="sc on" data-obj="0" aria-label="fib_rec"><h3><code>fib_rec</code></h3><div class="reps"><div class="rep"><div class="rt">SLU (spoken)</div><div class="rs">for every natural number n, the fibonacci of the sum of n and 2 is equal to the sum of the fibonacci of n and the fibonacci of the sum of n and 1</div></div><div class="rep"><div class="rt">Mathematical notation</div><div class="rs eq big">∀ n : ℕ, fib(n + 2) = fib(n) + fib(n + 1)</div></div><div class="rep"><div class="rt">Lean</div><div class="rs mono">∀ n : Nat, PhatDemo.fib (n + 2) = PhatDemo.fib n + PhatDemo.fib (n + 1)</div></div></div><div class="tw"><table><tr><th>Canonical statement (all three decode to this)</th><td><code>(A n Nat (= (fibonacci.fib (+ n 2)) (+ (fibonacci.fib n) (fibonacci.fib (+ n 1)))))</code></td></tr><tr><th>Identity</th><td><code>fib_rec</code> in context <code>fibonacci</code></td></tr><tr><th>Lean proof text</th><td><code>fun n =&gt; rfl</code></td></tr><tr><th>Lean axiom report</th><td>none (recorded, Lean 4.32.0, corpus run: 85 theorems; allowed axioms only; fail-closed gate 6/6)</td></tr></table></div><p class="small">Symbols visible to this corpus (name, kind, context, Lean name, SLU word):</p><div class="tw"><table><tr><th>name</th><th>kind</th><th>context</th><th>Lean</th><th>SLU</th></tr><tr><td>fib</td><td>fun1</td><td>fibonacci</td><td>PhatDemo.fib</td><td>fibonacci</td></tr></table></div></section><section class="sc" data-obj="1" aria-label="pi_ge_three"><h3><code>pi_ge_three</code></h3><div class="reps"><div class="rep"><div class="rt">SLU (spoken)</div><div class="rs">pi is at least 3</div></div><div class="rep"><div class="rt">Mathematical notation</div><div class="rs eq big">π ≥ 3</div></div><div class="rep"><div class="rt">Lean</div><div class="rs mono">PhatDemo.piApprox ≥ 3</div></div></div><div class="tw"><table><tr><th>Canonical statement (all three decode to this)</th><td><code>(&gt;= geometry.π 3)</code></td></tr><tr><th>Identity</th><td><code>pi_ge_three</code> in context <code>geometry</code></td></tr><tr><th>Lean proof text</th><td><code>by decide</code></td></tr><tr><th>Lean axiom report</th><td>none (recorded, Lean 4.32.0, corpus run: 85 theorems; allowed axioms only; fail-closed gate 6/6)</td></tr></table></div><p class="small">Symbols visible to this corpus (name, kind, context, Lean name, SLU word):</p><div class="tw"><table><tr><th>name</th><th>kind</th><th>context</th><th>Lean</th><th>SLU</th></tr><tr><td>π</td><td>const</td><td>geometry</td><td>PhatDemo.piApprox</td><td>pi</td></tr><tr><td>π</td><td>fun1</td><td>counting</td><td>PhatDemo.primeCount</td><td>prime count</td></tr></table></div></section><section class="sc" data-obj="2" aria-label="pi_count_10"><h3><code>pi_count_10</code></h3><div class="reps"><div class="rep"><div class="rt">SLU (spoken)</div><div class="rs">the prime count of 10 is equal to 4</div></div><div class="rep"><div class="rt">Mathematical notation</div><div class="rs eq big">π(10) = 4</div></div><div class="rep"><div class="rt">Lean</div><div class="rs mono">PhatDemo.primeCount 10 = 4</div></div></div><div class="tw"><table><tr><th>Canonical statement (all three decode to this)</th><td><code>(= (counting.π 10) 4)</code></td></tr><tr><th>Identity</th><td><code>pi_count_10</code> in context <code>counting</code></td></tr><tr><th>Lean proof text</th><td><code>by decide</code></td></tr><tr><th>Lean axiom report</th><td>none (recorded, Lean 4.32.0, corpus run: 85 theorems; allowed axioms only; fail-closed gate 6/6)</td></tr></table></div><p class="small">Symbols visible to this corpus (name, kind, context, Lean name, SLU word):</p><div class="tw"><table><tr><th>name</th><th>kind</th><th>context</th><th>Lean</th><th>SLU</th></tr><tr><td>π</td><td>const</td><td>geometry</td><td>PhatDemo.piApprox</td><td>pi</td></tr><tr><td>π</td><td>fun1</td><td>counting</td><td>PhatDemo.primeCount</td><td>prime count</td></tr></table></div></section></div>
+<h2 id="rejected">2. Variants the interpreter rejects</h2>
+<p><span class="tag t-mut" title="Output of the PHAT Python interpreter, copied from a run; not computed on this page">RECORDED: interpreter</span> Each variant changes the object in one place. The messages are verbatim from the interpreter. No Lean run is involved: these errors are raised before any Lean is emitted.</p><h3><code>fib_rec</code></h3><div class="res rej"><strong>SLU says product: REJECTED E_SLU_MISMATCH.</strong> Change &quot;sum&quot; to &quot;product&quot; in the SLU sentence only
+E_SLU_MISMATCH: slu dimension of &#x27;t&#x27; decodes to a different statement than the canonical one:
+    slu: ∀ n : Nat, PhatDemo.fib (n + 2) = PhatDemo.fib n * PhatDemo.fib (n + 1)
+    canonical: ∀ n : Nat, PhatDemo.fib (n + 2) = PhatDemo.fib n + PhatDemo.fib (n + 1) (line 8)</div><div class="res rej"><strong>Lean says n + 3: REJECTED E_LEAN_MISMATCH.</strong> Change n + 2 to n + 3 in the Lean dimension only
+E_LEAN_MISMATCH: lean dimension of &#x27;t&#x27; decodes to a different statement than the canonical one:
+    lean: ∀ n : Nat, PhatDemo.fib (n + 3) = PhatDemo.fib n + PhatDemo.fib (n + 1)
+    canonical: ∀ n : Nat, PhatDemo.fib (n + 2) = PhatDemo.fib n + PhatDemo.fib (n + 1) (line 8)</div><div class="res rej"><strong>unknown symbol: REJECTED E_UNRESOLVED.</strong> Misspell the symbol: fibb
+E_UNRESOLVED: symbol &#x27;fibb&#x27; not visible in contexts [&#x27;fibonacci&#x27;] (line 8)</div><div class="res acc"><strong>no change: ACCEPTED.</strong> Control: the unmodified object
+accepted</div><h3><code>pi_ge_three</code></h3><div class="res rej"><strong>both contexts open: REJECTED E_AMBIGUOUS.</strong> Use pi while geometry and counting are both in scope
+E_AMBIGUOUS: symbol &#x27;π&#x27; is ambiguous in contexts [&#x27;geometry&#x27;, &#x27;counting&#x27;]: [&#x27;counting.π&#x27;, &#x27;geometry.π&#x27;]; qualify it (ctx.name) (line 8)</div><div class="res acc"><strong>geometry only: ACCEPTED.</strong> pi in context geometry (a constant)
+accepted</div><div class="res acc"><strong>counting only: ACCEPTED.</strong> pi in context counting (a function)
+accepted</div><h3><code>pi_count_10</code></h3><div class="res rej"><strong>both contexts open: REJECTED E_AMBIGUOUS.</strong> Use pi while geometry and counting are both in scope
+E_AMBIGUOUS: symbol &#x27;π&#x27; is ambiguous in contexts [&#x27;geometry&#x27;, &#x27;counting&#x27;]: [&#x27;counting.π&#x27;, &#x27;geometry.π&#x27;]; qualify it (ctx.name) (line 8)</div><div class="res acc"><strong>geometry only: ACCEPTED.</strong> pi in context geometry (a constant)
+accepted</div><div class="res acc"><strong>counting only: ACCEPTED.</strong> pi in context counting (a function)
+accepted</div>
+<p class="small">What these show: context-dependent resolution (<span class="eq">π</span> is a constant in <code>geometry</code> and a function in <code>counting</code>; with both open it is ambiguous and rejected; with one open it resolves); altered statements in the SLU or Lean dimension (rejected); unresolved symbols (rejected). Identity collision, where one context redeclares a symbol with a different definition, is rejected too:</p>
+<div class="res rej">E_IDENTITY_COLLISION: geometry.π redeclared with different definition (lean 'PhatDemo.piApprox' vs 'PhatDemo.dbl', kind const/const, slu 'pi'/'pi') (line 5)</div>
+<p class="small"><span class="tag t-mut" title="Output of the PHAT Python interpreter, copied from a run; not computed on this page">RECORDED: interpreter</span> Source: <code>examples/negative/n03_identity_collision.ckfu</code>, run with <code>python3 -m phat check</code>. All eleven negative controls and their codes are listed in <a href="https://github.com/TOTOGT/geometry/blob/main/phat/spec-v0.2/results/RESULTS-v0.1.md">RESULTS-v0.1.md</a>.</p>
+
+<h2 id="codec">3. Encoding and reconstruction</h2>
+<p><span class="tag t-mut" title="Output of the PHAT Python interpreter, copied from a run; not computed on this page">RECORDED: interpreter</span> A family states a template once and lists rows. This is the source, and the six objects the decoder reconstructs from it.</p>
+<pre><code>family square_value in arith : &quot;sq({0}) = {1}&quot; rows (1, 1) (2, 4) (3, 9) (4, 16) (5, 25) (6, 36) proof &quot;by decide&quot;;</code></pre>
+<div class="tw"><table><tr><th>id</th><th>SLU</th><th>math</th><th>Lean</th></tr><tr><td><code>square_value_0</code></td><td>the square of 1 is equal to 1</td><td class="eq">sq(1) = 1</td><td><code>PhatDemo.sq 1 = 1</code></td></tr><tr><td><code>square_value_1</code></td><td>the square of 2 is equal to 4</td><td class="eq">sq(2) = 4</td><td><code>PhatDemo.sq 2 = 4</code></td></tr><tr><td><code>square_value_2</code></td><td>the square of 3 is equal to 9</td><td class="eq">sq(3) = 9</td><td><code>PhatDemo.sq 3 = 9</code></td></tr><tr><td><code>square_value_3</code></td><td>the square of 4 is equal to 16</td><td class="eq">sq(4) = 16</td><td><code>PhatDemo.sq 4 = 16</code></td></tr><tr><td><code>square_value_4</code></td><td>the square of 5 is equal to 25</td><td class="eq">sq(5) = 25</td><td><code>PhatDemo.sq 5 = 25</code></td></tr><tr><td><code>square_value_5</code></td><td>the square of 6 is equal to 36</td><td class="eq">sq(6) = 36</td><td><code>PhatDemo.sq 6 = 36</code></td></tr></table></div>
+<p>Recorded sizes: <strong>973 bytes</strong> as six explicit objects, <strong>193 bytes</strong> as the family. Recorded round trip: the interpreter encoded the expanded text back to the family and <code>equiv.diff</code> between the original and the reconstruction was empty, so ids, contexts, statements and proofs agree. Canonical statement of <code>square_value_2</code>: <code>(= (arith.sq 3) 9)</code>, depending on symbol <code>arith.sq</code> (<code>PhatDemo.sq</code>). Idempotence of the encoder is covered by the project's tests, not demonstrated on this page.</p>
+<p class="small">Sizes cover the whole corpus text including its symbol declaration and context line; the family-versus-expanded saving shrinks relative to the decoder, which is why the benchmark counts the decoder (see the <a href="index.html#bench">overview</a>).</p>
+
+<div class="js-only" id="live">
+<h3>Try it: expansion in your browser <span class="tag t-ok" title="Computed by JavaScript on this page">RUN IN YOUR BROWSER</span></h3>
+<p class="small">Edit the rows (pairs of numbers) or the template. This page expands the template with plain string substitution and tests each Lean-dimension equation by arithmetic. It does not parse PHAT, does not resolve symbols and does not call Lean.</p>
+<label for="tpl" class="small">Template (<code>{0}</code> and <code>{1}</code> are the row entries)</label>
+<input type="text" id="tpl" value="sq({0}) = {1}">
+<label for="rows" class="small">Rows</label>
+<textarea id="rows" rows="3">(1, 1) (2, 4) (3, 9) (4, 16) (5, 25) (6, 36)</textarea>
+<div id="liveout" aria-live="polite"></div>
+</div>
+
+<h2 id="misleading">4. A misleading SLU that Lean alone cannot detect</h2>
+<p>Lean checks the statement and proof, not the English. The project's control file pairs this SLU comment with this Lean theorem:</p>
+<pre><code>-- slu (misleading): "pi is at most 2"
+theorem phat_misleading : PhatDemo.piApprox ≥ 3 := by decide
+#print axioms phat_misleading</code></pre>
+<p><span class="tag t-mut" title="Output of Lean 4.32.0 copied from a run; not computed on this page">RECORDED: Lean 4.32.0</span> Lean 4.32.0 elaborates the file and reports, verbatim from the run log:</p>
+<div class="res acc">'phat_misleading' does not depend on any axioms</div>
+<p>Lean accepted a theorem whose comment says the opposite of what it proves. This is the expected result for this control: the gate requires it to pass, to document the limit. Lean cannot see SLU.</p>
+<p>The PHAT interpreter does catch a mismatch of this kind when the SLU sits inside an object and parses in the controlled fragment. The control <code>n04_misleading_slu.ckfu</code> declares SLU "pi is at most 3" against the notation <span class="eq">π ≥ 3</span>:</p>
+<div class="res rej">E_SLU_MISMATCH: [object lie] slu dimension of 'lie' decodes to a different statement than the canonical one:
+    slu: PhatDemo.piApprox ≤ 3
+    canonical: PhatDemo.piApprox ≥ 3 (line 5)</div>
+<p class="small"><span class="tag t-mut" title="Output of the PHAT Python interpreter, copied from a run; not computed on this page">RECORDED: interpreter</span> The two examples use different sentences ("at most 2" in a comment for the Lean experiment, "at most 3" in the interpreter control), so they are not the same input given to two tools. What they show together: the Lean gate alone accepts a false comment; the interpreter rejects a false sentence only when it is inside the fragment it can parse. A human-meaning check is not done by either.</p>
+<p><span class="tag t-warn">NOT RUN: live Lean</span> To reproduce the Lean result, run <code>phat/spec-v0.2/scripts/reproduce.sh</code> with Lean 4.32.0 installed.</p>
+<script>
+(function(){
+var cur=0,sc=document.querySelectorAll('#objs .sc'),pick=document.getElementById('pick');
+if(!sc.length)return;
+sc.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.textContent=s.getAttribute('aria-label');b.setAttribute('aria-pressed',i===0?'true':'false');
+ b.onclick=function(){sc.forEach(function(x,j){x.className='sc'+(j===i?' on':'');});[].forEach.call(pick.children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false')})};pick.appendChild(b)});
+var tpl=document.getElementById('tpl'),rows=document.getElementById('rows'),out=document.getElementById('liveout');
+function go(){
+ var rs=[],re=/\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)/g,m;while((m=re.exec(rows.value)))rs.push([+m[1],+m[2]]);
+ var t=tpl.value;var h='<div class="tw"><table><tr><th>id</th><th>math</th><th>SLU-style (fixed phrasing)</th><th>Lean-style</th><th>arithmetic</th></tr>';
+ var src='family f in arith : "'+t+'" rows '+rs.map(function(r){return '('+r[0]+', '+r[1]+')'}).join(' ')+' proof "by decide";';
+ var exp=0;
+ rs.forEach(function(r,i){var s=t.replace('{0}',r[0]).replace('{1}',r[1]);var lean='PhatDemo.'+s.replace(/\(([^()]*)\)/,' $1');var ok=(r[0]*r[0]===r[1]);
+  var tx=document.createTextNode('');var id='square_value_'+i;
+  function e(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  h+='<tr><td><code>'+id+'</code></td><td class="eq">'+e(s)+'</td><td>the square of '+r[0]+' is equal to '+r[1]+'</td><td><code>'+e(lean)+'</code></td><td>'+(ok?'holds':'<strong>fails</strong>')+'</td></tr>';
+  exp+=('object '+id+' in arith {\n  slu: "x";\n  math: "'+s+'";\n  lean: "'+lean+'";\n  proof: "by decide";\n}\n').length});
+ h+='</table></div><p class="small">'+rs.length+' rows. The family line is '+src.length+' characters. Arithmetic column: JavaScript tests whether n*n equals the second entry. A row that fails here would also fail <code>by decide</code> in Lean, but this page has not run Lean.</p>';
+ out.innerHTML=h;}
+tpl.addEventListener('input',go);rows.addEventListener('input',go);go();
+})();
+</script>
+
+</main>
+<footer><div class="wrap">
+<p>Pablo Nogueira Grossi, founder and independent researcher, dm3-lab (G6 LLC). Contact: <a href="mailto:g6llc@proton.me?subject=PHAT%20research">g6llc@proton.me</a>. This is independent research. It is not affiliated with, reviewed by or endorsed by the Lean FRO, Mathlib or any other organization. Text of this site and the project documents: CC BY 4.0 unless a file states otherwise.</p>
+<p>Page revision: 9 December 2026. Evidence base: remediation commit <a href="https://github.com/TOTOGT/geometry/commit/c8f11877a217f0aaf05cda1e4d0e51c550b37f00"><code>c8f11877</code></a> and the files named on each page.</p>
+</div></footer>
+</body>
+</html>
