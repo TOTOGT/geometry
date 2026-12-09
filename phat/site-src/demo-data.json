@@ -1,0 +1,162 @@
+{
+ "objects": [
+  {
+   "id": "fib_rec",
+   "contexts": [
+    "fibonacci"
+   ],
+   "slu": "for every natural number n, the fibonacci of the sum of n and 2 is equal to the sum of the fibonacci of n and the fibonacci of the sum of n and 1",
+   "math": "∀ n : ℕ, fib(n + 2) = fib(n) + fib(n + 1)",
+   "lean": "∀ n : Nat, PhatDemo.fib (n + 2) = PhatDemo.fib n + PhatDemo.fib (n + 1)",
+   "proof": "fun n => rfl",
+   "canonical": "(A n Nat (= (fibonacci.fib (+ n 2)) (+ (fibonacci.fib n) (fibonacci.fib (+ n 1)))))",
+   "axioms": [],
+   "symbols": [
+    [
+     "fib",
+     "fun1",
+     "fibonacci",
+     "PhatDemo.fib",
+     "fibonacci"
+    ]
+   ]
+  },
+  {
+   "id": "pi_ge_three",
+   "contexts": [
+    "geometry"
+   ],
+   "slu": "pi is at least 3",
+   "math": "π ≥ 3",
+   "lean": "PhatDemo.piApprox ≥ 3",
+   "proof": "by decide",
+   "canonical": "(>= geometry.π 3)",
+   "axioms": [],
+   "symbols": [
+    [
+     "π",
+     "const",
+     "geometry",
+     "PhatDemo.piApprox",
+     "pi"
+    ],
+    [
+     "π",
+     "fun1",
+     "counting",
+     "PhatDemo.primeCount",
+     "prime count"
+    ]
+   ]
+  },
+  {
+   "id": "pi_count_10",
+   "contexts": [
+    "counting"
+   ],
+   "slu": "the prime count of 10 is equal to 4",
+   "math": "π(10) = 4",
+   "lean": "PhatDemo.primeCount 10 = 4",
+   "proof": "by decide",
+   "canonical": "(= (counting.π 10) 4)",
+   "axioms": [],
+   "symbols": [
+    [
+     "π",
+     "const",
+     "geometry",
+     "PhatDemo.piApprox",
+     "pi"
+    ],
+    [
+     "π",
+     "fun1",
+     "counting",
+     "PhatDemo.primeCount",
+     "prime count"
+    ]
+   ]
+  }
+ ],
+ "tamper": {
+  "fib_rec": [
+   {
+    "label": "SLU says product",
+    "what": "Change \"sum\" to \"product\" in the SLU sentence only",
+    "result": "REJECTED",
+    "code": "E_SLU_MISMATCH",
+    "message": "E_SLU_MISMATCH: slu dimension of 't' decodes to a different statement than the canonical one:\n    slu: ∀ n : Nat, PhatDemo.fib (n + 2) = PhatDemo.fib n * PhatDemo.fib (n + 1)\n    canonical: ∀ n : Nat, PhatDemo.fib (n + 2) = PhatDemo.fib n + PhatDemo.fib (n + 1) (line 8)"
+   },
+   {
+    "label": "Lean says n + 3",
+    "what": "Change n + 2 to n + 3 in the Lean dimension only",
+    "result": "REJECTED",
+    "code": "E_LEAN_MISMATCH",
+    "message": "E_LEAN_MISMATCH: lean dimension of 't' decodes to a different statement than the canonical one:\n    lean: ∀ n : Nat, PhatDemo.fib (n + 3) = PhatDemo.fib n + PhatDemo.fib (n + 1)\n    canonical: ∀ n : Nat, PhatDemo.fib (n + 2) = PhatDemo.fib n + PhatDemo.fib (n + 1) (line 8)"
+   },
+   {
+    "label": "unknown symbol",
+    "what": "Misspell the symbol: fibb",
+    "result": "REJECTED",
+    "code": "E_UNRESOLVED",
+    "message": "E_UNRESOLVED: symbol 'fibb' not visible in contexts ['fibonacci'] (line 8)"
+   },
+   {
+    "label": "no change",
+    "what": "Control: the unmodified object",
+    "result": "ACCEPTED",
+    "code": null,
+    "message": "accepted"
+   }
+  ],
+  "pi_ge_three": [
+   {
+    "label": "both contexts open",
+    "what": "Use pi while geometry and counting are both in scope",
+    "result": "REJECTED",
+    "code": "E_AMBIGUOUS",
+    "message": "E_AMBIGUOUS: symbol 'π' is ambiguous in contexts ['geometry', 'counting']: ['counting.π', 'geometry.π']; qualify it (ctx.name) (line 8)"
+   },
+   {
+    "label": "geometry only",
+    "what": "pi in context geometry (a constant)",
+    "result": "ACCEPTED",
+    "code": null,
+    "message": "accepted"
+   },
+   {
+    "label": "counting only",
+    "what": "pi in context counting (a function)",
+    "result": "ACCEPTED",
+    "code": null,
+    "message": "accepted"
+   }
+  ],
+  "pi_count_10": [
+   {
+    "label": "both contexts open",
+    "what": "Use pi while geometry and counting are both in scope",
+    "result": "REJECTED",
+    "code": "E_AMBIGUOUS",
+    "message": "E_AMBIGUOUS: symbol 'π' is ambiguous in contexts ['geometry', 'counting']: ['counting.π', 'geometry.π']; qualify it (ctx.name) (line 8)"
+   },
+   {
+    "label": "geometry only",
+    "what": "pi in context geometry (a constant)",
+    "result": "ACCEPTED",
+    "code": null,
+    "message": "accepted"
+   },
+   {
+    "label": "counting only",
+    "what": "pi in context counting (a function)",
+    "result": "ACCEPTED",
+    "code": null,
+    "message": "accepted"
+   }
+  ]
+ },
+ "lean_version": "Lean 4.32.0 (commit 8c9756b2), core only",
+ "gate": "85 theorems; allowed axioms only; fail-closed gate 6/6",
+ "corpus": "arith + corpus_b + sequences (82 objects, 3 relations)"
+}

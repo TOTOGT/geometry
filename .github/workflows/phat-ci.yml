@@ -1,0 +1,69 @@
+name: phat-ci
+on:
+  push:
+    branches: [phat-development]
+    paths: ['phat/spec-v0.1/**', '.github/workflows/phat-ci.yml']
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  phat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: phat/spec-v0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Python tests (normal)
+        run: python -B -m unittest discover -s tests -v
+      - name: Python tests (-O)
+        run: python -B -O -m unittest discover -s tests
+      - name: Generate Lean files
+        run: python -B -m phat lean examples/arith.ckfu examples/corpus_b.ckfu --out out
+      - name: Install Lean (core only, no Mathlib)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean/lean-toolchain)"
+          "$HOME/.elan/bin/elan" default "$(cat lean/lean-toolchain)"
+          "$HOME/.elan/bin/lean" --version
+      - name: Lean gate (fail-closed; inventory, per-theorem axioms, intended-reason negatives)
+        id: gate
+        run: python -B scripts/run_lean_checks.py out --inventory ci/lean-inventory.json --results results
+      - name: Metrics and benchmark (after the gate, so validity comes from CI)
+        if: always()
+        run: |
+          python -B -m phat metrics > results/metrics.json
+          python -B -m phat bench > results/benchmark.json
+          python - <<'PY'
+          import json
+          m = json.load(open('results/metrics.json'))
+          for k in ('validity', 'fidelity', 'readability', 'identity', 'composability', 'compressibility'):
+              print(f"{k}: {m[k]['status']}")
+          PY
+      - name: Evidence record
+        if: always()
+        run: |
+          {
+            echo "commit: $GITHUB_SHA"; echo "run: $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+            echo "lean: $( (lean --version) 2>&1 | head -1 )"; echo "python: $(python --version)"
+            echo "gate outcome: ${{ steps.gate.outcome }}"; echo; echo "sha256 of generated Lean files and results:"
+            (cd out && sha256sum *.lean manifest.json); sha256sum results/*.json results/logs/* 2>/dev/null
+          } | tee results/EVIDENCE.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        id: up
+        if: always()
+        with:
+          name: phat-v0.1-ci-evidence
+          path: |
+            phat/spec-v0.1/results/
+            phat/spec-v0.1/out/
+          if-no-files-found: error
+      - name: Artifact digest
+        if: always()
+        run: |
+          echo "artifact digest: ${{ steps.up.outputs.artifact-digest }}" >> "$GITHUB_STEP_SUMMARY"
