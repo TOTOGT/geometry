@@ -44,3 +44,28 @@ Run summaries record Lean 4.32.0 (commit 8c9756b28d64dab099da31a4c09229a9e6a2ef3
 - Independent audit (this package is its input).
 - Human readability study; independent corpora; Lean timings beyond 10,000 objects.
 - External expert review not requested.
+
+## Audit head and CI at that head
+
+Audit head: `c9438caf17babd3566fd79659fd593474aac431f` (CI receipt commit `2883022` and the evidence commit are before it; no code changed after `c45b9071`).
+
+| check at `c9438caf` | result |
+|---|---|
+| Verify Lean proofs #1099 | Success (5m 0s) |
+| phat-ci-v02 run 48361453096 | Success (11m 29s); artifact `phat-v0.2-ci-evidence` sha256 `c93c93460c52a492da58d1a353c090981775eb69c8cc4fb6aa00ec4d8aa1a8a4` |
+
+phat-ci-v02 runs 1 (`cd603d55`) and 2 (`c9438caf`) produced identical hashes for all generated Lean files, `manifest.json` and all Lean logs. Only `results/benchmark-v02-ci.json` (timings) and `results/lean-ci.json` (commit, run id) differ.
+
+## Phase D audit, preliminary report (second AI reviewer, not a human review)
+
+Passed: archive checksums 98/98. Blocked: Lean was not installed in the reviewer environment, so no independent Lean reproduction; Python suites did not finish in its time window. Findings and their handling (all checked against the source by the author):
+
+| id | finding | verdict | handling |
+|---|---|---|---|
+| D-001 | SHA256SUMS covered 98 of 171 in-scope files while REVIEW.md said it lists every file | confirmed (73 unlisted: spec-v0.1 files, older programme files under phat/, a workflow, TERMS.md, tools/terms.py) | scope stated in REVIEW.md; SHA256SUMS now covers 142 files; `scripts/check_sums_scope.py` fails on any unlisted file in scope |
+| D-002 | gate did not enforce Lean 4.32.0 | confirmed (regression test failed against the audited gate) | pinned; wrong-version test |
+| D-003 | intended-reason regex matched anywhere in output | confirmed (test with the reason only in a warning passed the audited gate) | matched inside an error block after the marker |
+| D-004 | positive-file inventory only saw theorems named `phat*` | confirmed (an extra `theorem sneaky` and an `axiom` line passed the audited gate) | all theorem/lemma names must be in the inventory; forbidden constructs rejected; textual scope stated as L25 |
+| D-005 | CLAIMS-REGISTER rows 3, 9, 18 showed outdated CI status | confirmed | updated with run ids |
+
+Checks after the fixes (local, Python 3.10, Lean test double only for gate logic): 51 tests pass in normal and optimized mode; the new checks accept the real v0.2 positive file (85 theorems, no forbidden construct) and match the four real Lean negative logs from the separate-environment run inside error blocks. Not yet run in CI at the post-audit head.

@@ -48,6 +48,16 @@ class G(unittest.TestCase):
     def test_negative_unrelated_error_before_marker(self): self.fails('unrelated failure', modes={'neg_wrong_decoding.lean': 'neg_early_error'})
     def test_negative_wrong_reason(self): self.fails('intended reason', modes={'neg_incompatible_declaration.lean': 'neg_wrong_reason'})
     def test_misleading_slu_file_must_pass(self): self.fails('rc 1', modes={'pos_misleading_slu_not_detected_by_lean.lean': 'pos_error'})
+    # --- Phase D audit findings (PHAT-D-002, -003, -004): each test below fails against the gate as audited at c9438ca ---
+    def test_D002_wrong_lean_version_rejected(self):
+        os.environ['FAKE_LEAN_VERSION'] = '4.31.0'
+        try: self.fails('pinned')
+        finally: os.environ.pop('FAKE_LEAN_VERSION', None)
+    def test_D003_intended_text_only_in_a_warning_is_not_enough(self): self.fails('intended reason', modes={'neg_altered_statement_iff.lean': 'neg_reason_in_warning'})
+    def test_D004_undeclared_theorem_in_positive_file(self):
+        p = os.path.join(self.out, 'positive.lean'); open(p, 'a', encoding='utf8').write('\ntheorem sneaky : True := trivial\n'); self.fails('theorems in file differ')
+    def test_D004_axiom_declaration_in_positive_file(self):
+        p = os.path.join(self.out, 'positive.lean'); open(p, 'a', encoding='utf8').write('\naxiom bad : False\n'); self.fails('forbidden construct')
     def test_inventory_matches_generator(self):
         committed = json.load(open(R / 'ci' / 'lean-inventory.json', encoding='utf8')); self.assertEqual(committed, emit.inventory(self.c, PRE))
     def test_cli_exit_codes(self):

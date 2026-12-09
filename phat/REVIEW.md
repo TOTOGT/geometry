@@ -14,7 +14,7 @@ If you read one file, read this one. PHAT is a formal language (sources `.ckfu`;
 6. `spec-v0.2/review/LEAN-VERIFICATION-SCOPE-v0.1.md`: exactly what Lean checked for the frozen baseline.
 7. `spec-v0.2/review/DSL-STUDY.md`, `spec-v0.2/review/MATHLIB-PILOT.md`: Lean-native prototype and Mathlib pilot.
 8. `spec-v0.2/review/CLAIMS-REGISTER.md`: every claim, its evidence, its status.
-9. `spec-v0.2/LIMITATIONS.md`: 24 numbered limitations, with status.
+9. `spec-v0.2/LIMITATIONS.md`: 25 numbered limitations, with status.
 10. `spec-v0.2/review/AUDIT-EVIDENCE-2026-12-09.md`: exact commits, CI runs, artifact digests, known failures.
 
 ## Status in one table
@@ -22,7 +22,7 @@ If you read one file, read this one. PHAT is a formal language (sources `.ckfu`;
 | item | state |
 |---|---|
 | v0.1 baseline (frozen, tag `phat-v0.1-baseline`) | tested: 36 tests; 29 theorems in Lean 4.32.0; GitHub Actions run 48284428218 Success; `positive.lean` and `manifest.json` hashes match the local run; other files not yet compared; the tagged commit fails the corpus audit on terms (see `spec-v0.2/review/AUDIT-EVIDENCE-2026-12-09.md`) |
-| v0.2 identity-preserving codec | tested: 47 tests |
+| v0.2 identity-preserving codec | tested: 51 tests (47 at the audited head `c9438caf`, plus 4 gate regression tests added after the Phase D audit; the 51 not yet run in CI) |
 | v0.2 four-architecture benchmark | tested on one machine; Lean timings beyond 10,000 objects not measured |
 | Mathlib pilot | tested in a cloud workspace; GitHub workflow run 48300820673 Success at `cd603d55`; artifact not opened |
 | Lean-native prototype | tested; small fragment only |
@@ -32,7 +32,7 @@ If you read one file, read this one. PHAT is a formal language (sources `.ckfu`;
 
 ## Reproduce
 
-From `phat/spec-v0.2`: `scripts/reproduce.sh` (about a minute). Add `--bench` (about 25 minutes) and `--mathlib` (about 8 GB). Pinned: Lean `v4.32.0`; Mathlib `v4.32.0` via `mathlib-pilot/lake-manifest.json`; Python standard library only. `SHA256SUMS` lists every file.
+From `phat/spec-v0.2`: `scripts/reproduce.sh` (about a minute). Add `--bench` (about 25 minutes) and `--mathlib` (about 8 GB). Pinned: Lean `v4.32.0`; Mathlib `v4.32.0` via `mathlib-pilot/lake-manifest.json`; Python standard library only. `SHA256SUMS` (repository root) covers `phat/REVIEW.md`, `demo.html`, `index.html`, `research-record.html`, all of `phat/spec-v0.1/` and `phat/spec-v0.2/`, the three PHAT workflows, `TERMS.md` and `tools/terms.py`; `spec-v0.2/scripts/check_sums_scope.py` fails if any file in that scope is unlisted. Not covered: the earlier programme files directly under `phat/` (manifesto, Series A reports, archives), which are frozen and identified by git history, and `SHA256SUMS` itself.
 
 ## Preserved, untouched
 

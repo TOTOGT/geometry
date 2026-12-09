@@ -6,7 +6,7 @@ PHAT is a formal language whose sources are `.ckfu` files; SLU is its spoken lan
 scripts/reproduce.sh             # tests, Lean gate on corpora A+B+S, native pilot, consistency (about 1 minute)
 scripts/reproduce.sh --bench     # plus the four-architecture benchmark (about 25 minutes)
 scripts/reproduce.sh --mathlib   # plus the Mathlib pilot (needs elan, network, about 8 GB)
-python3 -m unittest discover -s tests -v     # 47 tests
+python3 -m unittest discover -s tests -v     # 51 tests
 python3 -m phat check examples/arith.ckfu examples/corpus_b.ckfu examples/structures/sequences.ckfu
 python3 -m phat expand|encode <files>        # explicit three-dimension form | compressed form (ids preserved)
 python3 -m phat lean <files> --prelude lean/PreludeV2.lean --out out-v02

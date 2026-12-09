@@ -6,13 +6,27 @@ Exit status is 0 only if EVERY condition holds; any missing, empty, extra or unp
   * every expected file exists and `lean` ran on it;
   * positive files: rc 0, no error lines, no 'sorry', and exactly one axiom report for EVERY expected theorem, each within the allowed axiom set;
   * negative files: rc != 0, at least one error, every error located after the PHAT-NEGATIVE-BEGIN marker (so prelude/compile faults cannot
-    count), and the error text matches the intended reason (inventory `error_regex`).
+    count), and the intended reason (inventory `error_regex`) appears inside an error diagnostic located after the marker (not in a warning or elsewhere).
+  * Lean version equals the pinned toolchain (4.32.0, or inventory `lean_version`, or env PHAT_LEAN_VERSION).
+  * positive files: every `theorem`/`lemma` declared in the file is in the inventory, and `axiom`, `opaque`, `unsafe`, `native_decide`,
+    `implemented_by`, `extern`, `admit` do not occur. Scope note: this is a textual check of the generated file plus per-theorem `#print axioms`
+    reports; it does not enumerate the Lean environment, so it is not a proof that no other declaration exists.
 Writes results/lean-ci.json and results/logs/* (with SHA-256 digests) even on failure.
 """
 import argparse, hashlib, json, os, re, subprocess, sys
 MARK = '-- PHAT-NEGATIVE-BEGIN'
 REPORT = re.compile(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|(does not depend on any axioms))")
 ERRLINE = re.compile(r"^(?:.*?):(\d+):(\d+): error", re.M)
+DIAG = re.compile(r"^(?:.*?):(\d+):(\d+): (error|warning|info)", re.M)
+PIN = '4.32.0'   # pinned toolchain; overridable per inventory key `lean_version` or env PHAT_LEAN_VERSION
+FORBIDDEN = re.compile(r"^\s*(?:private\s+|protected\s+)?(?:axiom|opaque|unsafe)\b|\b(?:native_decide|implemented_by|extern|admit)\b", re.M)
+THM = re.compile(r"^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+)?(?:theorem|lemma)\s+([^\s:({\[]+)", re.M)
+
+def error_blocks(text):
+    ms = list(DIAG.finditer(text)); out = []
+    for i, m in enumerate(ms):
+        if m.group(3) == 'error': out.append((int(m.group(1)), text[m.start():(ms[i + 1].start() if i + 1 < len(ms) else len(text))]))
+    return out
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 def run(out, inventory, results='results', lean=None):
@@ -25,6 +39,8 @@ def run(out, inventory, results='results', lean=None):
         ver = subprocess.run([lean, '--version'], capture_output=True, text=True, timeout=60)
         version = (ver.stdout + ver.stderr).strip()
         if ver.returncode != 0 or not version: reasons.append(f"lean --version failed (rc {ver.returncode})")
+        pin = os.environ.get('PHAT_LEAN_VERSION') or inv.get('lean_version') or PIN
+        if version and not re.search(r"\(version " + re.escape(pin) + r"[,)]", version): reasons.append(f"lean version is not the pinned {pin}: {version!r}")
     except (OSError, subprocess.SubprocessError) as e:
         version = ''; reasons.append(f"lean unavailable: {e}")
     try: man = json.load(open(os.path.join(out, 'manifest.json'), encoding='utf8'))
@@ -50,7 +66,8 @@ def run(out, inventory, results='results', lean=None):
             if rc != 0: P.append(f"rc {rc}")
             if errs: P.append(f"error lines {errs}")
             if re.search(r"\bsorry\b", text): P.append("output mentions sorry")
-            names = re.findall(r"^theorem (phat\w*)", src, re.M)
+            names = THM.findall(src)
+            for m in FORBIDDEN.finditer(src): P.append(f"forbidden construct {m.group(0).strip()!r} in positive file")
             if sorted(names) != sorted(spec['theorems']): P.append(f"theorems in file differ from inventory: {sorted(set(names) ^ set(spec['theorems']))[:5]}")
             reps = {}
             for m in REPORT.finditer(text):
@@ -68,7 +85,8 @@ def run(out, inventory, results='results', lean=None):
             if len(ml) != 1: P.append(f"needs exactly one {MARK} marker (found {len(ml)})")
             elif not errs: P.append("no error lines in Lean output")
             elif min(errs) <= ml[0]: P.append(f"error at line {min(errs)} is not after the negative marker (line {ml[0]}): unrelated failure")
-            if not re.search(spec['error_regex'], text, re.S | re.I): P.append(f"error text does not match intended reason /{spec['error_regex']}/")
+            rel = [b for ln, b in error_blocks(text) if len(ml) == 1 and ln > ml[0]]
+            if not any(re.search(spec['error_regex'], b, re.S | re.I) for b in rel): P.append(f"no error after the marker matches intended reason /{spec['error_regex']}/")
         if P: reasons.append(f"{f}: " + "; ".join(P))
     ok = not reasons
     report = {'ok': ok, 'positive_ok': ok, 'reasons': reasons, 'summary': f"{sum(not r['problems'] for r in rows)}/{len(rows)} Lean files met expectation",
