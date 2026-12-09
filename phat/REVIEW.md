@@ -15,17 +15,18 @@ If you read one file, read this one. PHAT is a formal language (sources `.ckfu`;
 7. `spec-v0.2/review/DSL-STUDY.md`, `spec-v0.2/review/MATHLIB-PILOT.md`: Lean-native prototype and Mathlib pilot.
 8. `spec-v0.2/review/CLAIMS-REGISTER.md`: every claim, its evidence, its status.
 9. `spec-v0.2/LIMITATIONS.md`: 24 numbered limitations, with status.
+10. `spec-v0.2/review/AUDIT-EVIDENCE-2026-12-09.md`: exact commits, CI runs, artifact digests, known failures.
 
 ## Status in one table
 
 | item | state |
 |---|---|
-| v0.1 baseline (frozen, tag `phat-v0.1-baseline`) | tested: 36 tests; 29 theorems in Lean 4.32.0; GitHub Actions run reported Success; artifact reconciliation pending |
+| v0.1 baseline (frozen, tag `phat-v0.1-baseline`) | tested: 36 tests; 29 theorems in Lean 4.32.0; GitHub Actions run 48284428218 Success; `positive.lean` and `manifest.json` hashes match the local run; other files not yet compared; the tagged commit fails the corpus audit on terms (see `spec-v0.2/review/AUDIT-EVIDENCE-2026-12-09.md`) |
 | v0.2 identity-preserving codec | tested: 47 tests |
 | v0.2 four-architecture benchmark | tested on one machine; Lean timings beyond 10,000 objects not measured |
-| Mathlib pilot | tested in a cloud workspace; workflow written, not yet run |
+| Mathlib pilot | tested in a cloud workspace; GitHub workflow run 48300820673 Success at `cd603d55`; artifact not opened |
 | Lean-native prototype | tested; small fragment only |
-| v0.2 and Mathlib GitHub workflows | written and YAML-validated; not yet run |
+| v0.2 and Mathlib GitHub workflows | run 48300820796 (v0.2) and 48300820673 (Mathlib) Success at `cd603d55`; artifact digests recorded, contents not yet compared |
 | Release audit by GPT, an independent AI reviewer | not yet done: `spec-v0.2/review/GPT-AUDIT-PROMPT.md` |
 | External expert review | not yet requested |
 
