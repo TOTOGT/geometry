@@ -1,0 +1,27 @@
+# PHAT v0.1 CI. Not installed under .github/ by the assistant: copy to .github/workflows/phat-ci.yml in the PHAT repo/branch.
+name: phat-v0.1
+on: { push: { branches: [phat-development], paths: ['phat/spec-v0.1/**'] }, workflow_dispatch: {} }
+jobs:
+  phat:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: phat/spec-v0.1 } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Python tests (parser, registry, round trips, negative controls)
+        run: python -m unittest discover -s tests -v
+      - name: Generate Lean files
+        run: python -m phat lean examples/arith.ckfu examples/corpus_b.ckfu --out out
+      - name: Install Lean (core only, no Mathlib)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.32.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Lean elaboration (positive must pass, negatives must fail)
+        run: python scripts/run_lean_checks.py out
+      - name: Metrics and benchmark (six properties, validity now from CI)
+        if: always()
+        run: python -m phat metrics > results/metrics.json && python -m phat bench > results/benchmark.json && cat results/metrics.json | head -60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: phat-v0.1-results, path: 'phat/spec-v0.1/results/**' }

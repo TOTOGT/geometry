@@ -1,0 +1,53 @@
+-- PHAT v0.1 demo corpus A. Context-dependent symbol: pi is a constant in `geometry` and a function in `counting`.
+-- (geometry.pi is an integer stand-in for the demo, not the real number pi.)
+context arith;
+context geometry;
+context counting;
+
+symbol dbl : fun1  in arith    lean "PhatDemo.dbl"        slu "double";
+symbol sq  : fun1  in arith    lean "PhatDemo.sq"         slu "square";
+symbol π   : const in geometry lean "PhatDemo.piApprox"   slu "pi";
+symbol π   : fun1  in counting lean "PhatDemo.primeCount" slu "prime count";
+
+-- explicit objects: all three native dimensions written out and cross-checked
+object pi_ge_three in geometry {
+  slu:  "pi is at least 3";
+  math: "π ≥ 3";
+  lean: "PhatDemo.piApprox ≥ 3";
+  proof: "by decide";
+}
+object pi_count_10 in counting {
+  slu:  "the prime count of 10 is equal to 4";
+  math: "π(10) = 4";
+  lean: "PhatDemo.primeCount 10 = 4";
+  proof: "by decide";
+}
+object dbl_def in arith {
+  slu:  "for every natural number n, the double of n is equal to the sum of n and n";
+  math: "∀ n : ℕ, dbl(n) = n + n";
+  lean: "∀ n : Nat, PhatDemo.dbl n = n + n";
+  proof: "fun n => rfl";
+}
+object sq_def in arith {
+  slu:  "for every natural number n, the square of n is equal to the product of n and n";
+  math: "∀ n : ℕ, sq(n) = n · n";
+  lean: "∀ n : Nat, PhatDemo.sq n = n * n";
+  proof: "fun n => rfl";
+}
+-- terse object: only the math dimension is stored; SLU and Lean are derived by the decoder
+object dbl_dbl in arith { math: "∀ n : ℕ, dbl(dbl(n)) = 4 · n"; proof: "by intro n; unfold PhatDemo.dbl; omega"; }
+-- lean-only object: math and SLU are derived
+object dbl_two in arith { lean: "PhatDemo.dbl 2 = 4"; proof: "by decide"; }
+
+-- compressed repeated structure: one template, many rows
+family sq_val in arith : "sq({0}) = {1}" rows (2, 4) (3, 9) (4, 16) (5, 25) (6, 36) (7, 49) proof "by decide";
+family pcount in counting : "π({0}) = {1}" rows (2, 1) (3, 2) (5, 3) (7, 4) (10, 4) (20, 8) proof "by decide";
+-- recursive expansion: {iter dbl K n} = dbl(dbl(...dbl(n)...)) with K applications
+family dbl_iter in arith : "∀ n : ℕ, {iter dbl {0} n} = {1} · n" rows (1, 2) (2, 4) (3, 8) (4, 16) proof "by intro n; unfold PhatDemo.dbl; omega";
+
+-- identity levels
+relate r_syn  : syntactic          in arith : "sq(3) · 2" ~ "sq(3) * 2";
+relate r_def  : definitional       in arith : "sq(3) ≥ 9" ~ "9 ≤ sq(3)";
+relate r_prov : proved_equivalence in arith : "∀ n : ℕ, dbl(n) = n + n" ~ "∀ n : ℕ, dbl(n) = 2 · n"
+  proof "Iff.intro (fun h n => by have := h n; omega) (fun h n => by have := h n; omega)";
+relate r_anal : analogy in geometry, counting : "geometry.π ≥ 3" ~ "counting.π(10) ≥ 3";
