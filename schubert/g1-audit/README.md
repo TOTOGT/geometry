@@ -1,0 +1,10 @@
+# Schubert G1 literature audit (report only)
+
+Draft audit of the G1 hypothesis (`GeomIdW`) in TOTOGT/schubert-verification @ 74c942e and the sealed evidence in thinkthoughts/rlt @ ef4a99aa. Neither frozen repository was modified. Nothing here was sent to collaborators.
+
+- SCHUBERT-LITERATURE-DEPENDENCY-AUDIT.md : Phase I inventory
+- SCHUBERT-PHASE-II-CORRESPONDENCE.md : exact G1 statement, correspondence matrix, bridge spec, closure pathways, interface proposal, note for Robin and Dan
+- dependency-register.json, correspondence-matrix.json : machine-readable
+- g1_numeric.py + results : independent numeric test (does not use the Lean corpus), 36 cases agree
+
+Status: G1 unresolved; no unconditional claim for Theorem 1.1(a).
