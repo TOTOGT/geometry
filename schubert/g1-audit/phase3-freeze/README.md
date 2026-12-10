@@ -2,6 +2,10 @@
 
 Prepared for independent replay by Robin and Dan. Report-only audit. Nothing in this directory was sent to anyone by the author of the audit; nothing here modifies either frozen baseline.
 
+## Revision note
+
+Revision 2 (2026-12-10): one heading in `reports/SCHUBERT-PHASE-II-CORRESPONDENCE.md` (the one introducing the single external statement, section 7) had its parenthesised acronym replaced by an in-sentence abbreviation, because the host repository's vocabulary guard (`tools/terms.py`) read the expansion-plus-acronym form as an undeclared term and failed CI. No Lean file, transcript, numeric script or result, register or status statement changed. `SHA256SUMS` was regenerated; revision 1 had a different hash for that one report file.
+
 ## Status (unchanged by this freeze)
 
 - G1 (`GeomIdW`, `lean/LGCanonical.lean:36` in baseline 2) remains UNRESOLVED. Theorem 1.1(a) is conditional on it. No unconditional verification is claimed.

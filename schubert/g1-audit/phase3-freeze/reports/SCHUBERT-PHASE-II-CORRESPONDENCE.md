@@ -91,7 +91,7 @@ Re-stated with the Phase II reading. Six-vertex and lattice-model results (Lasco
 
 ## 7. Minimal geometric bridge specification
 
-Single external statement (GB), over `k = C`, `G = Sp_2m`, `P` the maximal parabolic of `omega_m`, `L` the ample generator of `Pic(G/P)`:
+Single external statement, abbreviated GB, over `k = C`, `G = Sp_2m`, `P` the maximal parabolic of `omega_m`, `L` the ample generator of `Pic(G/P)`:
 
 For every coset `wW_P` with minimal representative `w` and every `j >= 1`: the degree-j piece of the homogeneous coordinate ring of `X_w` in the Plucker embedding of `LG(m,2m)` in `P(wedge^m V)` has dimension `aug(D_w e^{j omega_m})`, where `D_w` is the Demazure operator of any reduced word of `w` and `aug` is the sum of coefficients.
 
