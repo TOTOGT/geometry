@@ -1,0 +1,128 @@
+[
+ {
+  "test": "baseline_unmodified_semantic_check",
+  "injected": 500,
+  "detected": true,
+  "mechanism": "semantic_ok on 500 untouched lemmas",
+  "passed": 500
+ },
+ {
+  "test": "baseline_manifest_digest",
+  "injected": 1,
+  "detected": true,
+  "mechanism": "recomputed shard digest equals manifest"
+ },
+ {
+  "test": "identity_collision_same_name_different_record",
+  "injected": 1,
+  "detected": true,
+  "mechanism": "full-record comparison on name hit"
+ },
+ {
+  "test": "identity_idempotent_same_record",
+  "injected": 1,
+  "detected": true,
+  "mechanism": "accepted as idempotent"
+ },
+ {
+  "test": "hash_collision_is_not_identity",
+  "injected": 294514,
+  "detected": true,
+  "mechanism": "with chash truncated to 12 bits, equal-hash pairs whose full records differ are not merged (resolved by full-record compare)",
+  "equal_hash_but_different_records": 294514,
+  "equal_hash_and_identical": 1390
+ },
+ {
+  "test": "wrong_symbol_resolution",
+  "injected": 1,
+  "detected": true,
+  "mechanism": "lemma symbol != symbol of its definition edge"
+ },
+ {
+  "test": "corrupted_object",
+  "injected": 1,
+  "detected": true,
+  "mechanism": "semantic arithmetic check AND manifest digest",
+  "semantic": true,
+  "digest": true
+ },
+ {
+  "test": "altered_statement",
+  "injected": 1,
+  "detected": true,
+  "mechanism": "semantic check and digest"
+ },
+ {
+  "test": "missing_dependency",
+  "injected": 1,
+  "detected": true,
+  "mechanism": "dangling-destination scan finds it; reconstructing the closure raises MissingDependency",
+  "dangling_found": 1,
+  "edge_only_closure_raised": false,
+  "render_closure_raised": true,
+  "note": "edge-only closure traversal does not notice a missing object row (it reads edges); detection is by the scan or on reconstruction"
+ },
+ {
+  "test": "circular_dependency_via_add_edge",
+  "injected": 1,
+  "detected": true,
+  "mechanism": "reachability check before accepting a non-decreasing edge"
+ },
+ {
+  "test": "circular_dependency_raw_insert",
+  "injected": 1,
+  "detected": true,
+  "mechanism": "order certificate scan finds edge with dst>=src"
+ },
+ {
+  "test": "stale_cache",
+  "injected": 1,
+  "detected": true,
+  "mechanism": "closure fingerprint changes when a transitive definition changes",
+  "oid_keyed_cache_served_stale": true,
+  "fingerprint_keyed_cache_served_stale": false
+ },
+ {
+  "test": "wrong_reconstruction",
+  "injected": 1,
+  "detected": true,
+  "mechanism": "byte comparison against oracle emission"
+ },
+ {
+  "test": "inconsistent_dictionary_differential_vs_v02",
+  "injected": 16000,
+  "detected": true,
+  "mechanism": "indexed registration returns the same error code and message as the v0.2 scan on every case",
+  "cases": 16000,
+  "disagreements": 0,
+  "outcome_mix": {
+   "ok": 10530,
+   "E_IDENTITY_COLLISION": 4989,
+   "E_UNRESOLVED": 481
+  }
+ },
+ {
+  "test": "misleading_slu_authored_dimension",
+  "injected": 1,
+  "detected": true,
+  "mechanism": "v0.2 parses the authored SLU and compares with the math dimension",
+  "slu_contradicts_math_authored": "E_SLU_MISMATCH",
+  "slu_matches": "accepted",
+  "symbol_dictionary_lies_about_slu": "accepted; renders: the quantity 4 of 194 is equal to 233"
+ },
+ {
+  "test": "misleading_slu_symbol_dictionary",
+  "injected": 1,
+  "detected": false,
+  "mechanism": "NOT DETECTED: a symbol whose SLU phrase names the wrong quantity is, by construction, a consistent dictionary; only human or semantic review can catch it",
+  "note": "negative result preserved; the SLU dimension is audited for consistency, not for truth"
+ },
+ {
+  "test": "invalid_proof_lean_kernel",
+  "injected": 20,
+  "detected": true,
+  "mechanism": "Lean elaboration: 20 altered statements rejected, 20 unaltered accepted (lemmas rendered from stored closure only)",
+  "altered_rejected": 20,
+  "unaltered_rejected": 0
+ }
+]
