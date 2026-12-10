@@ -81,3 +81,17 @@ Consequences, stated as the records show them:
 - The wording of the first entry in this file ("following creation of the frozen Phase III deposits ... shared") is not supported for the 2026-12-09 messages. It remains as written, and this entry controls.
 
 PENDING CONFIRMATION: time zone of the message times; when the branch was pushed (a push after 22:13 Eastern would mean the linked branch did not yet show the freeze); contents and attachments of the email to Robin; whether the frozen package or its checksums were given to either recipient on any date.
+
+## 2026-12-10 — Classification of what was shared
+
+Entry added 2026-12-10. Repository identity: the frozen Phase III package and this log belong to `TOTOGT/geometry` (remote `https://github.com/TOTOGT/geometry.git`; branch `schubert-g1-audit` at `17fa786`, merged to `main` as `68ec8ec`). The repository `TOTOGT/DM3-lab` does not contain `schubert/g1-audit` and is not the location of this package.
+
+| Kind of item | Evidence of sharing | Relation to the freeze |
+|---|---|---|
+| Link to `TOTOGT/schubert-verification` (v9) | Message to Dan Hawkley, 2026-12-09 00:31 (Eastern assumed) | Before the Phase III freeze; unrelated to it |
+| Link to the `schubert-g1-audit` branch (`schubert/g1-audit`) | Messages to Robin Langer at 21:18 and to Dan Hawkley and Robin Langer at 22:13 on 2026-12-09 | Before the freeze commit `3dda1bc` (22:18 Eastern); the branch then held the report-only audit. Whether any push occurred between 22:13 and 22:28 is PENDING CONFIRMATION |
+| Text summary of Phase III results | Message at 22:13 on 2026-12-09 | Five minutes before the freeze commit; a description of results, not the package |
+| The frozen package (`phase3-freeze/`, its `SHA256SUMS`, `replay.sh`) | No message in the threads supplied delivers it; it became reachable by branch from 22:18 and on `main` from the merge on 2026-12-10 06:41 Eastern | Not shown to have been sent before the freeze. Any later sending is PENDING CONFIRMATION |
+| Email to Robin Langer | 2026-12-10 06:57 (resent 14:02) | After the freeze commit; contents unknown |
+
+Therefore the disclosures are not all "subsequent to the freeze": the repository links and the summary preceded it; only the email falls after it, and the frozen package itself is not shown to have been sent by any channel. The first entry's wording describes the owner's dictated statement and is not corrected in place.
