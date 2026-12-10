@@ -8,3 +8,7 @@ Draft audit of the G1 hypothesis (`GeomIdW`) in TOTOGT/schubert-verification @ 7
 - g1_numeric.py + results : independent numeric test (does not use the Lean corpus), 36 cases agree
 
 Status: G1 unresolved; no unconditional claim for Theorem 1.1(a).
+
+## Phase III freeze
+
+`phase3-freeze/` is the frozen Phase III package for independent replay (README, BASELINES, reports, registers, the compiled equivalence `LGEquivG1.lean`, compiler transcripts, axiom and closure reports, numeric scripts and the 68-case table, `SHA256SUMS`, `reproduce/replay.sh`). Start with `phase3-freeze/README.md`. Acceptance status is unchanged: G1 unresolved, no unconditional claim.
