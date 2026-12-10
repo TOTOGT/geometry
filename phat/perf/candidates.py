@@ -5,7 +5,6 @@ C13 both."""
 import os, sqlite3, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scale-100m', 'harness'))
 import store
-from store import PSIZE
 
 def connect_ro(path, cache_mb=16):
     cx = sqlite3.connect(f"file:{path}?mode=ro", uri=True, isolation_level=None)
@@ -26,7 +25,7 @@ def batched_closure(S, oid, mask=7, chunk=900):
     seen = {oid}; fr = [oid]
     while fr:
         byp = {}
-        for x in fr: byp.setdefault(x // PSIZE, []).append(x)
+        for x in fr: byp.setdefault(x // store.PSIZE, []).append(x)
         nxt = []
         for p in sorted(byp):
             ids = sorted(byp[p]); cxn = S.db(p)
@@ -45,9 +44,9 @@ VARIANTS = {'base': store.Store, 'C1': StoreC1, 'C3': StoreC3, 'C13': StoreC13}
 
 # ---- C2: compact dependency index (CSR per partition, memory-mapped) --------------------------------------------------
 import numpy as np
-def build_csr(root, p, psize=PSIZE):
+def build_csr(root, p, psize=None):
     """edges of partition p -> csr/p{p}.off (uint32, psize+1 offsets) and csr/p{p}.dat (uint32: dst<<3 | cls). Read-only on the store."""
-    os.makedirs(os.path.join(root, 'csr'), exist_ok=True); lo = p * psize
+    os.makedirs(os.path.join(root, 'csr'), exist_ok=True); psize = psize or store.PSIZE; lo = p * psize
     cx = connect_ro(os.path.join(root, f"p{p}.db"))
     n = cx.execute("SELECT COUNT(*) FROM edges").fetchone()[0]
     dat = np.empty(n, dtype=np.uint32); src = np.empty(n, dtype=np.uint32); i = 0
@@ -70,7 +69,7 @@ class StoreC2(store.Store):
         while fr:
             nxt = []
             for x in fr:
-                p = x // PSIZE; off, dat = self._csr(p); j = x - p * PSIZE
+                p = x // store.PSIZE; off, dat = self._csr(p); j = x - p * store.PSIZE
                 for v in dat[off[j]:off[j + 1]].tolist():
                     if v & mask and (v >> 3) not in seen: seen.add(v >> 3); nxt.append(v >> 3)
             fr = nxt
@@ -95,7 +94,7 @@ class StoreC2m(store.Store):
         while fr:
             nxt = []
             for x in fr:
-                p = x // PSIZE; off, dat = self._csr(p); s, e = ub('<II', off, 4 * (x - p * PSIZE))
+                p = x // store.PSIZE; off, dat = self._csr(p); s, e = ub('<II', off, 4 * (x - p * store.PSIZE))
                 if e > s:
                     for v in ub('<%dI' % (e - s), dat, 4 * s):
                         d = v >> 3
@@ -104,3 +103,42 @@ class StoreC2m(store.Store):
         seen.discard(oid); return seen
 VARIANTS['C2'] = StoreC2
 VARIANTS['C2m'] = StoreC2m
+
+
+# ---- C2g: one global compact index (single offsets file + single data file), independent of partition count ---------------
+import struct, mmap
+def build_global(root, nparts, psize=None):
+    """concatenate partition CSRs into csr/g.off (uint64, N+1) and csr/g.dat (uint32). Needs per-partition CSR first."""
+    psize = psize or store.PSIZE; cd = os.path.join(root, 'csr')
+    offs = [np.fromfile(os.path.join(cd, f"p{p}.off"), dtype=np.uint32) for p in range(nparts)]
+    base = 0; out = np.empty(nparts * psize + 1, dtype=np.uint64); 
+    with open(os.path.join(cd, 'g.dat'), 'wb') as g:
+        for p in range(nparts):
+            o = offs[p].astype(np.uint64); out[p * psize:(p + 1) * psize] = o[:-1] + base; base += int(o[-1])
+            with open(os.path.join(cd, f"p{p}.dat"), 'rb') as f:
+                while True:
+                    b = f.read(1 << 24)
+                    if not b: break
+                    g.write(b)
+    out[-1] = base; out.tofile(os.path.join(cd, 'g.off')); return base
+
+class StoreC2g(store.Store):
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k); cd = os.path.join(self.d, 'csr')
+        self._fo = open(os.path.join(cd, 'g.off'), 'rb'); self._fd = open(os.path.join(cd, 'g.dat'), 'rb')
+        self.off = mmap.mmap(self._fo.fileno(), 0, access=mmap.ACCESS_READ); self.dat = mmap.mmap(self._fd.fileno(), 0, access=mmap.ACCESS_READ)
+    def close(self):
+        for m in (self.off, self.dat): m.close()
+        for f in (self._fo, self._fd): f.close()
+        super().close()
+    def closure(self, oid, mask=7, limit=10 ** 7):
+        ub = struct.unpack_from; seen = {oid}; st = [oid]
+        while st:
+            x = st.pop(); s, e = ub('<QQ', self.off, 8 * x)
+            if e > s:
+                for v in ub('<%dI' % (e - s), self.dat, 4 * s):
+                    if v & 7 & mask:
+                        d = v >> 3
+                        if d not in seen: seen.add(d); st.append(d)
+        seen.discard(oid); return seen
+VARIANTS['C2g'] = StoreC2g
