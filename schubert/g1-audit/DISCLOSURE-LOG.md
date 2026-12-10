@@ -60,3 +60,24 @@ Still PENDING CONFIRMATION: the content and attachments of the 2026-12-10 email 
 Separate record, not a disclosure of this material: on 2026-12-10 both Dan Hawkley (4:11 PM) and Robin Langer (4:08 PM, "Sure") agreed to the owner sharing their contact details with a customer introduction arranged through a third-party introducer. That is permission to share contact details. It is not a review, endorsement or verification of any part of the package. Neither person's contact details are stored in this repository.
 
 This entry does not say that either recipient has reviewed, run, endorsed or accepted any part of the package. Dan Hawkley's thread records, for the separate Euler 1747 pilot, that both mathematical layers remain BLOCKED pending outstanding requirements; that is a different package and is not summarised here beyond that fact.
+
+## 2026-12-10 — Sequence of events against repository timestamps
+
+Entry added 2026-12-10. It appends to the entries above; none is rewritten. It places the messaging events next to the commit timestamps of this repository. Commit times are author dates in UTC. Message times are as displayed in the owner's client; they are treated here as US Eastern (UTC-5), which is an assumption pending confirmation.
+
+| UTC | US Eastern (assumed) | Event | Source |
+|---|---|---|---|
+| 2026-12-10 02:15 | 2026-12-09 21:15 | Commit `ce241b3`: Phase I/II audit, "report only" (README says nothing sent to collaborators) | git history |
+| 2026-12-10 02:18 | 2026-12-09 21:18 | LinkedIn message to Robin Langer: "The audit is now at" the `schubert-g1-audit` branch link | owner's thread |
+| 2026-12-10 03:13 | 2026-12-09 22:13 | LinkedIn message to Dan Hawkley and Robin Langer: Phase III completion summary and the audit link | owner's threads |
+| 2026-12-10 03:18 | 2026-12-09 22:18 | Commit `3dda1bc`: Phase III freeze added | git history |
+| 2026-12-10 03:28 | 2026-12-09 22:28 | Commit `17fa786`: freeze `SHA256SUMS` regenerated after a heading change | git history |
+| 2026-12-10 06:41 (local -05:00) | 2026-12-10 06:41 | Merge of pull request 15 (`68ec8ec`) into main | git history |
+| 2026-12-10 11:57 | 2026-12-10 06:57 | Email to Robin Langer from the company address (resent 14:02 Eastern); content not recorded | owner's thread |
+
+Consequences, stated as the records show them:
+- The "report only / nothing sent to collaborators" statements were accurate when `ce241b3` was authored and ceased to be accurate about three minutes later.
+- The Phase III summary was sent about five minutes before the frozen package was committed, and before its checksums were regenerated. What the recipients were sent was a link to a branch; the frozen revision (`17fa786` and the merge `68ec8ec`) is later. The frozen package was therefore not part of what the 2026-12-09 messages delivered, unless the owner confirms otherwise.
+- The wording of the first entry in this file ("following creation of the frozen Phase III deposits ... shared") is not supported for the 2026-12-09 messages. It remains as written, and this entry controls.
+
+PENDING CONFIRMATION: time zone of the message times; when the branch was pushed (a push after 22:13 Eastern would mean the linked branch did not yet show the freeze); contents and attachments of the email to Robin; whether the frozen package or its checksums were given to either recipient on any date.
