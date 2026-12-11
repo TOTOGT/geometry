@@ -1,0 +1,20 @@
+# Terminology register (source-grounded)
+
+Read in this repository at origin/main 612003a (merge of PR #14). "Not found" means not found in the files searched, which were: Orthogenesis/Taxonomy/GSeries.lean, Orthogenesis/Matrix/CajueiroPrinciple.lean, Orthogenesis/Architecture/DM3Bridge.lean, AMonster/dm3_operators.lean, and the PHAT naming and design notes in the research project. `language.ckfu` (the December 3 development) was not found in the repository or in the connected Mac folders; it is therefore not read here.
+
+| Term | Source and exact content | Status |
+|---|---|---|
+| C, K, F, U | dm3_operators.lean: C3 contact constraint, K3 Reeb kinetics (z -> z+1), F3 Whitney fold at kappa, U3 gradient unfold. DM3Bridge.lean (colony form): op_C footprint, op_K boundary neighbours, op_F lift to stage, op_U union with original colony. | Original. The paste's gloss (compression, curvature drive, fold, unfolding) matches the GTCT naming; the Lean files define the operators concretely. |
+| G sequential | `G3 kappa r0 : State -> State := U3 r0 ∘ F3 kappa ∘ K3 ∘ C3`. Every stage has signature State -> State; U3 takes only the parameter r0, not the original state. | Original, proved properties (non-commutativity of C3 and K3, idempotence of C3). |
+| G colony (fan-out) | `op_U (C : Colony) (new_cells : Finset Cell) : Colony := { cells := C.cells ∪ new_cells }`, `op_G (C : Colony) (s : ℕ) : Colony := op_U C (op_F (op_K (op_C C)) (s+1))`. U takes the original colony as an argument; G produces a superset of `Colony.expand` for stage-uniform colonies (`opG_superset_expand`). Sizes: centeredHex n = 1+3n(n+1) = 1, 7, 19, 37, 61, 91, 127. | Original. The two signatures differ and both are preserved. |
+| g-series | GSeries.lean (GTCT Definitions 2.1, 2.2): ordinal labels g0 < g2 < g6 < g33 < g64 with `regimeOf` classifying a cycle count. g0 docstring: "Seed: a single operator application". g33: "heuristic index, Remark 2.3: conjecture" (ceil(log2(3!)*4)*3 = 33). g64: "2^6 operator-state combinations". The file proves the contracting-case theorem holds for any threshold N, "the 33 is decorative", and refutes two GCTC axioms. The Definition 2.2 criteria stay prose. | Original taxonomy. g33 is a heuristic, not a "stability threshold" established in the source; g64 is an arithmetic label. Not a capacity. |
+| g-chain `g:c-k-f-u-e` | Provisional identifier (naming decision 2026-12-09). Semantics of `e` not found. | Not defined. Do not invent. |
+| seed (original) | GSeries.lean g0: a single operator application. PHAT design notes also use "mathematical seed" in the layering seed -> Lean expression -> proof term -> kernel. | Two existing usages, neither a storage object. |
+| caju, Cajueiro | CajueiroPrinciple.lean (Book 3, Cajueiro edition, Ch 1): Theorem 1.1 asks for a compression map C : W -> V with dim W < dim V, onto observed outputs, non-injective, recovery needing Rank(C) K-crossings. The Lean file proves the existence claim is vacuous as stated (C = 0), that "onto all of V" contradicts dim W < dim V, and that (iv) "K-crossing, recovery" is not a defined mathematical statement. The chapter's own mathematics is g^6 = 33 via n_min = 11. | Original, with proved limitations. No definition of "caju" as a composite structure. |
+| G96 | No source. Proposed by the founder as an architectural ceiling. 96 is not a centered hexagonal number and is not in the g-series. | New, undefined as a capacity. |
+| seed, caju, trunk, forest (engineering) | Defined in 02-MATH-SPEC-DRAFT.md as provisional operational terms. | New. Historical provenance of caju and seed as storage terms not established. |
+| language.ckfu | Not found. | Missing. |
+
+Discrepancies with the briefing to record: (1) g33 is described there as a "stability threshold"; the source calls it a heuristic conjecture. (2) g64 is described as "saturation"; the source labels it a phase threshold from 2^6. Neither changes the plan, because neither is used as a capacity.
+
+Still missing: the original definitions of caju and seed as composite or storage structures; the semantics of E in g:c-k-f-u-e; language.ckfu; any map from G-order to size.
