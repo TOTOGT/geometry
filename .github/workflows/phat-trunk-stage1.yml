@@ -1,0 +1,47 @@
+name: phat-trunk-stage1
+# Manual only. Stage 1 of phat/trunk-prereg (10M objects). Reads the frozen generator in phat/scale-100m/harness; modifies nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      n:
+        description: "objects (preregistered Stage 1 value: 10000000)"
+        default: "10000000"
+permissions:
+  contents: read
+concurrency:
+  group: phat-trunk-stage1
+  cancel-in-progress: false
+jobs:
+  stage1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install numpy pyroaring
+      - name: Record the environment
+        run: |
+          mkdir -p out
+          { date -u; uname -a; nproc; free -m; df -h .; cat /proc/loadavg; python --version; git rev-parse HEAD; sha256sum phat/trunk-prereg/04-PREREG-TRUNK.md; cat phat/trunk-prereg/PREREG-04.sha256; } | tee out/environment.txt
+      - name: Verify the preregistration is the registered one
+        run: |
+          cd phat/trunk-prereg && sha256sum -c PREREG-04.sha256
+      - name: Stage 1 harness
+        run: python phat/trunk-experiment/trunk_bench.py out --n "${{ inputs.n }}" --B 500000,666667,1000000,1333333,2000000 --q 0.1,1 --repeats 3 --per-bin 16 2>&1 | tee out/run.log
+      - name: Analysis
+        if: always()
+        run: |
+          test -f out/result.json && python phat/trunk-experiment/analyze.py out/result.json | tee out/analysis.txt || echo "no result.json"
+      - name: Upload results (index files excluded)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phat-trunk-stage1-${{ github.run_id }}
+          path: |
+            out/result.json
+            out/analysis.md
+            out/targets.json
+            out/environment.txt
+            out/run.log
