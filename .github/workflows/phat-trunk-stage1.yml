@@ -1,6 +1,9 @@
 name: phat-trunk-stage1
-# Manual only. Stage 1 of phat/trunk-prereg (10M objects). Reads the frozen generator in phat/scale-100m/harness; modifies nothing.
+# Runs when the branch phat-g96-trunk-experiment is pushed with a change to this file, or by manual dispatch. Stage 1 of phat/trunk-prereg (10M objects). Reads the frozen generator in phat/scale-100m/harness; modifies nothing.
 on:
+  push:
+    branches: [phat-g96-trunk-experiment]
+    paths: ['.github/workflows/phat-trunk-stage1.yml']
   workflow_dispatch:
     inputs:
       n:
@@ -29,7 +32,7 @@ jobs:
         run: |
           cd phat/trunk-prereg && sha256sum -c PREREG-04.sha256
       - name: Stage 1 harness
-        run: python phat/trunk-experiment/trunk_bench.py out --n "${{ inputs.n }}" --B 500000,666667,1000000,1333333,2000000 --q 0.1,1 --repeats 3 --per-bin 16 2>&1 | tee out/run.log
+        run: python phat/trunk-experiment/trunk_bench.py out --n "${{ inputs.n || '10000000' }}" --B 500000,666667,1000000,1333333,2000000 --q 0.1,1 --repeats 3 --per-bin 16 2>&1 | tee out/run.log
       - name: Analysis
         if: always()
         run: |

@@ -6,5 +6,5 @@ Stage 1 harness for the preregistration in ../trunk-prereg (read AMENDMENTS.md t
 Run (about the same on any Linux machine with Python 3 and numpy; pyroaring optional):
   python3 phat/trunk-experiment/trunk_bench.py OUT --n 10000000
   python3 phat/trunk-experiment/analyze.py OUT/result.json
-CI: .github/workflows/phat-trunk-stage1.yml (manual dispatch only).
+CI: .github/workflows/phat-trunk-stage1.yml (runs on a push of this branch that touches the workflow file, or by manual dispatch).
 Nothing here modifies phat/scale-100m.
