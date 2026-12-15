@@ -1,0 +1,309 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAW3M · Transport and phase locking</title>
+<style>body{margin:5vw auto;padding:0 5vw;max-width:1060px;background:#fcfaf5;color:#152d3d;font:18px/1.6 Georgia,serif}h1{font-size:clamp(38px,6vw,74px);line-height:1.02;max-width:16ch}h2{border-top:1px solid #987;padding-top:1em;margin-top:2em}a,small,b{color:#00675d}small,nav,h3{font:600 14px/1.5 system-ui}aside{background:#143348;color:white;padding:1em 1.5em;border-left:6px solid #db9552}p,li{max-width:78ch}li{margin:.6em 0}div{display:grid;grid-template-columns:145px 1.8fr 1fr;gap:12px;border-top:1px solid #d7d5ca;padding:9px 0;font:15px/1.5 system-ui}code{white-space:pre-wrap;overflow-wrap:anywhere}div:target{background:#ffe5a8}@media(max-width:700px){div{display:block}code{display:block}}</style>
+<nav>dm³-lab　 /　 LAW3M　 /　 PHAT LƎ∀N SLU　 ·　 <a href="#proofs">Proof index</a>　 <a href="#lines">Line reader</a></nav>
+<h1>From phase drift to phase locking</h1>
+<p>What does −3 measure? Two oscillators rotating at speeds 1 and 2 make one combination of angles drift at −3. To make nearby phases contract at that rate we must change the equations.</p>
+<aside>Lean 4.32.0 · 16 transport proofs and 27 phase and calculus proofs passed compiler and kernel replay. The source proposition fails. The feedback below is a proposed model.</aside>
+<p>Source under examination · <a href="https://zenodo.org/records/21147306">Zenodo V3</a>, TeX equations (1.1)–(1.3), lines 95–97 and Proposition 4.2, lines 434–440. The transport interpretation follows the <a href="https://github.com/TOTOGT/AXLE/blob/6a5be9a4ca83e292294ce74425fc74ad93331914/LAW3M/abstract-law3m-2026.html">LAW3M abstract</a>. Source line references for proposed results identify the question being addressed.</p>
+<h2>01　What the balance determines</h2>
+<p>Write u = exp(−z), F = r(1−r²)+2(r−1)u and B = r²−2(r−1)²u for the radial and vertical velocities. For r &gt; 0 compare the abstract’s unit speed with the body’s variable speed using k = 0 and k = 1 respectively.</p>
+<aside>ω = 1−2k(r−1)u/r<br>j = r²ω = r²−2kr(r−1)u<br>B−j = 2(r−1)u[kr−(r−1)]<br>τ = j′ = 2rFω + r²ω′</aside>
+<p>The residual is the contact form dz−r²dθ evaluated on the trajectory. Its value alone cannot establish preservation of the contact structure. At (r,z) = (3/2,0), F = −7/8 and B = 7/4. Unit speed gives τ = −21/8. The body gives ω = 1/3 and ω′ = 35/18, hence τ = −7/8 + 35/8 = 7/2. Angular acceleration reverses the sign.</p>
+<p>With mass m, radius scale a and time scale T, physical angular momentum is (ma²/T)j and torque is (ma²/T²)τ. For an open system subtract net inward angular momentum flux from the storage rate to find external torque. The balance diagnoses the torque required by prescribed motion. It supplies no independent vertical force law.</p>
+<h2>02　A counterexample on the torus</h2>
+<p>V3 introduces the second oscillator at lines 353–354. Under the product field at lines 375–378, x(t) = x₀+t and y(t) = y₀+2t. For δ = x−2y this gives δ(t) = δ₀−3t. From (0,0) at t = π/3 we get δ = −π. Its cosine is −1, so the proposed graph fails invariance even modulo 2π.</p>
+<p>For ε = y−2x the product flow preserves ε exactly. Perturb y₀ by h. The final ε changes by h at every time, giving log(1)/t = 0. The separate local field (−2δ,4δ) at lines 361–370 gives δ′ = −10δ and (δ²/5)′ = −20(δ²/5). Neither calculation supplies the claimed contraction.</p>
+<h2>03　Designing a transverse rate</h2>
+<p>Choose a common drive w and add corrections a₁, a₂ to (w,2w). The drive may follow the body speed if the second oscillator also tracks twice that speed. This is an additional modeling assumption. Choose a periodic restoring law with slope −3 at zero. Its simplest sine form requires a₂−2a₁ = −3 sin ε.</p>
+<p>Set s = sin ε. Equal squared costs give a₁²+a₂² = 9s²/5 + 5(a₁−6s/5)². The last term vanishes at the unique minimum. This fixes both velocities and preserves the tangential drive.</p>
+<aside>x′ = w + (6/5) sin ε　 ·　 y′ = 2w − (3/5) sin ε<br>(x+2y)′ = 5w　 ·　 ε′ = −3 sin ε</aside>
+<p>For −π &lt; ε₀ &lt; π, set b = tan(ε₀/2). Then tan(ε(t)/2) = b exp(−3t). The real lift ε(t) = 2 atan(b exp(−3t)) has the required derivative and initial value. Given S′ = 5w, recover x = (S−2ε)/5 and y = (2S+ε)/5.</p>
+<aside>At lock, ∂ε(t)/∂ε₀ = exp(−3t). For every t &gt; 0 the logarithmic response divided by t is exactly −3.</aside>
+<p>The physical rate is −3/T. The gain was chosen. The antipodal equilibrium has slope +3 and prevents global synchronization. This phase result leaves full-system stability, physical realization and the original attractor claims unresolved. Off lock the corrected first velocity also changes its torque budget.</p>
+<h2 id="proofs">04　Proof index</h2>
+<p>Transport checks rational identities. Phase checks real calculus and lifted angles, using a trigonometric test for the old graph. Explanations and physical interpretations are editorial. Standard Lean axioms were allowed. No proof admissions or project axioms were used.</p><ol><li><a href="#Transport3">radial</a> · F is the radial rate in both base versions. Factor the cubic to expose the invariant radius. <small> source · L3–5</small></li><li><a href="#Transport6">moment</a> · Multiply the angular law by r². The polynomial formula extends through zero algebraically, but the source model excludes zero. <small> algebra · L6–8</small></li><li><a href="#Transport9">residual</a> · Subtract momentum from vertical rate. The residual tests tangency of the trajectory to the specified contact planes. <small> algebra · L9–11</small></li><li><a href="#Transport12">unitLoss</a> · For unit speed the lift deficit is quadratic in radial displacement. <small> algebra · L12–14</small></li><li><a href="#Transport15">bodySign</a> · In the main model the residual changes sign across radius one. <small> algebra · L15–17</small></li><li><a href="#Transport18">unitsL</a> · Use a physical point mass and constant reference scales. Clear the time denominator. <small> scale · L18–20</small></li><li><a href="#Transport21">unitsTorque</a> · After multiplying by T², both torque terms carry the same factor m a². Here f and g stand for r prime and w prime. <small> scale · L21–23</small></li><li><a href="#Transport24">action</a> · j is normalized momentum and b is the vertical rate. Restoring units requires the torque scale. <small> interpretation · L24–26</small></li><li><a href="#Transport27">unitTorque</a> · For constant angular speed differentiate r² and substitute F. <small> algebra · L27–29</small></li><li><a href="#Transport30">bodyTorque</a> · Insert the angular acceleration from the chain rule into the product rule. Here b stands for B and f for F. <small> algebra · L30–32</small></li><li><a href="#Transport33">compare</a> · At r = 3/2 and u = 1, substitute f = −7/8 and b = 7/4 to see positive torque in the body branch. <small> example · L33–35</small></li><li><a href="#Transport36">cancelStep</a> · At positive r the factor 2r can be cancelled. This line checks only the factorization before cancellation. <small> converse · L36–38</small></li><li><a href="#Transport39">matching</a> · Equal increments of momentum and target preserve their difference. Integration is a separate analytic step. <small> converse · L39–41</small></li><li><a href="#Transport42">singular</a> · Evaluate the radial sensitivity of P on the cylinder at zero height. Division by this coefficient fails there. <small> obstruction · L42–44</small></li><li><a href="#Transport45">budget</a> · Subtract net inward angular momentum flux g from the required storage rate f to obtain the external torque. <small> transport · L45–47</small></li><li><a href="#Transport48">outflow</a> · The sign convention puts net outward flux on the negative side of the budget. <small> example · L48–50</small></li><li><a href="#Phase16">drift</a> · Subtract twice the second angle. The old mismatch drifts linearly. <small> audit · L16–19</small></li><li><a href="#Phase21">counterexample</a> · Start on the proposed graph. At π/3 its cosine test fails, even modulo 2π. <small> audit · L21–29</small></li><li><a href="#Phase31">noExp</a> · At t = 1 zero initial mismatch gives −3, contradicting exponential decay on the lift. <small> audit · L31–34</small></li><li><a href="#Phase36">neutral</a> · Reverse the phase orientation. This mismatch is conserved. <small> audit · L36–39</small></li><li><a href="#Phase41">oldGradient</a> · For the separate local gradient vector, differentiating δ²/5 gives −20 times that quantity. <small> audit · L41–42</small></li><li><a href="#Phase48">feedback</a> · Combine the two feedback velocities to cancel the common drive. <small> proposed extension · L48–51</small></li><li><a href="#Phase53">tangent</a> · The correction is orthogonal to the tangent (1,2). <small> proposed extension · L53–56</small></li><li><a href="#Phase58">minimal</a> · Complete the square under the prescribed phase speed. The extra square vanishes only at a = 6s/5. <small> proposed extension · L58–61</small></li><li><a href="#Phase63">transverse</a> · The derivative at synchrony is −3. <small> proposed extension · L63–65</small></li><li><a href="#Phase67">anti</a> · The antipodal equilibrium has positive slope +3. <small> proposed extension · L67–69</small></li><li><a href="#Phase71">periodic</a> · A full turn leaves the phase law unchanged. <small> proposed extension · L71–72</small></li><li><a href="#Phase77">gainODE</a> · Differentiate the exponential response. <small> proposed extension · L77–80</small></li><li><a href="#Phase82">double</a> · Express the sine of twice an arctangent as a rational function. <small> proposed extension · L82–86</small></li><li><a href="#Phase88">nonlinear</a> · Differentiate the proposed path and match the nonlinear right side. <small> proposed extension · L88–94</small></li><li><a href="#Phase96">initial</a> · Evaluate the path at time zero in the half-angle coordinate. <small> proposed extension · L96–97</small></li><li><a href="#Phase99">ratio</a> · Recover the exponentially decaying half-angle coordinate. <small> proposed extension · L99–101</small></li><li><a href="#Phase103">exactRate</a> · Divide the logarithm of the gain by nonzero elapsed time. <small> proposed extension · L103–105</small></li><li><a href="#Phase109">start</a> · Invert the tangent on the principal interval only. <small> proposed extension · L109–113</small></li><li><a href="#Phase115">sensitivity</a> · Differentiate the solution with respect to its initial angle at lock. <small> proposed extension · L115–121</small></li><li><a href="#Phase123">exponent</a> · Compute the exact logarithmic rate of that derivative for each positive time. <small> proposed extension · L123–126</small></li><li><a href="#Phase128">induced</a> · Subtract angular derivatives for any differentiable pair satisfying the two velocity laws at t. <small> proposed extension · L128–132</small></li><li><a href="#Phase134">productRule</a> · Differentiate r²ω using the product rule. <small> audit · L134–139</small></li><li><a href="#Phase141">torque</a> · Differentiate the expanded body momentum using the radial and vertical rates. <small> audit · L141–147</small></li><li><a href="#Phase149">angular</a> · Differentiate the variable angular speed where the radius is positive. <small> audit · L149–157</small></li><li><a href="#Phase162">reconstruct</a> · Invert the tangent and phase coordinates on the real lift. <small> proposed extension · L162–165</small></li><li><a href="#Phase167">lifted</a> · Reconstruct both angular velocities given a tangent coordinate with derivative 5w. <small> proposed extension · L167–177</small></li><li><a href="#Phase179">neutralRate</a> · A perturbation of the second starting angle has unit response under the original flow. <small> audit · L179–182</small></li></ol>
+<h2 id="lines">05　PHAT LƎ∀N SLU</h2>
+<p>279 source lines including whitespace. Each row gives a line number and SHA-256 prefix, exact Lean text and a reading guide. PHAT.json stores exact line bytes as UTF-8 strings in file order. SLU.json links theorem meanings and source spans. This local format demonstrates lossless reconstruction only. No compression or interoperability claim.</p><h3>Transport.lean</h3><h2>04　Independent replay and the core-only companion</h2>
+<p>Replay status, kept apart from the claim at the top of this page. The 16 transport proofs use only Lean's core library; they were recompiled independently with Lean 4.32.0, the source hash matched, the 16 axiom reports list only propext, Classical.choice and Quot.sound, and the kernel replay (leanchecker) exited 0. The 27 phase and calculus proofs need Mathlib at one pinned revision. That compile was not repeated by the reviewer who wrote this section; for them the evidence is the recorded run above and the source and line-anchor checks, which passed.</p>
+<p>A separate, core-only development in the same repository, <code>book6/lean/phase-drift</code>, proves 32 statements about the same model over the rationals: the drift, the failed invariance of the proposed set, the −20 rate, the torque values and a feedback family with exponent −(b + 2a). Five groups of statements there say the same mathematics as statements on this page. They are not added together; <code>RECONCILIATION.md</code> in the folder <code>book6/lean/transport-resonance</code> lists the pairs. Open on both sides: uniqueness of the solutions, a convergence statement on the torus itself (the proofs are on lifted coordinates), and whether the sine feedback is the intended model.</p>
+<p>Several transport statements are bare identities; they pass the kernel, but their weight lies in which identity was chosen and where it came from, which the provenance rows below record.</p>
+<div id="Transport1"><small>1 · 6cef5e8a16</small><code>import Std
+</code><span>Load the named library.</span></div><div id="Transport2"><small>2 · 1484891acc</small><code>namespace LAW3M
+</code><span>Module scope or notation.</span></div><div id="Transport3"><small>3 · 433af44628</small><code>theorem radial (r u : Rat) :
+</code><span>F is the radial rate in both base versions. Factor the cubic to expose the invariant radius.</span></div><div id="Transport4"><small>4 · a92e44362b</small><code>    r*(1-r*r)+2*(r-1)*u = (r-1)*(2*u-r*(r+1)) := by
+</code><span>F is the radial rate in both base versions. Factor the cubic to expose the invariant radius.</span></div><div id="Transport5"><small>5 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport6"><small>6 · 403da320fa</small><code>theorem moment (k r u : Rat) :
+</code><span>Multiply the angular law by r². The polynomial formula extends through zero algebraically, but the source model excludes zero.</span></div><div id="Transport7"><small>7 · 44ffa94ac8</small><code>    r*(r-2*k*(r-1)*u) = r*r-2*k*r*(r-1)*u := by
+</code><span>Multiply the angular law by r². The polynomial formula extends through zero algebraically, but the source model excludes zero.</span></div><div id="Transport8"><small>8 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport9"><small>9 · 640326594a</small><code>theorem residual (k r u : Rat) :
+</code><span>Subtract momentum from vertical rate. The residual tests tangency of the trajectory to the specified contact planes.</span></div><div id="Transport10"><small>10 · a8585e4f6e</small><code>    r*r-2*(r-1)*(r-1)*u-(r*r-2*k*r*(r-1)*u) = 2*(r-1)*u*(k*r-(r-1)) := by
+</code><span>Subtract momentum from vertical rate. The residual tests tangency of the trajectory to the specified contact planes.</span></div><div id="Transport11"><small>11 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport12"><small>12 · 946dd08c84</small><code>theorem unitLoss (r u : Rat) :
+</code><span>For unit speed the lift deficit is quadratic in radial displacement.</span></div><div id="Transport13"><small>13 · 572f632391</small><code>    r*r-2*(r-1)*(r-1)*u-r*r = -2*(r-1)*(r-1)*u := by
+</code><span>For unit speed the lift deficit is quadratic in radial displacement.</span></div><div id="Transport14"><small>14 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport15"><small>15 · d720a035ad</small><code>theorem bodySign (r u : Rat) :
+</code><span>In the main model the residual changes sign across radius one.</span></div><div id="Transport16"><small>16 · 28000190d4</small><code>    r*r-2*(r-1)*(r-1)*u-(r*r-2*r*(r-1)*u) = 2*(r-1)*u := by
+</code><span>In the main model the residual changes sign across radius one.</span></div><div id="Transport17"><small>17 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport18"><small>18 · 9b5e837c67</small><code>theorem unitsL (a m r w : Rat) :
+</code><span>Use a physical point mass and constant reference scales. Clear the time denominator.</span></div><div id="Transport19"><small>19 · e9a421df7f</small><code>    m*(a*r)*(a*r)*w = m*a*a*(r*r*w) := by
+</code><span>Use a physical point mass and constant reference scales. Clear the time denominator.</span></div><div id="Transport20"><small>20 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport21"><small>21 · 4bc2b0aad8</small><code>theorem unitsTorque (a f g m r w : Rat) :
+</code><span>After multiplying by T², both torque terms carry the same factor m a². Here f and g stand for r prime and w prime.</span></div><div id="Transport22"><small>22 · 36f3361fc4</small><code>    m*(2*(a*r)*(a*f)*w+(a*r)*(a*r)*g) = m*a*a*(2*r*f*w+r*r*g) := by
+</code><span>After multiplying by T², both torque terms carry the same factor m a². Here f and g stand for r prime and w prime.</span></div><div id="Transport23"><small>23 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport24"><small>24 · 29988a1a7e</small><code>theorem action (b j : Rat) :
+</code><span>j is normalized momentum and b is the vertical rate. Restoring units requires the torque scale.</span></div><div id="Transport25"><small>25 · 0a6c8fcca5</small><code>    b = j+(b-j) := by
+</code><span>j is normalized momentum and b is the vertical rate. Restoring units requires the torque scale.</span></div><div id="Transport26"><small>26 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport27"><small>27 · d8afe7ff60</small><code>theorem unitTorque (r u : Rat) :
+</code><span>For constant angular speed differentiate r² and substitute F.</span></div><div id="Transport28"><small>28 · 4cb047b4fc</small><code>    2*r*(r*(1-r*r)+2*(r-1)*u) = 2*r*r*(1-r*r)+4*r*(r-1)*u := by
+</code><span>For constant angular speed differentiate r² and substitute F.</span></div><div id="Transport29"><small>29 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport30"><small>30 · 1a54cadf80</small><code>theorem bodyTorque (b f r u : Rat) :
+</code><span>Insert the angular acceleration from the chain rule into the product rule. Here b stands for B and f for F.</span></div><div id="Transport31"><small>31 · ecf08dfc37</small><code>    2*f*(r-2*(r-1)*u)-2*u*f+2*r*(r-1)*u*b = (2*r-2*(2*r-1)*u)*f+2*r*(r-1)*u*b := by
+</code><span>Insert the angular acceleration from the chain rule into the product rule. Here b stands for B and f for F.</span></div><div id="Transport32"><small>32 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport33"><small>33 · 8160366774</small><code>theorem compare :
+</code><span>At r = 3/2 and u = 1, substitute f = −7/8 and b = 7/4 to see positive torque in the body branch.</span></div><div id="Transport34"><small>34 · faddbc575c</small><code>    (2*(3/2)-2*(2*(3/2)-1))*(-7/8)+2*(3/2)*(1/2)*(7/4) = (7/2 : Rat) := by
+</code><span>At r = 3/2 and u = 1, substitute f = −7/8 and b = 7/4 to see positive torque in the body branch.</span></div><div id="Transport35"><small>35 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport36"><small>36 · 06d6f755e2</small><code>theorem cancelStep (f g r : Rat) :
+</code><span>At positive r the factor 2r can be cancelled. This line checks only the factorization before cancellation.</span></div><div id="Transport37"><small>37 · e760bf03f0</small><code>    2*r*f-2*r*g = 2*r*(f-g) := by
+</code><span>At positive r the factor 2r can be cancelled. This line checks only the factorization before cancellation.</span></div><div id="Transport38"><small>38 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport39"><small>39 · 19b6c6aab9</small><code>theorem matching (b f j : Rat) :
+</code><span>Equal increments of momentum and target preserve their difference. Integration is a separate analytic step.</span></div><div id="Transport40"><small>40 · 6d152abe3c</small><code>    (j+f)-(b+f) = j-b := by
+</code><span>Equal increments of momentum and target preserve their difference. Integration is a separate analytic step.</span></div><div id="Transport41"><small>41 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport42"><small>42 · cdbfb9f44c</small><code>theorem singular :
+</code><span>Evaluate the radial sensitivity of P on the cylinder at zero height. Division by this coefficient fails there.</span></div><div id="Transport43"><small>43 · 99ccf5c81d</small><code>    2*1-2*(2*1-1)*1 = (0 : Rat) := by
+</code><span>Evaluate the radial sensitivity of P on the cylinder at zero height. Division by this coefficient fails there.</span></div><div id="Transport44"><small>44 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport45"><small>45 · 03e8df0700</small><code>theorem budget (f g : Rat) :
+</code><span>Subtract net inward angular momentum flux g from the required storage rate f to obtain the external torque.</span></div><div id="Transport46"><small>46 · 484609ad24</small><code>    (f-g)+g = f := by
+</code><span>Subtract net inward angular momentum flux g from the required storage rate f to obtain the external torque.</span></div><div id="Transport47"><small>47 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport48"><small>48 · b74b88e624</small><code>theorem outflow :
+</code><span>The sign convention puts net outward flux on the negative side of the budget.</span></div><div id="Transport49"><small>49 · cc63ea8a45</small><code>    (-16)+(-5) = (-21 : Rat) := by
+</code><span>The sign convention puts net outward flux on the negative side of the budget.</span></div><div id="Transport50"><small>50 · 86de47decc</small><code>  grind
+</code><span>Normalize exact rational arithmetic.</span></div><div id="Transport51"><small>51 · 84583aa3fc</small><code>end LAW3M
+</code><span>Module scope or notation.</span></div><div id="Transport52"><small>52 · 6db677c4ca</small><code>#print axioms LAW3M.radial
+</code><span>Inspect transitive axioms.</span></div><div id="Transport53"><small>53 · 3c95bd828c</small><code>#print axioms LAW3M.moment
+</code><span>Inspect transitive axioms.</span></div><div id="Transport54"><small>54 · d6240fbab5</small><code>#print axioms LAW3M.residual
+</code><span>Inspect transitive axioms.</span></div><div id="Transport55"><small>55 · 0af52e62c9</small><code>#print axioms LAW3M.unitLoss
+</code><span>Inspect transitive axioms.</span></div><div id="Transport56"><small>56 · 5e86182fac</small><code>#print axioms LAW3M.bodySign
+</code><span>Inspect transitive axioms.</span></div><div id="Transport57"><small>57 · 94b12c1297</small><code>#print axioms LAW3M.unitsL
+</code><span>Inspect transitive axioms.</span></div><div id="Transport58"><small>58 · 3195298f97</small><code>#print axioms LAW3M.unitsTorque
+</code><span>Inspect transitive axioms.</span></div><div id="Transport59"><small>59 · a9cad794b0</small><code>#print axioms LAW3M.action
+</code><span>Inspect transitive axioms.</span></div><div id="Transport60"><small>60 · 99797f42ed</small><code>#print axioms LAW3M.unitTorque
+</code><span>Inspect transitive axioms.</span></div><div id="Transport61"><small>61 · b15b381dff</small><code>#print axioms LAW3M.bodyTorque
+</code><span>Inspect transitive axioms.</span></div><div id="Transport62"><small>62 · 70ea634e47</small><code>#print axioms LAW3M.compare
+</code><span>Inspect transitive axioms.</span></div><div id="Transport63"><small>63 · 9c3247f488</small><code>#print axioms LAW3M.cancelStep
+</code><span>Inspect transitive axioms.</span></div><div id="Transport64"><small>64 · b68afe0bbd</small><code>#print axioms LAW3M.matching
+</code><span>Inspect transitive axioms.</span></div><div id="Transport65"><small>65 · 224b00dc42</small><code>#print axioms LAW3M.singular
+</code><span>Inspect transitive axioms.</span></div><div id="Transport66"><small>66 · 2b9cceb66a</small><code>#print axioms LAW3M.budget
+</code><span>Inspect transitive axioms.</span></div><div id="Transport67"><small>67 · 373e42af5d</small><code>#print axioms LAW3M.outflow
+</code><span>Inspect transitive axioms.</span></div><h3>Phase.lean</h3><div id="Phase1"><small>1 · ec388e1cc3</small><code>import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+</code><span>Load the named library.</span></div><div id="Phase2"><small>2 · 3c829b38dc</small><code>import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+</code><span>Load the named library.</span></div><div id="Phase3"><small>3 · fc4e65facc</small><code>import Mathlib.Analysis.SpecialFunctions.Log.Basic
+</code><span>Load the named library.</span></div><div id="Phase4"><small>4 · e62a9bd02f</small><code>import Mathlib.Tactic.Linarith
+</code><span>Load the named library.</span></div><div id="Phase5"><small>5 · e69b82d9e8</small><code>import Mathlib.Tactic.FieldSimp
+</code><span>Load the named library.</span></div><div id="Phase6"><small>6 · 045fcfc852</small><code>import Mathlib.Tactic.Ring
+</code><span>Load the named library.</span></div><div id="Phase7"><small>7 · a75da2c56c</small><code>import Mathlib.Tactic.Positivity
+</code><span>Load the named library.</span></div><div id="Phase8"><small>8 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase9"><small>9 · 63339a9e38</small><code>namespace Phase
+</code><span>Module scope or notation.</span></div><div id="Phase10"><small>10 · e31ffdeccc</small><code>noncomputable section
+</code><span>Module scope or notation.</span></div><div id="Phase11"><small>11 · c1efb97e56</small><code>open Real
+</code><span>Module scope or notation.</span></div><div id="Phase12"><small>12 · 2a57ac59cb</small><code>def mismatch (x y : ℝ) := x - 2*y
+</code><span>Define the displayed function.</span></div><div id="Phase13"><small>13 · a70d360a48</small><code>def phase (x y : ℝ) := y - 2*x
+</code><span>Define the displayed function.</span></div><div id="Phase14"><small>14 · d5036e701e</small><code>def lockedOld (x y : ℝ) := sin (mismatch x y) = 0 ∧ cos (mismatch x y) = 1
+</code><span>Define the displayed function.</span></div><div id="Phase15"><small>15 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase16"><small>16 · 0254bc8adc</small><code>theorem drift (x y t : ℝ) :
+</code><span>Subtract twice the second angle. The old mismatch drifts linearly.</span></div><div id="Phase17"><small>17 · a0f1798ab0</small><code>    mismatch (x+t) (y+2*t) = mismatch x y - 3*t := by
+</code><span>Subtract twice the second angle. The old mismatch drifts linearly.</span></div><div id="Phase18"><small>18 · 28b33c4d3c</small><code>  unfold mismatch
+</code><span>Expand the named definitions.</span></div><div id="Phase19"><small>19 · 731c35db54</small><code>  ring
+</code><span>Check equality of polynomial normal forms.</span></div><div id="Phase20"><small>20 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase21"><small>21 · dfe6cf2236</small><code>theorem counterexample :
+</code><span>Start on the proposed graph. At π/3 its cosine test fails, even modulo 2π.</span></div><div id="Phase22"><small>22 · b210c1e598</small><code>    lockedOld 0 0 ∧ ¬lockedOld (0 + π/3) (0 + 2*(π/3)) := by
+</code><span>Start on the proposed graph. At π/3 its cosine test fails, even modulo 2π.</span></div><div id="Phase23"><small>23 · b64a339142</small><code>  constructor
+</code><span>Prove both components separately.</span></div><div id="Phase24"><small>24 · e6386fe3d1</small><code>  · simp [lockedOld, mismatch]
+</code><span>Simplify by the displayed identities and library rules.</span></div><div id="Phase25"><small>25 · 5f4240bdf4</small><code>  · intro h
+</code><span>Assume final lock for contradiction.</span></div><div id="Phase26"><small>26 · 9338d40429</small><code>    have c := h.2
+</code><span>Start on the proposed graph. At π/3 its cosine test fails, even modulo 2π.</span></div><div id="Phase27"><small>27 · a46d46103c</small><code>    rw [drift, show mismatch 0 0 - 3*(π/3) = -π by unfold mismatch; ring,
+</code><span>Rewrite with these equalities.</span></div><div id="Phase28"><small>28 · ab7f14c246</small><code>      cos_neg, cos_pi] at c
+</code><span>Start on the proposed graph. At π/3 its cosine test fails, even modulo 2π.</span></div><div id="Phase29"><small>29 · 26b1611a13</small><code>    linarith
+</code><span>Start on the proposed graph. At π/3 its cosine test fails, even modulo 2π.</span></div><div id="Phase30"><small>30 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase31"><small>31 · 83f79aad40</small><code>theorem noExp :
+</code><span>At t = 1 zero initial mismatch gives −3, contradicting exponential decay on the lift.</span></div><div id="Phase32"><small>32 · 9792401fb2</small><code>    mismatch (0+1) (0+2*1) ≠ mismatch 0 0 * exp (-3*1) := by
+</code><span>At t = 1 zero initial mismatch gives −3, contradicting exponential decay on the lift.</span></div><div id="Phase33"><small>33 · b0f7171e5c</small><code>  simp [mismatch]
+</code><span>Simplify by the displayed identities and library rules.</span></div><div id="Phase34"><small>34 · 477447031f</small><code>  norm_num
+</code><span>Discharge the numeric contradiction.</span></div><div id="Phase35"><small>35 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase36"><small>36 · c30c77b553</small><code>theorem neutral (x y t : ℝ) :
+</code><span>Reverse the phase orientation. This mismatch is conserved.</span></div><div id="Phase37"><small>37 · f5dfb29cc4</small><code>    phase (x+t) (y+2*t) = phase x y := by
+</code><span>Reverse the phase orientation. This mismatch is conserved.</span></div><div id="Phase38"><small>38 · 20d30a82b5</small><code>  unfold phase
+</code><span>Expand the named definitions.</span></div><div id="Phase39"><small>39 · 731c35db54</small><code>  ring
+</code><span>Check equality of polynomial normal forms.</span></div><div id="Phase40"><small>40 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase41"><small>41 · b2588689b5</small><code>theorem oldGradient (d : ℝ) :
+</code><span>For the separate local gradient vector, differentiating δ²/5 gives −20 times that quantity.</span></div><div id="Phase42"><small>42 · 2ea5c26131</small><code>    2*d*(-2*d - 2*(4*d))/5 = -20*(d^2/5) := by ring
+</code><span>For the separate local gradient vector, differentiating δ²/5 gives −20 times that quantity.</span></div><div id="Phase43"><small>43 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase44"><small>44 · c256f60419</small><code>def first (w e : ℝ) := w + (6/5)*sin e
+</code><span>Define the displayed function.</span></div><div id="Phase45"><small>45 · a823c82c25</small><code>def second (w e : ℝ) := 2*w - (3/5)*sin e
+</code><span>Define the displayed function.</span></div><div id="Phase46"><small>46 · dcc22b80ba</small><code>def rhs (e : ℝ) := -3 * sin e
+</code><span>Define the displayed function.</span></div><div id="Phase47"><small>47 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase48"><small>48 · b7e25af891</small><code>theorem feedback (w e : ℝ) :
+</code><span>Combine the two feedback velocities to cancel the common drive.</span></div><div id="Phase49"><small>49 · 366a3d6546</small><code>    second w e - 2*first w e = rhs e := by
+</code><span>Combine the two feedback velocities to cancel the common drive.</span></div><div id="Phase50"><small>50 · e783492e3a</small><code>  unfold first second rhs
+</code><span>Expand the named definitions.</span></div><div id="Phase51"><small>51 · 731c35db54</small><code>  ring
+</code><span>Check equality of polynomial normal forms.</span></div><div id="Phase52"><small>52 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase53"><small>53 · c01cc57ee6</small><code>theorem tangent (w e : ℝ) :
+</code><span>The correction is orthogonal to the tangent (1,2).</span></div><div id="Phase54"><small>54 · 041383c2b0</small><code>    first w e + 2*second w e = 5*w := by
+</code><span>The correction is orthogonal to the tangent (1,2).</span></div><div id="Phase55"><small>55 · 04aaac9b4f</small><code>  unfold first second
+</code><span>Expand the named definitions.</span></div><div id="Phase56"><small>56 · 731c35db54</small><code>  ring
+</code><span>Check equality of polynomial normal forms.</span></div><div id="Phase57"><small>57 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase58"><small>58 · ad0092b9b0</small><code>theorem minimal (a b s : ℝ) (h : b - 2*a = -3*s) :
+</code><span>Complete the square under the prescribed phase speed. The extra square vanishes only at a = 6s/5.</span></div><div id="Phase59"><small>59 · c5cf380e7e</small><code>    a^2 + b^2 = (9/5)*s^2 + 5*(a - (6/5)*s)^2 := by
+</code><span>Complete the square under the prescribed phase speed. The extra square vanishes only at a = 6s/5.</span></div><div id="Phase60"><small>60 · 6b971de987</small><code>  rw [show b = 2*a - 3*s by linarith]
+</code><span>Rewrite with these equalities.</span></div><div id="Phase61"><small>61 · 731c35db54</small><code>  ring
+</code><span>Check equality of polynomial normal forms.</span></div><div id="Phase62"><small>62 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase63"><small>63 · 4394691745</small><code>theorem transverse : HasDerivAt rhs (-3) 0 := by
+</code><span>The derivative at synchrony is −3.</span></div><div id="Phase64"><small>64 · 17aa4fdd87</small><code>  unfold rhs
+</code><span>Expand the named definitions.</span></div><div id="Phase65"><small>65 · 74ccba40a1</small><code>  simpa using (Real.hasDerivAt_sin 0).const_mul (-3 : ℝ)
+</code><span>Simplify by the displayed identities and library rules.</span></div><div id="Phase66"><small>66 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase67"><small>67 · d22626c4b0</small><code>theorem anti : HasDerivAt rhs 3 π := by
+</code><span>The antipodal equilibrium has positive slope +3.</span></div><div id="Phase68"><small>68 · 17aa4fdd87</small><code>  unfold rhs
+</code><span>Expand the named definitions.</span></div><div id="Phase69"><small>69 · 50ccdfe635</small><code>  simpa using (Real.hasDerivAt_sin π).const_mul (-3 : ℝ)
+</code><span>Simplify by the displayed identities and library rules.</span></div><div id="Phase70"><small>70 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase71"><small>71 · 59f8489dae</small><code>theorem periodic (e : ℝ) : rhs (e + 2*π) = rhs e := by
+</code><span>A full turn leaves the phase law unchanged.</span></div><div id="Phase72"><small>72 · 1b81963f1f</small><code>  simp [rhs]
+</code><span>Simplify by the displayed identities and library rules.</span></div><div id="Phase73"><small>73 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase74"><small>74 · 64fb8618ff</small><code>def gain (t : ℝ) := exp (-3*t)
+</code><span>Define the displayed function.</span></div><div id="Phase75"><small>75 · 6d215a4dd2</small><code>def path (b t : ℝ) := 2 * arctan (b * gain t)
+</code><span>Define the displayed function.</span></div><div id="Phase76"><small>76 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase77"><small>77 · 25ab193941</small><code>theorem gainODE (t : ℝ) :
+</code><span>Differentiate the exponential response.</span></div><div id="Phase78"><small>78 · b7417cd8da</small><code>    HasDerivAt gain (-3 * gain t) t := by
+</code><span>Differentiate the exponential response.</span></div><div id="Phase79"><small>79 · 46ba9b6861</small><code>  unfold gain
+</code><span>Expand the named definitions.</span></div><div id="Phase80"><small>80 · 7e41f8d4d7</small><code>  simpa [mul_comm] using ((hasDerivAt_id&#x27; t).const_mul (-3 : ℝ)).exp
+</code><span>Simplify by the displayed identities and library rules.</span></div><div id="Phase81"><small>81 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase82"><small>82 · d359558f1f</small><code>theorem double (v : ℝ) :
+</code><span>Express the sine of twice an arctangent as a rational function.</span></div><div id="Phase83"><small>83 · 956a40fcdf</small><code>    sin (2 * arctan v) = 2*v/(1+v^2) := by
+</code><span>Express the sine of twice an arctangent as a rational function.</span></div><div id="Phase84"><small>84 · d566372d98</small><code>  rw [sin_two_mul, sin_arctan, cos_arctan]
+</code><span>Rewrite with these equalities.</span></div><div id="Phase85"><small>85 · 98b0924803</small><code>  rw [mul_assoc 2, div_mul_div_comm, Real.mul_self_sqrt (by positivity)]
+</code><span>Rewrite with these equalities.</span></div><div id="Phase86"><small>86 · 731c35db54</small><code>  ring
+</code><span>Check equality of polynomial normal forms.</span></div><div id="Phase87"><small>87 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase88"><small>88 · 9cb11fe06f</small><code>theorem nonlinear (b t : ℝ) :
+</code><span>Differentiate the proposed path and match the nonlinear right side.</span></div><div id="Phase89"><small>89 · 5e9bd0a51b</small><code>    HasDerivAt (path b) (rhs (path b t)) t := by
+</code><span>Differentiate the proposed path and match the nonlinear right side.</span></div><div id="Phase90"><small>90 · 23278eb827</small><code>  have H := (((gainODE t).const_mul b).arctan).const_mul (2 : ℝ)
+</code><span>Differentiate the proposed path and match the nonlinear right side.</span></div><div id="Phase91"><small>91 · b7bda0c67b</small><code>  unfold path rhs
+</code><span>Expand the named definitions.</span></div><div id="Phase92"><small>92 · 8286e48b84</small><code>  rw [double]
+</code><span>Rewrite with these equalities.</span></div><div id="Phase93"><small>93 · 55234417a3</small><code>  refine H.congr_deriv ?_
+</code><span>Reduce the derivative claim to equality of the displayed rates.</span></div><div id="Phase94"><small>94 · 731c35db54</small><code>  ring
+</code><span>Check equality of polynomial normal forms.</span></div><div id="Phase95"><small>95 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase96"><small>96 · 493f4500e6</small><code>theorem initial (b : ℝ) : path b 0 = 2*arctan b := by
+</code><span>Evaluate the path at time zero in the half-angle coordinate.</span></div><div id="Phase97"><small>97 · aa65a0223b</small><code>  simp [path, gain]
+</code><span>Simplify by the displayed identities and library rules.</span></div><div id="Phase98"><small>98 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase99"><small>99 · 54034b2527</small><code>theorem ratio (b t : ℝ) : tan (path b t / 2) = b * gain t := by
+</code><span>Recover the exponentially decaying half-angle coordinate.</span></div><div id="Phase100"><small>100 · 69b680df12</small><code>  unfold path
+</code><span>Expand the named definitions.</span></div><div id="Phase101"><small>101 · 5fe28e75e5</small><code>  rw [mul_div_cancel_left₀ _ (by norm_num : (2 : ℝ) ≠ 0), tan_arctan]
+</code><span>Rewrite with these equalities.</span></div><div id="Phase102"><small>102 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase103"><small>103 · 43c29d1c66</small><code>theorem exactRate (t : ℝ) (h : t ≠ 0) : log (gain t) / t = -3 := by
+</code><span>Divide the logarithm of the gain by nonzero elapsed time.</span></div><div id="Phase104"><small>104 · 46ba9b6861</small><code>  unfold gain
+</code><span>Expand the named definitions.</span></div><div id="Phase105"><small>105 · 1c3b41d826</small><code>  rw [Real.log_exp, mul_div_cancel_right₀ _ h]
+</code><span>Rewrite with these equalities.</span></div><div id="Phase106"><small>106 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase107"><small>107 · ac478b2641</small><code>def flow (e t : ℝ) := path (tan (e/2)) t
+</code><span>Define the displayed function.</span></div><div id="Phase108"><small>108 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase109"><small>109 · 9a53cb67b2</small><code>theorem start (e : ℝ) (lo : -π &lt; e) (hi : e &lt; π) :
+</code><span>Invert the tangent on the principal interval only.</span></div><div id="Phase110"><small>110 · bb214889e8</small><code>    flow e 0 = e := by
+</code><span>Invert the tangent on the principal interval only.</span></div><div id="Phase111"><small>111 · e9020b11ed</small><code>  unfold flow
+</code><span>Expand the named definitions.</span></div><div id="Phase112"><small>112 · 97b056a894</small><code>  rw [initial, arctan_tan (by linarith) (by linarith)]
+</code><span>Rewrite with these equalities.</span></div><div id="Phase113"><small>113 · 731c35db54</small><code>  ring
+</code><span>Check equality of polynomial normal forms.</span></div><div id="Phase114"><small>114 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase115"><small>115 · ae20d44a44</small><code>theorem sensitivity (t : ℝ) :
+</code><span>Differentiate the solution with respect to its initial angle at lock.</span></div><div id="Phase116"><small>116 · ea2359bd0f</small><code>    HasDerivAt (fun e =&gt; flow e t) (gain t) 0 := by
+</code><span>Differentiate the solution with respect to its initial angle at lock.</span></div><div id="Phase117"><small>117 · 8b17061dba</small><code>  have h := (Real.hasDerivAt_tan (x := (0:ℝ)/2) (by simp)).comp 0 ((hasDerivAt_id&#x27; (0:ℝ)).div_const 2)
+</code><span>Differentiate the solution with respect to its initial angle at lock.</span></div><div id="Phase118"><small>118 · aac5d793fe</small><code>  have k := ((h.mul_const (gain t)).arctan).const_mul (2 : ℝ)
+</code><span>Differentiate the solution with respect to its initial angle at lock.</span></div><div id="Phase119"><small>119 · 94c8be6830</small><code>  unfold flow path
+</code><span>Expand the named definitions.</span></div><div id="Phase120"><small>120 · 025a024c68</small><code>  refine k.congr_deriv ?_
+</code><span>Reduce the derivative claim to equality of the displayed rates.</span></div><div id="Phase121"><small>121 · 45ffb4c336</small><code>  simp
+</code><span>Simplify by the displayed identities and library rules.</span></div><div id="Phase122"><small>122 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase123"><small>123 · 342bf9e5ad</small><code>theorem exponent (t : ℝ) (h : 0 &lt; t) :
+</code><span>Compute the exact logarithmic rate of that derivative for each positive time.</span></div><div id="Phase124"><small>124 · 1a833edc70</small><code>    log |deriv (fun e =&gt; flow e t) 0| / t = -3 := by
+</code><span>Compute the exact logarithmic rate of that derivative for each positive time.</span></div><div id="Phase125"><small>125 · d43f331069</small><code>  rw [(sensitivity t).deriv, abs_of_pos (show 0 &lt; gain t from exp_pos _)]
+</code><span>Rewrite with these equalities.</span></div><div id="Phase126"><small>126 · 66ffe6f329</small><code>  exact exactRate t h.ne&#x27;
+</code><span>Compute the exact logarithmic rate of that derivative for each positive time.</span></div><div id="Phase127"><small>127 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase128"><small>128 · ae2362a90f</small><code>theorem induced (x y : ℝ → ℝ) (t w : ℝ)
+</code><span>Subtract angular derivatives for any differentiable pair satisfying the two velocity laws at t.</span></div><div id="Phase129"><small>129 · e73099a7f0</small><code>    (hx : HasDerivAt x (first w (phase (x t) (y t))) t)
+</code><span>Subtract angular derivatives for any differentiable pair satisfying the two velocity laws at t.</span></div><div id="Phase130"><small>130 · 49df9814ba</small><code>    (hy : HasDerivAt y (second w (phase (x t) (y t))) t) :
+</code><span>Subtract angular derivatives for any differentiable pair satisfying the two velocity laws at t.</span></div><div id="Phase131"><small>131 · 1eb4c2612b</small><code>    HasDerivAt (fun s =&gt; phase (x s) (y s)) (rhs (phase (x t) (y t))) t := by
+</code><span>Subtract angular derivatives for any differentiable pair satisfying the two velocity laws at t.</span></div><div id="Phase132"><small>132 · f29cdb9b07</small><code>  exact (hy.sub (hx.const_mul 2)).congr_deriv (feedback w _)
+</code><span>Subtract angular derivatives for any differentiable pair satisfying the two velocity laws at t.</span></div><div id="Phase133"><small>133 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase134"><small>134 · 77a8225875</small><code>theorem productRule (r w : ℝ → ℝ) (t f g : ℝ)
+</code><span>Differentiate r²ω using the product rule.</span></div><div id="Phase135"><small>135 · 212bc28da6</small><code>    (hr : HasDerivAt r f t) (hw : HasDerivAt w g t) :
+</code><span>Differentiate r²ω using the product rule.</span></div><div id="Phase136"><small>136 · 9d1ef4c53a</small><code>    HasDerivAt (fun s =&gt; r s * r s * w s) (2*r t*f*w t+r t*r t*g) t := by
+</code><span>Differentiate r²ω using the product rule.</span></div><div id="Phase137"><small>137 · 96419a862c</small><code>  refine ((hr.mul hr).mul hw).congr_deriv ?_
+</code><span>Reduce the derivative claim to equality of the displayed rates.</span></div><div id="Phase138"><small>138 · 35e2be3b6d</small><code>  simp only [Pi.mul_apply]
+</code><span>Simplify by the displayed identities and library rules.</span></div><div id="Phase139"><small>139 · 731c35db54</small><code>  ring
+</code><span>Check equality of polynomial normal forms.</span></div><div id="Phase140"><small>140 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase141"><small>141 · 6f0fee37a6</small><code>theorem torque (r z : ℝ → ℝ) (t f b : ℝ)
+</code><span>Differentiate the expanded body momentum using the radial and vertical rates.</span></div><div id="Phase142"><small>142 · 461dc871ed</small><code>    (hr : HasDerivAt r f t) (hz : HasDerivAt z b t) :
+</code><span>Differentiate the expanded body momentum using the radial and vertical rates.</span></div><div id="Phase143"><small>143 · 5715a5ea24</small><code>    HasDerivAt (fun s =&gt; r s*r s-2*r s*(r s-1)*exp (-z s))
+</code><span>Differentiate the expanded body momentum using the radial and vertical rates.</span></div><div id="Phase144"><small>144 · 70dde4c4a3</small><code>      ((2*r t-2*(2*r t-1)*exp (-z t))*f+2*r t*(r t-1)*exp (-z t)*b) t := by
+</code><span>Differentiate the expanded body momentum using the radial and vertical rates.</span></div><div id="Phase145"><small>145 · 88394a1b8c</small><code>  refine ((hr.mul hr).sub (((hr.const_mul 2).mul (hr.sub_const 1)).mul hz.neg.exp)).congr_deriv ?_
+</code><span>Reduce the derivative claim to equality of the displayed rates.</span></div><div id="Phase146"><small>146 · 2f151808ed</small><code>  simp only [Pi.mul_apply, Pi.neg_apply]
+</code><span>Simplify by the displayed identities and library rules.</span></div><div id="Phase147"><small>147 · 731c35db54</small><code>  ring
+</code><span>Check equality of polynomial normal forms.</span></div><div id="Phase148"><small>148 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase149"><small>149 · 8c9b2cf8b4</small><code>theorem angular (r z : ℝ → ℝ) (t f b : ℝ) (hp : 0 &lt; r t)
+</code><span>Differentiate the variable angular speed where the radius is positive.</span></div><div id="Phase150"><small>150 · 461dc871ed</small><code>    (hr : HasDerivAt r f t) (hz : HasDerivAt z b t) :
+</code><span>Differentiate the variable angular speed where the radius is positive.</span></div><div id="Phase151"><small>151 · 3dfa332339</small><code>    HasDerivAt (fun s =&gt; 1-2*(r s-1)*exp (-z s)/r s)
+</code><span>Differentiate the variable angular speed where the radius is positive.</span></div><div id="Phase152"><small>152 · b7ff2c282c</small><code>      (-2*exp (-z t)*f/(r t)^2+2*(r t-1)*exp (-z t)*b/r t) t := by
+</code><span>Differentiate the variable angular speed where the radius is positive.</span></div><div id="Phase153"><small>153 · 781da13211</small><code>  have H := ((((hr.sub_const 1).const_mul 2).mul hz.neg.exp).div hr hp.ne&#x27;).const_sub 1
+</code><span>Differentiate the variable angular speed where the radius is positive.</span></div><div id="Phase154"><small>154 · 55234417a3</small><code>  refine H.congr_deriv ?_
+</code><span>Reduce the derivative claim to equality of the displayed rates.</span></div><div id="Phase155"><small>155 · 2f151808ed</small><code>  simp only [Pi.mul_apply, Pi.neg_apply]
+</code><span>Simplify by the displayed identities and library rules.</span></div><div id="Phase156"><small>156 · 019c96fc2c</small><code>  field_simp
+</code><span>Clear denominators using nonzero radius.</span></div><div id="Phase157"><small>157 · 731c35db54</small><code>  ring
+</code><span>Check equality of polynomial normal forms.</span></div><div id="Phase158"><small>158 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase159"><small>159 · dcf93d9e3a</small><code>def liftX (s e : ℝ) := (s-2*e)/5
+</code><span>Define the displayed function.</span></div><div id="Phase160"><small>160 · 4b4288b393</small><code>def liftY (s e : ℝ) := (2*s+e)/5
+</code><span>Define the displayed function.</span></div><div id="Phase161"><small>161 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase162"><small>162 · e1ef0d7428</small><code>theorem reconstruct (s e : ℝ) :
+</code><span>Invert the tangent and phase coordinates on the real lift.</span></div><div id="Phase163"><small>163 · 80b67028e6</small><code>    phase (liftX s e) (liftY s e) = e ∧ liftX s e + 2*liftY s e = s := by
+</code><span>Invert the tangent and phase coordinates on the real lift.</span></div><div id="Phase164"><small>164 · 7a95bec741</small><code>  unfold phase liftX liftY
+</code><span>Expand the named definitions.</span></div><div id="Phase165"><small>165 · d449bdc9e1</small><code>  constructor &lt;;&gt; ring
+</code><span>Prove both components separately.</span></div><div id="Phase166"><small>166 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase167"><small>167 · db5bd5af91</small><code>theorem lifted (S : ℝ → ℝ) (b t w : ℝ) (hs : HasDerivAt S (5*w) t) :
+</code><span>Reconstruct both angular velocities given a tangent coordinate with derivative 5w.</span></div><div id="Phase168"><small>168 · 74347ea54c</small><code>    HasDerivAt (fun u =&gt; liftX (S u) (path b u)) (first w (path b t)) t ∧
+</code><span>Reconstruct both angular velocities given a tangent coordinate with derivative 5w.</span></div><div id="Phase169"><small>169 · b6bb8ecb64</small><code>    HasDerivAt (fun u =&gt; liftY (S u) (path b u)) (second w (path b t)) t := by
+</code><span>Reconstruct both angular velocities given a tangent coordinate with derivative 5w.</span></div><div id="Phase170"><small>170 · 6f8e3721fb</small><code>  have he := nonlinear b t
+</code><span>Reconstruct both angular velocities given a tangent coordinate with derivative 5w.</span></div><div id="Phase171"><small>171 · b64a339142</small><code>  constructor
+</code><span>Prove both components separately.</span></div><div id="Phase172"><small>172 · 1a279991ad</small><code>  · refine ((hs.sub (he.const_mul 2)).div_const 5).congr_deriv ?_
+</code><span>Reduce the derivative claim to equality of the displayed rates.</span></div><div id="Phase173"><small>173 · f3e6e961de</small><code>    unfold first rhs
+</code><span>Expand the named definitions.</span></div><div id="Phase174"><small>174 · 71402b685d</small><code>    ring
+</code><span>Check equality of polynomial normal forms.</span></div><div id="Phase175"><small>175 · 1b1603ee7b</small><code>  · refine (((hs.const_mul 2).add he).div_const 5).congr_deriv ?_
+</code><span>Reduce the derivative claim to equality of the displayed rates.</span></div><div id="Phase176"><small>176 · 631a97a6c7</small><code>    unfold second rhs
+</code><span>Expand the named definitions.</span></div><div id="Phase177"><small>177 · 71402b685d</small><code>    ring
+</code><span>Check equality of polynomial normal forms.</span></div><div id="Phase178"><small>178 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase179"><small>179 · 8469412316</small><code>theorem neutralRate (x y t : ℝ) :
+</code><span>A perturbation of the second starting angle has unit response under the original flow.</span></div><div id="Phase180"><small>180 · 3cecbd0fda</small><code>    HasDerivAt (fun e =&gt; phase (x+t) (y+e+2*t)) 1 0 := by
+</code><span>A perturbation of the second starting angle has unit response under the original flow.</span></div><div id="Phase181"><small>181 · a9fa59282a</small><code>  simp only [phase]
+</code><span>Simplify by the displayed identities and library rules.</span></div><div id="Phase182"><small>182 · 1bff980d4f</small><code>  simpa using (((hasDerivAt_id&#x27; (0:ℝ)).const_add y).sub_const (2*x))
+</code><span>Simplify by the displayed identities and library rules.</span></div><div id="Phase183"><small>183 · 01ba4719c8</small><code>
+</code><span>Section break.</span></div><div id="Phase184"><small>184 · 48332fe667</small><code>end
+</code><span>Module scope or notation.</span></div><div id="Phase185"><small>185 · 68ed4f8f4d</small><code>end Phase
+</code><span>Module scope or notation.</span></div><div id="Phase186"><small>186 · b25b056a11</small><code>#print axioms Phase.drift
+</code><span>Inspect transitive axioms.</span></div><div id="Phase187"><small>187 · fad68d1cf8</small><code>#print axioms Phase.counterexample
+</code><span>Inspect transitive axioms.</span></div><div id="Phase188"><small>188 · 1b27c087bd</small><code>#print axioms Phase.noExp
+</code><span>Inspect transitive axioms.</span></div><div id="Phase189"><small>189 · df3db6989e</small><code>#print axioms Phase.neutral
+</code><span>Inspect transitive axioms.</span></div><div id="Phase190"><small>190 · c2c553d83a</small><code>#print axioms Phase.oldGradient
+</code><span>Inspect transitive axioms.</span></div><div id="Phase191"><small>191 · c8a1e124ed</small><code>#print axioms Phase.feedback
+</code><span>Inspect transitive axioms.</span></div><div id="Phase192"><small>192 · a97f884055</small><code>#print axioms Phase.tangent
+</code><span>Inspect transitive axioms.</span></div><div id="Phase193"><small>193 · b6ff72f45a</small><code>#print axioms Phase.minimal
+</code><span>Inspect transitive axioms.</span></div><div id="Phase194"><small>194 · 0e4f630ad7</small><code>#print axioms Phase.transverse
+</code><span>Inspect transitive axioms.</span></div><div id="Phase195"><small>195 · f76c3ea480</small><code>#print axioms Phase.anti
+</code><span>Inspect transitive axioms.</span></div><div id="Phase196"><small>196 · c73c0baa7d</small><code>#print axioms Phase.periodic
+</code><span>Inspect transitive axioms.</span></div><div id="Phase197"><small>197 · 4895371b5a</small><code>#print axioms Phase.gainODE
+</code><span>Inspect transitive axioms.</span></div><div id="Phase198"><small>198 · b014691322</small><code>#print axioms Phase.double
+</code><span>Inspect transitive axioms.</span></div><div id="Phase199"><small>199 · c07353d296</small><code>#print axioms Phase.nonlinear
+</code><span>Inspect transitive axioms.</span></div><div id="Phase200"><small>200 · 8452b6c49a</small><code>#print axioms Phase.initial
+</code><span>Inspect transitive axioms.</span></div><div id="Phase201"><small>201 · 899587fe25</small><code>#print axioms Phase.ratio
+</code><span>Inspect transitive axioms.</span></div><div id="Phase202"><small>202 · 012c99f852</small><code>#print axioms Phase.exactRate
+</code><span>Inspect transitive axioms.</span></div><div id="Phase203"><small>203 · 080d783c9e</small><code>#print axioms Phase.start
+</code><span>Inspect transitive axioms.</span></div><div id="Phase204"><small>204 · 9176bfe82a</small><code>#print axioms Phase.sensitivity
+</code><span>Inspect transitive axioms.</span></div><div id="Phase205"><small>205 · 27668aa683</small><code>#print axioms Phase.exponent
+</code><span>Inspect transitive axioms.</span></div><div id="Phase206"><small>206 · e99ce836b4</small><code>#print axioms Phase.induced
+</code><span>Inspect transitive axioms.</span></div><div id="Phase207"><small>207 · 425a1ff72d</small><code>#print axioms Phase.productRule
+</code><span>Inspect transitive axioms.</span></div><div id="Phase208"><small>208 · f6a037963a</small><code>#print axioms Phase.torque
+</code><span>Inspect transitive axioms.</span></div><div id="Phase209"><small>209 · a1a00dd887</small><code>#print axioms Phase.angular
+</code><span>Inspect transitive axioms.</span></div><div id="Phase210"><small>210 · aa8eb11699</small><code>#print axioms Phase.reconstruct
+</code><span>Inspect transitive axioms.</span></div><div id="Phase211"><small>211 · 193c02b7ff</small><code>#print axioms Phase.lifted
+</code><span>Inspect transitive axioms.</span></div><div id="Phase212"><small>212 · fc8bb86f10</small><code>#print axioms Phase.neutralRate
+</code><span>Inspect transitive axioms.</span></div></html>

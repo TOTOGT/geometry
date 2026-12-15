@@ -1,0 +1,69 @@
+# INACTIVE COPY. Move to .github/workflows/verify-transport-resonance.yml to enable. Paths below are repo-relative.
+# Dedicated verification for book6/lean/phase-drift and book6/lean/transport-resonance.
+#
+# verify-proofs.yml builds Orthogenesis and SaturnHexagon only; neither folder is
+# a lake target of the root lakefile, so that workflow never touches these files.
+# This one does. Status: written locally 2026-12-15 and NOT yet run on GitHub.
+#
+# core:    Lean 4.32.0, no Mathlib. phase-drift/verify.sh (32 theorems, controls, numerics);
+#          Transport.lean (16 theorems) through the repository's tools/axiom_gate.py.
+# mathlib: Phase.lean (27 theorems) at the Mathlib revision pinned in lakefile.toml,
+#          through book6/lean/transport-resonance/verify.py (records every exit).
+name: Verify transport-resonance and phase-drift
+
+on:
+  push:
+    paths:
+      - 'book6/lean/phase-drift/**'
+      - 'book6/lean/transport-resonance/**'
+      - '.github/workflows/verify-transport-resonance.yml'
+  workflow_dispatch:
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.32.0
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- --default-toolchain leanprover/lean4:v4.32.0 -y
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: phase-drift (core only)
+        working-directory: book6/lean/phase-drift
+        run: |
+          set -eu
+          lean --version
+          sh verify.sh | tee /tmp/phase-drift.txt
+          grep -q '^ALL GREEN' /tmp/phase-drift.txt
+      - name: Transport.lean (core only, 16 theorems)
+        working-directory: book6/lean/transport-resonance
+        run: |
+          set -eu
+          lean -o /tmp/Transport.olean Transport.lean > /tmp/transport-axioms.txt 2>&1
+          cat /tmp/transport-axioms.txt
+          if grep -q 'sorryAx' /tmp/transport-axioms.txt; then echo "::error::sorry in Transport.lean"; exit 1; fi
+          python3 "$GITHUB_WORKSPACE/tools/axiom_gate.py" /tmp/transport-axioms.txt 16
+          mkdir -p /tmp/tr && cp /tmp/Transport.olean /tmp/tr/
+          LEAN_PATH=/tmp/tr leanchecker Transport
+
+  mathlib:
+    runs-on: ubuntu-latest
+    needs: core
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- --default-toolchain none -y
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib at the pinned revision (with cache)
+        working-directory: book6/lean/transport-resonance
+        run: |
+          set -eux
+          lake update
+          lake exe cache get || echo "::warning::cache get failed; Mathlib will build from source"
+      - name: Phase.lean (27 theorems) through verify.py
+        working-directory: book6/lean/transport-resonance
+        run: |
+          set -eux
+          lake env python3 verify.py
+          python3 replay.py
