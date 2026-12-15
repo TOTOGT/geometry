@@ -1,9 +1,5 @@
-/- PhaseGeneral.lean -- DRAFT, NOT COMPILED, NOT KERNEL-CHECKED.
-   Written 2026-12-15 by Claude without access to a Mathlib build (the cloud workspace could not fetch it and the
-   Mac VM could not load it).  It generalises Phase.lean (k = 3) to an arbitrary real k = b + 2a by replacing the
-   constant 3.  Every proof below is the Phase.lean proof with the constant changed; none has been run.
-   Status for every declaration: UNCHECKED until `lake env lean PhaseGeneral.lean` exits 0 and #print axioms
-   shows only propext, Classical.choice, Quot.sound.  Pinned: Lean 4.32.0, Mathlib 81a5d257c8e4. -/
+/- PhaseGeneral · Lean 4.32.0 and Mathlib 81a5d257c8e4. Revised from 71d345f6. -/
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -69,18 +65,85 @@ theorem gainTendstoZero (k : ℝ) (hk : 0 < k) : Tendsto (gainK k) atTop (𝓝 0
 theorem pathTendstoZero (k b : ℝ) (hk : 0 < k) : Tendsto (pathK k b) atTop (𝓝 0) := by
   have h := ((gainTendstoZero k hk).const_mul b)
   have h2 := (continuous_arctan.tendsto (b * 0)).comp (by simpa using h)
-  simpa [pathK] using (h2.const_mul 2)
+  unfold pathK
+  simpa using (h2.const_mul 2)
 
 /-- bound: |path| <= 2 |b| gain  (arctan |x| <= |x|) -/
 theorem pathBoundK (k b t : ℝ) : |pathK k b t| ≤ 2 * |b| * gainK k t := by
   unfold pathK
   have h1 : |arctan (b * gainK k t)| ≤ |b * gainK k t| := by
-    have := abs_arctan_le (b * gainK k t)   -- name unverified; replace by the Mathlib lemma |arctan x| <= |x|
-    exact this
+    have bound (x : ℝ) (hx : 0 ≤ x) : arctan x ≤ x := by
+      simpa only [tan_arctan] using Real.le_tan (arctan_nonneg.mpr hx) (arctan_lt_pi_div_two x)
+    generalize b * gainK k t = x
+    rcases le_total 0 x with hx | hx
+    · rw [abs_of_nonneg hx, abs_of_nonneg (arctan_nonneg.mpr hx)]
+      exact bound x hx
+    · rw [abs_of_nonpos hx, abs_of_nonpos (arctan_le_zero.mpr hx)]
+      simpa only [arctan_neg] using bound (-x) (neg_nonneg.mpr hx)
   have hg : 0 ≤ gainK k t := (exp_pos _).le
   rw [abs_mul, abs_of_nonneg hg] at h1
   rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 2)]
   linarith
+
+/-- Full chain rule at any time where the phase law holds. -/
+theorem lyapK (e : ℝ → ℝ) (k t : ℝ)
+    (he : HasDerivAt e (rhsK k (e t)) t) :
+    HasDerivAt (fun u => 1 - cos (e u)) (-k * sin (e t)^2) t := by
+  refine (he.cos.const_sub 1).congr_deriv ?_
+  unfold rhsK
+  ring
+
+/-- Derive the real phase equation directly from both angular velocities. -/
+theorem inducedK (x y : ℝ → ℝ) (a b w t : ℝ)
+    (hx : HasDerivAt x (w + a*sin (y t - 2*x t)) t)
+    (hy : HasDerivAt y (2*w - b*sin (y t - 2*x t)) t) :
+    HasDerivAt (fun u => y u - 2*x u) (rhsK (b+2*a) (y t - 2*x t)) t := by
+  exact (hy.sub (hx.const_mul 2)).congr_deriv (feedbackK a b w _)
+
+theorem coupledLyapK (x y : ℝ → ℝ) (a b w t : ℝ)
+    (hx : HasDerivAt x (w + a*sin (y t - 2*x t)) t)
+    (hy : HasDerivAt y (2*w - b*sin (y t - 2*x t)) t) :
+    HasDerivAt (fun u => 1 - cos (y u - 2*x u))
+      (-(b+2*a) * sin (y t - 2*x t)^2) t := by
+  exact lyapK (fun u => y u - 2*x u) _ _ (inducedK x y a b w t hx hy)
+
+def flowK (k e t : ℝ) := pathK k (tan (e/2)) t
+
+theorem startK (k e : ℝ) (lo : -π < e) (hi : e < π) : flowK k e 0 = e := by
+  simp only [flowK, pathK, gainK, mul_zero, exp_zero, mul_one]
+  rw [arctan_tan (by linarith) (by linarith)]
+  ring
+
+theorem sensitivityK (k t : ℝ) :
+    HasDerivAt (fun e => flowK k e t) (gainK k t) 0 := by
+  have h := (Real.hasDerivAt_tan (x := (0:ℝ)/2) (by simp)).comp 0 ((hasDerivAt_id' (0:ℝ)).div_const 2)
+  have H := ((h.mul_const (gainK k t)).arctan).const_mul (2 : ℝ)
+  unfold flowK pathK
+  refine H.congr_deriv ?_
+  simp
+
+theorem exponentK (k t : ℝ) (ht : 0 < t) :
+    log |deriv (fun e => flowK k e t) 0| / t = -k := by
+  rw [(sensitivityK k t).deriv, abs_of_pos (show 0 < gainK k t from exp_pos _)]
+  exact exactRateK k t ht.ne'
+
+/-- The missing angular-velocity chain rule. -/
+theorem sineRateK (e : ℝ → ℝ) (k t : ℝ)
+    (he : HasDerivAt e (rhsK k (e t)) t) :
+    HasDerivAt (fun u => sin (e u)) (-k * sin (e t) * cos (e t)) t := by
+  refine he.sin.congr_deriv ?_
+  unfold rhsK
+  ring
+
+theorem torqueK (r w e : ℝ → ℝ) (a k t f g : ℝ)
+    (hr : HasDerivAt r f t) (hw : HasDerivAt w g t)
+    (he : HasDerivAt e (rhsK k (e t)) t) :
+    HasDerivAt (fun u => r u * r u * (w u + a * sin (e u)))
+      (2*r t*f*w t + r t^2*g + a*sin (e t)*(2*r t*f)
+        - a*k*r t^2*sin (e t)*cos (e t)) t := by
+  refine ((hr.mul hr).mul (hw.add ((sineRateK e k t he).const_mul a))).congr_deriv ?_
+  simp only [Pi.mul_apply, Pi.add_apply]
+  ring
 
 end
 end PhaseGeneral
@@ -96,3 +159,11 @@ end PhaseGeneral
 #print axioms PhaseGeneral.gainTendstoZero
 #print axioms PhaseGeneral.pathTendstoZero
 #print axioms PhaseGeneral.pathBoundK
+#print axioms PhaseGeneral.lyapK
+#print axioms PhaseGeneral.inducedK
+#print axioms PhaseGeneral.coupledLyapK
+#print axioms PhaseGeneral.startK
+#print axioms PhaseGeneral.sensitivityK
+#print axioms PhaseGeneral.exponentK
+#print axioms PhaseGeneral.sineRateK
+#print axioms PhaseGeneral.torqueK

@@ -71,7 +71,7 @@ jobs:
           lake update
           if ! lake exe cache get; then
             echo "::warning::cache get failed; building the modules Phase.lean imports from source"
-            lake build Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv Mathlib.Analysis.SpecialFunctions.ExpDeriv Mathlib.Analysis.SpecialFunctions.Log.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp Mathlib.Tactic.Ring Mathlib.Tactic.Positivity
+            lake build Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds Mathlib.Topology.Algebra.Order.Field Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv Mathlib.Analysis.SpecialFunctions.ExpDeriv Mathlib.Analysis.SpecialFunctions.Log.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp Mathlib.Tactic.Ring Mathlib.Tactic.Positivity
           fi
       - name: Phase.lean (27 theorems) through verify.py
         working-directory: book6/lean/transport-resonance
@@ -79,3 +79,4 @@ jobs:
           set -euxo pipefail
           lake env python3 verify.py
           python3 replay-repo.py
+          lake env bash -c 'cd general-coupling && python3 phasegeneral-check.py'
