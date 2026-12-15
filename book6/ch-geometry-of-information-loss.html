@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Geometry of Information Loss — Principia Orthogona, Book 6</title>
+<style>
+  :root { --navy: #1a2744; --gold: #c9a84c; --cream: #faf7f0; --smoke: #f0ece4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Georgia, 'Times New Roman', serif; background: var(--cream); color: var(--navy); }
+  main { max-width: 760px; margin: 0 auto; padding: 64px 40px 80px; }
+  .eyebrow { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; }
+  .op-chain { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #9ca3af; margin-bottom: 44px; }
+  .op-chain .sep { opacity: 0.5; }
+  .op-chain .active { color: var(--gold); font-weight: bold; }
+  .symbol-block { text-align: center; margin: 8px 0 28px; }
+  .symbol-block .glyph { font-size: 30px; line-height: 1.3; color: var(--navy); font-style: italic; }
+  .symbol-block .label { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #9ca3af; margin-top: 10px; }
+  h1 { font-size: 36px; font-weight: normal; text-align: center; margin: 0 0 6px; line-height: 1.25; }
+  .value-line { text-align: center; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13.5px; color: #6b7280; margin-bottom: 28px; }
+  .gold-rule { height: 1px; width: 120px; margin: 0 auto 32px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  h2 { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--smoke); padding-bottom: 8px; margin: 44px 0 16px; }
+  p { font-size: 16.5px; line-height: 1.75; margin: 0 0 20px; }
+  .eqn { text-align: center; font-style: italic; font-size: 18px; margin: 22px 0; color: var(--navy); }
+  table.status-table { width: 100%; border-collapse: collapse; margin: 16px 0 28px; font-size: 14.5px; }
+  table.status-table th, table.status-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--smoke); vertical-align: top; }
+  table.status-table th { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; color: #9ca3af; }
+  table.num { width: 100%; border-collapse: collapse; margin: 16px 0 28px; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+  table.num th, table.num td { text-align: right; padding: 7px 12px; border-bottom: 1px solid var(--smoke); }
+  table.num th:first-child, table.num td:first-child { text-align: left; }
+  table.num th { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; color: #9ca3af; }
+  table.num tr.best td { background: rgba(201,168,76,.16); }
+  .numeric-check { background: var(--smoke); border-radius: 4px; padding: 16px 20px; font-family: 'SF Mono', Menlo, monospace; font-size: 13px; line-height: 1.7; margin: 20px 0 28px; overflow-x: auto; white-space: pre; }
+  .caveat { font-size: 15px; line-height: 1.7; color: #4b5563; border-left: 2px solid var(--gold); padding-left: 18px; margin: 24px 0 32px; }
+  .prevnext { display: flex; justify-content: space-between; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #9ca3af; padding-top: 24px; margin-top: 44px; border-top: 1px solid var(--smoke); }
+  .prevnext a { color: inherit; text-decoration: none; }
+  .prevnext a:hover { color: var(--gold); }
+  .tier { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; letter-spacing: .4px; text-transform: uppercase; }
+  code { font-family: 'SF Mono', Menlo, monospace; font-size: .9em; }
+
+  /* --- provenance footer --- */
+  footer .prov{max-width:760px;margin:1.5rem auto 0;padding-top:1.1rem;
+    border-top:1px solid currentColor;display:flex;gap:34px;flex-wrap:wrap;
+    text-align:left;font-size:.72rem;line-height:1.7;opacity:.9}
+  footer .prov>div{flex:1 1 300px}
+  footer .prov a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+  footer .prov .disc{opacity:.85}
+</style>
+</head>
+<body>
+<nav style="background:#0f1a30;padding:0 1.5rem;display:flex;gap:1.2rem;align-items:center;min-height:50px;position:sticky;top:0;z-index:100;flex-wrap:wrap;font-family:system-ui,-apple-system,'Segoe UI',sans-serif">
+  <a href="../impa-portal.html" style="color:#c9a84c;font-weight:600;letter-spacing:.15em;text-transform:uppercase;font-size:.8rem;text-decoration:none">Principia Orthogona</a>
+  <a href="../living-book.html" style="color:#aaa;font-size:.8rem;text-decoration:none;letter-spacing:.05em">Living Book</a>
+  <a href="../series-hub.html" style="color:#aaa;font-size:.8rem;text-decoration:none;letter-spacing:.05em">Series</a>
+  <a href="index.html" style="color:#aaa;font-size:.8rem;text-decoration:none;letter-spacing:.05em">Book 6</a>
+  <a href="https://zenodo.org/communities/principia-orthogona" target="_blank" style="color:#aaa;font-size:.8rem;text-decoration:none;letter-spacing:.05em">Zenodo &#8599;</a>
+</nav>
+
+<main>
+
+  <div class="eyebrow">Principia Orthogona &nbsp;·&nbsp; Book 6 &nbsp;·&nbsp; Differential Equations</div>
+
+  <div class="op-chain">
+    <span>Elliptic / Poisson Foundations</span>
+    <span class="sep">→</span>
+    <span class="sep">Heat Equation</span>
+    <span class="sep">→</span>
+    <span class="active">The Geometry of Information Loss</span>
+    <span class="sep">→</span>
+    <span class="sep">Lifting to a Box Domain</span>
+    <span class="sep">→</span>
+    <span class="sep">The Wave Equation</span>
+  </div>
+
+  <div class="symbol-block">
+    <div class="glyph">&delta;&nbsp;=&nbsp;&radic;(1&nbsp;&minus;&nbsp;&rho;&sup2;)</div>
+    <div class="label">what a finite record cannot see</div>
+  </div>
+
+  <h1>The Geometry of Information Loss</h1>
+  <div class="value-line">heat, observation and recovery &mdash; what a finite, noisy record of a diffusing field still determines</div>
+
+  <div class="gold-rule"></div>
+
+  <p>
+    A thermometer array reads a finite list of numbers. The heat equation
+    has already multiplied every spatial mode of the initial state by
+    <em>e</em><sup>&minus;t&lambda;</sup> before the array looks, so the high modes
+    are small, and a finite list cannot hold the infinitely many that
+    remain. This chapter asks one question about that situation and gives
+    one set of exact answers: given a record of <em>K</em> modes taken at
+    time <em>T</em> with a known noise budget, what is the smallest error
+    any decoder, linear or not, can guarantee, and how far is the obvious
+    decoder from it?
+  </p>
+  <p>
+    It is the successor to the corpus&rsquo;s earlier chapter on the heat
+    equation, which asked a different question &mdash; whether the
+    numerical <em>solver</em> is trustworthy. Here the solver is assumed
+    sound and the object of study is the <em>record</em>. The material is
+    taken from <em>Heat, Observation and Recovery</em>, edition 0.5.1
+    (G6 LLC, 2026), and every number below is printed by this page&rsquo;s
+    verify script, not typed from the book.
+  </p>
+
+  <h2>The setting</h2>
+  <p>
+    On the interval (0,1) with Dirichlet ends the modes are
+    sin(<em>j</em>&pi;<em>x</em>) with eigenvalues &lambda;<sub>j</sub> = (<em>j</em>&pi;)&sup2;.
+    The forward map multiplies mode <em>j</em> by &sigma;<sub>j</sub> = <em>e</em><sup>&minus;T&lambda;<sub>j</sub></sup>.
+    A record keeps the first <em>K</em> of these and adds noise of size
+    at most &epsilon;; everything past <em>K</em> is invisible. The unknown
+    initial state is assumed to lie in the ellipsoid
+    &sum; &lambda;<sub>j</sub> x<sub>j</sub>&sup2; &le; 1. Throughout, the worked example
+    uses <em>T</em> = 0.01, <em>K</em> = 12 and &epsilon; = 10<sup>&minus;5</sup>.
+  </p>
+  <p>
+    Because the record has a kernel, two different states can give the
+    same record, and the geometry of that kernel sets a floor under every
+    decoder. The book proves that the best constant for the observation
+    map is &delta; = &radic;(1 &minus; &rho;&sup2;), where &rho; is the cosine of
+    the smallest angle between the model subspace and the kernel. That
+    theorem is stated here for orientation; it is a result of the book and
+    this chapter&rsquo;s script does not re-prove it.
+  </p>
+
+  <h2>What the grid does to the operator</h2>
+  <p>
+    Discretizing with <em>N</em> interior points per axis gives a matrix
+    whose eigenvectors are the sampled sines and whose eigenvalues are
+    &mu;<sub>k</sub> = 4(<em>N</em>+1)&sup2; sin&sup2;(<em>k</em>&pi;/(2(<em>N</em>+1))).
+    In <em>d</em> dimensions the eigenvalues are sums of these, one per
+    axis. The script applies the matrix to the sampled sine vectors and
+    finds the residual against &mu;<sub>k</sub> below 10<sup>&minus;11</sup>
+    relative to the eigenvalue, for <em>N</em> up to 255 in one dimension,
+    and about 10<sup>&minus;15</sup> in the two- and three-dimensional cases tested.
+  </p>
+  <p>
+    The ratio of largest to smallest eigenvalue is
+    cot&sup2;(&pi;/(2(<em>N</em>+1))), which is the same in every dimension on an
+    isotropic grid, and grows like 4(<em>N</em>+1)&sup2;/&pi;&sup2;:
+  </p>
+
+  <table class="num">
+    <tr><th>N</th><th>condition number</th><th style="text-transform:none">4(N+1)&sup2;/&pi;&sup2;</th></tr>
+    <tr><td>7</td><td>25.274</td><td>25.938</td></tr>
+    <tr><td>63</td><td>1659.380</td><td>1660.046</td></tr>
+    <tr><td>255</td><td>26560.074</td><td>26560.740</td></tr>
+    <tr><td>1023</td><td>424971.179</td><td>424971.846</td></tr>
+  </table>
+
+  <p>
+    At <em>N</em> = 1023 the ratio of the two columns is 0.99999843. Halving
+    the mesh size therefore quadruples the condition number, whatever the
+    dimension, and iteration counts for unpreconditioned solvers inherit
+    that growth.
+  </p>
+
+  <h2>What a dimension costs</h2>
+  <p>
+    To resolve a state to a fixed tolerance you must keep every mode whose
+    wave-vector is shorter than the tolerance allows. With the tolerance
+    set at 1/(5&pi;), the count of such modes is the number of positive
+    integer vectors with squared length below 25. The script enumerates
+    them exactly:
+  </p>
+
+  <table class="num">
+    <tr><th>dimension d</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+    <tr><td>modes required</td><td>4</td><td>13</td><td>38</td><td>82</td><td>172</td><td>271</td></tr>
+  </table>
+
+  <p>
+    On the square the 13 are counted as 4 + 4 + 3 + 2 by first coordinate.
+    The vectors (3,4) and (4,3) have squared length exactly 25, so they sit
+    on the tolerance and are omitted. The growth is the point: the same
+    accuracy that a four-sensor line delivers needs 38 modes in a cube and
+    271 in six dimensions.
+  </p>
+
+  <h2>Noise turns recovery into a trade</h2>
+  <p>
+    The obvious decoder inverts the first <em>m</em> multipliers and sets the
+    rest to zero. Its error has two parts: noise amplified by
+    1/&sigma;<sub>m</sub> = <em>e</em><sup>T&lambda;<sub>m</sub></sup> on the kept modes, and the
+    lost tail 1/&radic;&lambda;<sub>m+1</sub>. The worst-case bound is
+    &radic;(&epsilon;&sup2;<em>e</em><sup>2T&lambda;<sub>m</sub></sup> + 1/&lambda;<sub>m+1</sub>).
+  </p>
+
+  <table class="num">
+    <tr><th>cutoff m</th><th>error bound</th><th>lower bound</th></tr>
+    <tr><td>6</td><td>0.04547</td><td>0.00035</td></tr>
+    <tr><td>7</td><td>0.03981</td><td>0.00126</td></tr>
+    <tr class="best"><td>8</td><td>0.03580</td><td>0.00554</td></tr>
+    <tr><td>9</td><td>0.04350</td><td>0.02964</td></tr>
+    <tr><td>10</td><td>0.19549</td><td>0.03183</td></tr>
+    <tr><td>11</td><td>1.53640</td><td>0.02894</td></tr>
+    <tr><td>12</td><td>14.86941</td><td>0.02653</td></tr>
+  </table>
+
+  <p>
+    The best hard cutoff is <em>m</em> = 8. Keeping more of the record makes
+    the guarantee <em>worse</em>, from 0.03580 at <em>m</em> = 8 to 14.86941 at
+    <em>m</em> = 12, because the added modes carry more amplified noise than
+    signal. Extra measurements never force a worse answer, since one may
+    ignore them; they only hurt if they are inverted indiscriminately. The
+    mode-10 obstruction by itself gives 1/(10&pi;) = 0.03183.
+  </p>
+
+  <h2>The best possible decoder</h2>
+  <p>
+    Allow any decoder, including nonlinear ones. A source
+    <em>x</em> consistent with the all-zero record satisfies
+    &sum; a<sub>j</sub> x<sub>j</sub>&sup2; &le; 1 and &sum; b<sub>j</sub> x<sub>j</sub>&sup2; &le; 1,
+    with a<sub>j</sub> = &lambda;<sub>j</sub> and b<sub>j</sub> = &sigma;<sub>j</sub>&sup2;/&epsilon;&sup2;; so is &minus;<em>x</em>, and no
+    decoder can be closer than &#8214;<em>x</em>&#8214; to both. The largest such
+    norm is the value <em>V</em> of a small linear program in
+    <em>z</em><sub>j</sub> = <em>x</em><sub>j</sub>&sup2;, and its dual asks for
+    &alpha;, &beta; &ge; 0 minimizing &alpha; + &beta; subject to
+    &alpha;a<sub>j</sub> + &beta;b<sub>j</sub> &ge; 1 for all <em>j</em> &le; <em>K</em>+1.
+    Solving it for the worked example:
+  </p>
+
+  <div class="numeric-check">dual:    alpha = 0.0010085986    beta = 0.0001701894
+value:   V = 0.0011788    sqrt(V) = 0.0343335
+active dual constraints: modes 9 and 10
+dual left sides at modes 8, 11, 13: 6.189, 1.205, 1.682
+primal witness: z9 = 0.00087145   z10 = 0.00030733
+strong duality gap: 2.2e-19</div>
+
+  <p>
+    The dual is feasible at every mode through 399, so truncating the list
+    at <em>K</em>+1 loses nothing here. The primal witness exhausts both
+    budgets exactly and its total equals the dual cost, so the optimum is
+    certified from both sides. A second solve in 60-digit decimal
+    arithmetic agrees with the double-precision answer to better than one
+    part in 10<sup>9</sup>.
+  </p>
+  <p>
+    The decoder that attains it keeps a fraction of each observed mode,
+    <span style="font-style:italic">x&#770;<sub>j</sub> = &beta;&sigma;<sub>j</sub>y<sub>j</sub> / (&epsilon;&sup2;d<sub>j</sub>)</span>
+    with d<sub>j</sub> = &alpha;a<sub>j</sub> + &beta;b<sub>j</sub>. For the example it
+    retains 89.7% of mode 8, 19.4% of mode 9 and 0.46% of mode 10: a
+    smooth taper where the hard cutoff makes a binary choice at mode 8.
+    Its worst-case error is exactly &radic;<em>V</em> = 0.0343335, against
+    0.0357985 for the best cutoff. The cutoff is therefore 4.27% above
+    optimum, and 12.46% above the single-mode bound 1/(10&pi;).
+  </p>
+
+  <div class="numeric-check">sampled check of the upper bound
+  60,000 random admissible (source, noise) pairs:   max error 0.0281474
+  noise chosen to cancel the signal, every mode pair: max error 0.0342897
+  both below sqrt(V) = 0.0343335
+
+attainment (lower bound)
+  x* and -x* both give the all-zero record
+  decoder error on that record = 0.034333483 = sqrt(V)</div>
+
+  <p>
+    The upper bound is proved in the book by an algebraic identity,
+    <em>d</em>(<em>Ax</em>&sup2; + <em>B&eta;</em>&sup2;) &minus; (<em>Ax</em> &minus; <em>Bs&eta;</em>)&sup2; =
+    <em>AB</em>(<em>sx</em> + <em>&eta;</em>)&sup2; &ge; 0, followed by dividing through by
+    <em>d</em>&sup2; and using <em>d</em> &ge; 1. The sampling above is evidence that
+    the formula was transcribed correctly, not a second proof.
+  </p>
+
+  <h2>Time stepping does not add a new loss</h2>
+  <p>
+    Backward Euler on a single mode, with time step equal to the mesh size
+    squared, integrated to <em>T</em> = 1/8, has error that falls by a factor
+    approaching four each time the mesh is halved &mdash; second order in
+    <em>h</em>, because the time step shrinks as <em>h</em>&sup2;:
+  </p>
+
+  <table class="num">
+    <tr><th>N</th><th>steps</th><th>error</th><th>ratio to previous</th></tr>
+    <tr><td>7</td><td>8</td><td>3.0637e&minus;02</td><td>&mdash;</td></tr>
+    <tr><td>15</td><td>32</td><td>7.9696e&minus;03</td><td>3.844</td></tr>
+    <tr><td>31</td><td>128</td><td>2.0130e&minus;03</td><td>3.959</td></tr>
+    <tr><td>63</td><td>512</td><td>5.0455e&minus;04</td><td>3.990</td></tr>
+    <tr><td>127</td><td>2048</td><td>1.2622e&minus;04</td><td>3.997</td></tr>
+    <tr><td>255</td><td>8192</td><td>3.1560e&minus;05</td><td>3.999</td></tr>
+  </table>
+
+  <h2>What the script checks, and what it cannot</h2>
+
+  <table class="status-table">
+    <tr><th>Statement</th><th>Status</th><th>Notes</th></tr>
+    <tr><td>Grid eigenpairs; condition number cot&sup2;(&pi;/(2(N+1)))</td><td>checked by script</td><td>Residuals and closed form agree for N up to 1023; same value in d = 1, 2, 3</td></tr>
+    <tr><td>Mode counts 4, 13, 38 (and 82, 172, 271)</td><td>checked by script</td><td>Exact integer enumeration</td></tr>
+    <tr><td>Cutoff table and the best cutoff m = 8</td><td>checked by script</td><td>Closed-form bound evaluated; minimum found by search</td></tr>
+    <tr><td>Optimal error &radic;V = 0.0343335, with primal and dual certificates</td><td>checked by script</td><td>Double and 60-digit arithmetic; feasibility checked through mode 399</td></tr>
+    <tr><td>Decoder never exceeds &radic;V; attains it on the zero record</td><td>sampled + attained</td><td>Upper bound is a proof in the book; the script samples it</td></tr>
+    <tr><td>Backward Euler second-order behaviour</td><td>checked by script</td><td>One mode, tau = h&sup2;</td></tr>
+    <tr><td>&delta; = &radic;(1 &minus; &rho;&sup2;) for the observation map</td><td>stated, not re-proved here</td><td>Theorem 3 of the book</td></tr>
+    <tr><td>Sensor theorems (interval, cube, rectangle); stationary-PDE fold</td><td>not checked here</td><td>Treated in the book; not part of this chapter&rsquo;s script</td></tr>
+    <tr><td>Lean / AXLE formalization</td><td>not part of this chapter</td><td>The book carries its own Lean files; this page does not cite them as evidence</td></tr>
+  </table>
+
+  <p class="caveat">
+    What this chapter shows: the arithmetic of a finite, noisy record of
+    the heat equation, reproduced from scratch &mdash; the grid spectrum
+    and its conditioning, the cost of dimensions in modes, the penalty for
+    inverting too much, and the exact optimum with a decoder that attains
+    it. What it does not show: that a physical instrument has the
+    deterministic error ball assumed, or that the spectral ellipsoid is
+    the right prior for any real field. The optimum is for diagonal
+    measurements and a Sobolev-type ellipsoid, nothing wider. The
+    optimal-recovery framework is classical (Melkman and Micchelli, SIAM
+    J. Numer. Anal. 16, 1979; Magaril-Il&rsquo;yaev and Osipenko, Sbornik
+    Math. 200, 2009; Foucart and Liao, Constr. Approx. 57, 2023); the
+    contribution here is a self-contained, runnable check of the worked
+    example inside this corpus&rsquo;s ledger convention.
+  </p>
+
+  <p class="caveat">
+    Run <code>python3 ch-geometry-of-information-loss-verify.py</code>.
+    The script uses only the standard library, prints 45 numbered checks,
+    including six controls that must fail on deliberately wrong claims,
+    and exits non-zero if any check fails.
+  </p>
+
+  <div class="prevnext">
+    <a href="ch-elliptic-poisson-foundations.html">&larr; Elliptic / Poisson Foundations</a>
+    <a href="ch-box-domain-lift.html">Lifting to a Box Domain &rarr;</a>
+  </div>
+
+</main>
+<footer style="background:#0f1a30;color:#888;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:.78rem;text-align:center;padding:2rem 1.5rem;line-height:1.9;margin-top:3rem">
+  <div style="margin-bottom:.5rem">
+    <a href="../impa-portal.html" style="color:#aaa;text-decoration:none">Principia Orthogona</a> &middot;
+    <a href="index.html" style="color:#aaa;text-decoration:none">Book 6</a> &middot;
+    <a href="../series-hub.html" style="color:#aaa;text-decoration:none">Series Hub</a> &middot;
+    <a href="https://totogt.github.io/AXLE/" target="_blank" style="color:#aaa;text-decoration:none">AXLE</a> &middot;
+    <a href="https://zenodo.org/communities/principia-orthogona" target="_blank" style="color:#aaa;text-decoration:none">Zenodo &#8599;</a>
+  </div>
+  &copy; 2026 Pablo Nogueira Grossi / <a href="https://grossi-ops.github.io/g6/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">G6 LLC</a> &middot; Newark, New Jersey &middot; CC BY-NC-ND 4.0<br>
+  Book 6 &middot; Industry &amp; Applied Domains &middot; Principia Orthogona
+
+  <div class="prov">
+    <div>
+      <strong>The Geometry of Information Loss</strong><br>
+      Principia Orthogona &middot; Vol VI &middot; Roots<br>
+      G6 LLC &middot; Pablo Nogueira Grossi &middot; Newark NJ &middot; 2026<br>
+      ORCID <a href="https://orcid.org/0009-0000-6496-2186" target="_blank" rel="noopener">0009-0000-6496-2186</a>
+      &middot; <a href="mailto:g6llc@proton.me">g6llc@proton.me</a><br>
+      Series <a href="https://zenodo.org/communities/principia-orthogona" target="_blank" rel="noopener">Principia Orthogona</a>
+      &middot; <a href="https://github.com/TOTOGT/geometry" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="disc">
+      <strong>Notice</strong><br>
+      Chapter of a living volume; revised as the work develops. Based on <em>Heat, Observation and Recovery</em>, edition 0.5.1. Draft of Dec 15, 2026; not yet reviewed or indexed.<br>
+      CC BY-NC-ND 4.0 &middot; &copy; 2026 Pablo Nogueira Grossi &mdash; G6 LLC.
+    </div>
+  </div>
+</footer>
+</body>
+</html>
