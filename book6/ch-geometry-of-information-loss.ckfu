@@ -1,0 +1,613 @@
+-- PHAT / SLU records for "The Geometry of Information Loss" (Book VI)
+-- Illustrative .ckfu-style text (PHAT-SLU-DESIGN-NOTE v4, section 3). Not a PHAT specification.
+-- script ch-geometry-of-information-loss-verify.py sha256 da6629c5d610213632ce441193ff75a82a862d1adefdd13310bf0feb26c203de
+-- page   ch-geometry-of-information-loss.html sha256 2b64557d69bfc0958d01a930551cab93bde23f61b78247061a18abab18b1ddb8
+-- lean: none. none: these records link Python checks, not Lean statements
+
+object gil-01
+    slu:         The sampled sine vectors are eigenvectors of the one-dimensional grid Laplacian, to better than one part in 10^11.
+    math:        A v_k = mu_k v_k, mu_k = 4(N+1)^2 sin^2(k pi / (2(N+1)))
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.339; script block [1]
+    depends:     none
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  1-D: A v_k = mu_k v_k, relative residual <= 1e-11 (N up to 255)  worst relative residual 3.04e-12
+    not established: Residual is numerical; the closed form is not derived here.
+end
+
+object gil-02
+    slu:         On a seven-by-seven grid, products of sines are eigenvectors, with eigenvalue the sum of the one-axis values.
+    math:        A_2 (v_k1 (x) v_k2) = (mu_k1 + mu_k2)(v_k1 (x) v_k2), N = 7
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.372 (Theorem 1); block [1]
+    depends:     gil-01
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  2-D (N=7): tensor sines are eigenvectors, eigenvalue = sum of 1-D values  worst relative residual 9.01e-16
+    not established: Only the sampled index set is tested, not every pair.
+end
+
+object gil-03
+    slu:         The same tensor-sum statement holds in three dimensions with four points per axis.
+    math:        A_3 = sum of axis operators, N = 4
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.372 (Theorem 1); block [1]
+    depends:     gil-01
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  3-D (N=4): tensor sines are eigenvectors, eigenvalue = sum of 1-D values  worst relative residual 7.21e-16
+    not established: Only the sampled index set is tested.
+end
+
+object gil-04
+    slu:         With seven points per axis, the condition number equals cot squared of pi over sixteen.
+    math:        kappa = mu_N / mu_1 = cot^2(pi/(2(N+1))), N = 7
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.382; block [2]
+    depends:     gil-01
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  N=7: kappa = cot^2(pi/(2(N+1)))  kappa=25.274142  formula=25.274142  4(N+1)^2/pi^2=25.938
+    not established: Floating-point evaluation of a closed form.
+end
+
+object gil-05
+    slu:         The same identity holds at 63 points per axis.
+    math:        kappa = cot^2(pi/(2(N+1))), N = 63
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.382; block [2]
+    depends:     gil-04
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  N=63: kappa = cot^2(pi/(2(N+1)))  kappa=1659.379646  formula=1659.379646  4(N+1)^2/pi^2=1660.046
+end
+
+object gil-06
+    slu:         The same identity holds at 255 points per axis.
+    math:        kappa = cot^2(pi/(2(N+1))), N = 255
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.382; block [2]
+    depends:     gil-04
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  N=255: kappa = cot^2(pi/(2(N+1)))  kappa=26560.073701  formula=26560.073701  4(N+1)^2/pi^2=26560.740
+end
+
+object gil-07
+    slu:         The same identity holds at 1023 points per axis.
+    math:        kappa = cot^2(pi/(2(N+1))), N = 1023
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.382; block [2]
+    depends:     gil-04
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  N=1023: kappa = cot^2(pi/(2(N+1)))  kappa=424971.179169  formula=424971.179169  4(N+1)^2/pi^2=424971.846
+end
+
+object gil-08
+    slu:         The condition number at seven points per axis is 25.274, the value the page quotes.
+    math:        kappa(N=7) = 25.274142369
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.384; block [2]
+    depends:     gil-04
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  N=7 gives 25.274 (the value the page quotes)  25.274142369
+end
+
+object gil-09
+    slu:         In one dimension the condition number at N = 7 is 25.274.
+    math:        kappa_1 = (1 mu_N)/(1 mu_1)
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.384; block [2]
+    depends:     gil-01
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  d=1, N=7: isotropic kappa independent of dimension  25.274142369
+end
+
+object gil-10
+    slu:         In two dimensions it is the same number, because the factor of two cancels.
+    math:        kappa_2 = (2 mu_N)/(2 mu_1)
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.384-385; block [2]
+    depends:     gil-02
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  d=2, N=7: isotropic kappa independent of dimension  25.274142369
+    not established: Holds on isotropic grids only; l.385 notes anisotropic grids differ.
+end
+
+object gil-11
+    slu:         In three dimensions it is the same number again.
+    math:        kappa_3 = (3 mu_N)/(3 mu_1)
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.384-385; block [2]
+    depends:     gil-03
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  d=3, N=7: isotropic kappa independent of dimension  25.274142369
+    not established: Isotropic grids only.
+end
+
+object gil-12
+    slu:         The condition number divided by 4(N+1)^2/pi^2 tends to one, so it grows like the inverse square of the mesh size.
+    math:        kappa / (4(N+1)^2/pi^2) -> 1
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.382; block [2]
+    depends:     gil-07
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  kappa / (4(N+1)^2/pi^2) -> 1 at N=1023 (the O(h^-2) law)  ratio 0.99999843
+    not established: One numeric point (N = 1023); the limit is not proved here.
+end
+
+object gil-13
+    slu:         The number of modes below the tolerance is 4, 13 and 38 in one, two and three dimensions.
+    math:        #{k in Z_{>0}^d : |k|^2 < 25} = 4, 13, 38
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.622-629; block [3]
+    depends:     none
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  d=1,2,3 give 4, 13, 38  (4, 13, 38)
+    not established: Exact integer enumeration.
+end
+
+object gil-14
+    slu:         On the square the 13 modes split as 4 + 4 + 3 + 2 by first coordinate.
+    math:        sum over a=1..4 of #{b : a^2+b^2 < 25} = 13
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.629; block [3]
+    depends:     gil-13
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  square: 4+4+3+2 = 13 (first coordinate 1..4)
+end
+
+object gil-15
+    slu:         The pairs (3,4) and (4,3) sit exactly on the tolerance and are left out.
+    math:        3^2 + 4^2 = 25
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.629; block [3]
+    depends:     gil-14
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  (3,4) and (4,3) lie exactly at the tolerance (|k|^2 = 25)
+end
+
+object gil-16
+    slu:         The mode count rises with dimension: 4, 13, 38, 82, 172, 271 for one to six.
+    math:        counts strictly increasing, d = 1..6
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.629 (extends to d = 4..6; the book states d = 1..3); block [3]
+    depends:     gil-13
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  counts strictly increase with dimension (cost of dimensions)  {1: 4, 2: 13, 3: 38, 4: 82, 5: 172, 6: 271}
+    not established: Counts for d = 4, 5, 6 are this script's own enumeration, not quoted from the book.
+end
+
+object gil-17
+    slu:         Among hard cutoffs, keeping eight modes gives the smallest worst-case bound.
+    math:        argmin_m sqrt(eps^2 e^{2 T lam_m} + 1/lam_{m+1}) = 8
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.650-658; block [4]
+    depends:     none
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  best hard cutoff is m=8  argmin m=8
+    not established: The bound is the book's upper bound for that decoder.
+end
+
+object gil-18
+    slu:         The bounds for keeping 8, 9 and 10 modes are 0.03580, 0.04350 and 0.19549.
+    math:        bound(8,9,10) = 0.0358, 0.0435, 0.19549
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.658; block [4]
+    depends:     gil-17
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  m=8,9,10 give 0.03580, 0.04350, 0.19549  [0.0358, 0.0435, 0.19549]
+end
+
+object gil-19
+    slu:         Keeping more modes past eight makes the guarantee worse at every step through twelve.
+    math:        bound(8) < bound(9) < ... < bound(12)
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.658; block [4]
+    depends:     gil-17
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  error rises beyond the best cutoff (m=8 < 9 < 10 < 11 < 12)
+end
+
+object gil-20
+    slu:         Keeping twelve modes gives a bound above 14.
+    math:        bound(12) = 14.869
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.658; block [4]
+    depends:     gil-17
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  m=12 amplifies by orders of magnitude (> 14)  14.869
+end
+
+object gil-21
+    slu:         The single-mode obstruction at mode ten is one over ten pi, about 0.03183.
+    math:        1/(10 pi) = 0.031831
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.707; block [4]
+    depends:     none
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  mode-10 obstruction 1/(10 pi) = 0.03183  0.031831
+end
+
+object gil-22
+    slu:         The optimal worst-case error over all decoders is 0.0343335.
+    math:        sqrt(V) = sqrt(alpha + beta) = 0.034333483
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.687-707 (Theorem 5); block [5]
+    depends:     gil-17
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  optimal error sqrt(V) = 0.0343335  0.034333483
+    not established: For diagonal measurements and a spectral ellipsoid only.
+end
+
+object gil-23
+    slu:         The two active dual constraints are the ones for modes nine and ten.
+    math:        d_j = alpha a_j + beta b_j = 1 exactly at j = 9, 10
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.700; block [5]
+    depends:     gil-22
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  active dual constraints are modes 9 and 10  [9, 10]
+end
+
+object gil-24
+    slu:         The dual left sides at modes 8, 11 and 13 are 6.189, 1.205 and 1.682.
+    math:        d_8, d_11, d_13 = 6.189, 1.205, 1.682
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.704; block [5]
+    depends:     gil-22
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  dual left sides at modes 8, 11, 13 are 6.189, 1.205, 1.682  [6.189, 1.205, 1.682]
+end
+
+object gil-25
+    slu:         The dual is feasible at every mode from 14 to 399.
+    math:        alpha a_j >= 1 for j = 14..399
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.686; block [5]
+    depends:     gil-22
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  dual feasible for every mode 14..399 (b_j = 0, a_j increasing)
+    not established: Finite range; the all-modes claim rests on a_j increasing.
+end
+
+object gil-26
+    slu:         A primal witness on modes nine and ten exactly exhausts both budgets.
+    math:        a_9 z_9 + a_10 z_10 = 1, b_9 z_9 + b_10 z_10 = 1
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.704; block [5]
+    depends:     gil-22
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  primal witness: both budgets exactly exhausted
+end
+
+object gil-27
+    slu:         The primal witness is a legal point: both coordinates are non-negative.
+    math:        z_9, z_10 >= 0
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.704; block [5]
+    depends:     gil-26
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  primal witness is feasible (z >= 0)
+end
+
+object gil-28
+    slu:         The primal value equals the dual value (strong duality), to about 2e-19.
+    math:        z_9 + z_10 = V = alpha + beta
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.686-687; block [5]
+    depends:     gil-26, gil-22
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  strong duality: sum z = V  gap 2.17e-19
+    not established: Numerical gap, not a proof of duality.
+end
+
+object gil-29
+    slu:         The witness values are 0.00087145 and 0.00030733, matching the book.
+    math:        z_9, z_10 = 0.00087145, 0.00030733
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.704; block [5]
+    depends:     gil-26
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  z9, z10 match the page (0.00087145, 0.00030733)  0.00087145 0.00030733
+end
+
+object gil-30
+    slu:         Redoing the solve in 60-digit decimal arithmetic reproduces alpha, beta and V to one part in 10^9.
+    math:        Decimal(prec = 60) solve agrees with double
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.708 (the note says the float computation is not the proof); block [5]
+    depends:     gil-22
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  60-digit arithmetic reproduces alpha, beta, V to 1e-9 relative  V = 0.0011787880317671
+    not established: Higher precision, same method; not an independent algorithm.
+end
+
+object gil-31
+    slu:         The 60-digit solution is dual-feasible at modes 1 through 13.
+    math:        alpha_d a_j + beta_d b_j >= 1, j = 1..13
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.682; block [5]
+    depends:     gil-30
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  60-digit solution feasible at modes 1..13
+end
+
+object gil-32
+    slu:         The optimal decoder keeps 89.7% of mode 8, 19.4% of mode 9 and 0.46% of mode 10.
+    math:        beta b_j / d_j at j = 8, 9, 10
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.707; block [5]
+    depends:     gil-22
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  decoder keeps 89.7%, 19.4%, 0.46% of modes 8, 9, 10  [89.706, 19.369, 0.455]
+end
+
+object gil-33
+    slu:         The best hard cutoff, 0.0357985, is 4.27% above the optimum.
+    math:        0.0357985 / sqrt(V) - 1 = 0.04267
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.707; block [5]
+    depends:     gil-17, gil-22
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  best cutoff 0.0357985 is 4.27% above optimum  cutoff 0.0357985  excess 4.2670%
+end
+
+object gil-34
+    slu:         The best hard cutoff is 12.46% above the single-mode bound.
+    math:        0.0357985 * 10 pi - 1 = 0.1246
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.707; block [5]
+    depends:     gil-17, gil-21
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  cutoff is 12.46% above the 1/(10 pi) bound  12.4643%
+    not established: Corrects the 12.47% of earlier editions; the script prints 12.4643%.
+end
+
+object gil-35
+    slu:         In 60,000 random admissible source and noise pairs, the decoder's error never exceeded the optimum.
+    math:        max error 0.0281474 < sqrt(V) = 0.0343335
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.687-697 (proof by an identity); block [5]
+    depends:     gil-22
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        sampled-evidence
+    status:      PASS
+    run:         PASS  60,000 random admissible (source, noise) pairs never exceed sqrt(V)  max error 0.0281474 vs sqrt V 0.0343335
+    not established: Sampling is evidence. The proof is the algebraic identity d(Ax^2+B eta^2) - (Ax - B s eta)^2 = AB(sx+eta)^2.
+end
+
+object gil-36
+    slu:         Choosing the noise to cancel the signal on every pair of modes, the error stays below the optimum.
+    math:        max adversarial error 0.0342897 < sqrt(V)
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.687-697; block [5]
+    depends:     gil-35
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        sampled-evidence
+    status:      PASS
+    run:         PASS  noise chosen to cancel the signal on every mode pair stays below sqrt(V)  max error 0.0342897
+    not established: A search, not an exhaustive optimization.
+end
+
+object gil-37
+    slu:         The witness and its negative both produce the all-zero record.
+    math:        x*, -x* consistent with y = 0
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.665-667; block [5]
+    depends:     gil-26
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  x* and -x* are both consistent with the all-zero record
+end
+
+object gil-38
+    slu:         On that zero record the decoder's error equals the optimum, so the bound is attained.
+    math:        error(x*) = ||x*|| = sqrt(V)
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.667, 687; block [5]
+    depends:     gil-37, gil-22
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  decoder error on the zero record equals sqrt(V) (bound is attained)  0.034333483 vs 0.034333483
+    not established: Lower bound for this decoder; the all-decoder lower bound is the book's argument.
+end
+
+object gil-39
+    slu:         Backward Euler on one mode, with time step equal to mesh size squared, has second-order error in the mesh size.
+    math:        error ratio under N -> 2N+1 tends to 4
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.317; block [6]
+    depends:     none
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  error ratio under N -> 2N+1 tends to 4 (second order in h with tau = h^2)  [3.844, 3.959, 3.99, 3.997, 3.999]
+    not established: One mode only; the general O(tau + h^2) bound is the book's theorem.
+end
+
+object gil-40
+    slu:         The false claim that the best cutoff is nine modes is rejected.
+    math:        not (argmin = 9)
+    lean:        none (no Lean statement for this item)
+    provenance:  control, block [7]
+    depends:     gil-17
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        control
+    status:      PASS
+    run:         PASS  [control] claim best cutoff is m=9
+    not established: A control shows the test can fail.
+end
+
+object gil-41
+    slu:         The false claim that the condition number is tan squared is rejected.
+    math:        not (kappa = tan^2(pi/16))
+    lean:        none (no Lean statement for this item)
+    provenance:  control, block [7]
+    depends:     gil-04
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        control
+    status:      PASS
+    run:         PASS  [control] claim condition number is tan^2(pi/(2(N+1))) at N=7
+end
+
+object gil-42
+    slu:         The false claim of 14 modes on the square is rejected.
+    math:        not (count_2 = 14)
+    lean:        none (no Lean statement for this item)
+    provenance:  control, block [7]
+    depends:     gil-14
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        control
+    status:      PASS
+    run:         PASS  [control] claim 14 modes in the square
+end
+
+object gil-43
+    slu:         The false claim that 0.0357985 is the optimum is rejected.
+    math:        not (sqrt(V) = 0.0357985)
+    lean:        none (no Lean statement for this item)
+    provenance:  control, block [7]
+    depends:     gil-22
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        control
+    status:      PASS
+    run:         PASS  [control] claim decoder error 0.0357985 is optimal
+end
+
+object gil-44
+    slu:         The false claim of first-order Euler convergence is rejected.
+    math:        not (ratio -> 2)
+    lean:        none (no Lean statement for this item)
+    provenance:  control, block [7]
+    depends:     gil-39
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        control
+    status:      PASS
+    run:         PASS  [control] claim backward Euler error ratio tends to 2 (first order)
+end
+
+object gil-45
+    slu:         The false claim that the sampled worst error is below 0.9 times the optimum is rejected.
+    math:        not (worst <= 0.9 sqrt(V))
+    lean:        none (no Lean statement for this item)
+    provenance:  control, block [7]
+    depends:     gil-36
+    calc:        python3 ch-geometry-of-information-loss-verify.py
+    tier:        control
+    status:      PASS
+    run:         PASS  [control] claim worst sampled error stays below 0.9 sqrt(V)
+end
+
+object gil-S1
+    slu:         For the observation map, the best lower constant is the square root of one minus rho squared, where rho is the cosine of the smallest angle between the model subspace and the kernel.
+    math:        delta(M,P) = sqrt(1 - rho(M,P)^2)
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.541-548 (Theorem 3)
+    depends:     none
+    calc:        none
+    tier:        stated-not-checked
+    status:      NOT CHECKED HERE
+    not established: Not re-proved here. The Heat book's own Lean file is outside this chapter's evidence.
+end
+
+object gil-S2
+    slu:         The sensor theorems for the interval, the cube and the rectangle are treated in the book.
+    math:        Theorems 7-9
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.770-805
+    depends:     none
+    calc:        none
+    tier:        stated-not-checked
+    status:      NOT CHECKED HERE
+    not established: Not part of this chapter's script.
+end
+
+object gil-S3
+    slu:         The stationary-PDE fold is treated in the book.
+    math:        Theorem 10
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.958
+    depends:     none
+    calc:        none
+    tier:        stated-not-checked
+    status:      NOT CHECKED HERE
+    not established: Not part of this chapter's script.
+end
+
+object gil-S4
+    slu:         The upper bound for the optimal decoder follows from an algebraic identity.
+    math:        d(Ax^2 + B eta^2) - (Ax - B s eta)^2 = AB (s x + eta)^2 >= 0
+    lean:        none (no Lean statement for this item)
+    provenance:  Heat-Recovery v0.5.1 (G6 LLC, 2026), Heat.tex l.697
+    depends:     none
+    calc:        none
+    tier:        stated-not-checked
+    status:      NOT CHECKED HERE
+    not established: Proof is the book's; sampling in gil-35, gil-36 is evidence only.
+end

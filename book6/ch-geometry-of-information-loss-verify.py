@@ -9,7 +9,7 @@ quotes is printed here. Blocks:
   [3] Exact lattice counts of modes below the tolerance, d = 1..6
   [4] Noisy hard-cutoff error bound, modes 1..12 (T=0.01, eps=1e-5)
   [5] Minimax decoder: dual (alpha, beta), primal witness, strong duality,
-      50-digit cross-check, decoder retention, upper and lower error bound
+      60-digit cross-check, decoder retention, upper and lower error bound
   [6] Backward Euler: second-order convergence of the discrete heat decay
   [7] Controls: the same checks must FAIL on deliberately wrong claims
 
@@ -214,7 +214,7 @@ check("strong duality: sum z = V", abs((z9 + z10) - V) < 1e-12, "gap %.2e" % abs
 check("z9, z10 match the page (0.00087145, 0.00030733)",
       round(z9, 8) == 0.00087145 and round(z10, 8) == 0.00030733, "%.8f %.8f" % (z9, z10))
 
-# 50-digit cross-check of the dual
+# 60-digit cross-check of the dual
 getcontext().prec = 60
 PI = Decimal("3.14159265358979323846264338327950288419716939937510582097494")
 e_ = Decimal(10) ** -5
