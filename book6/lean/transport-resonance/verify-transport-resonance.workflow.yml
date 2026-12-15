@@ -28,17 +28,26 @@ jobs:
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- --default-toolchain leanprover/lean4:v4.32.0 -y
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Install NumPy (coupling_check.py imports it)
+        run: python3 -m pip install numpy
       - name: phase-drift (core only)
         working-directory: book6/lean/phase-drift
         run: |
-          set -eu
+          set -euo pipefail
           lean --version
           sh verify.sh | tee /tmp/phase-drift.txt
           grep -q '^ALL GREEN' /tmp/phase-drift.txt
+      - name: general-coupling (core Lean, numerics, contact check)
+        working-directory: book6/lean/transport-resonance/general-coupling
+        run: |
+          set -euo pipefail
+          python3 -m pip install sympy
+          sh verify-general.sh | tee /tmp/general.txt
+          grep -q '^ALL GREEN' /tmp/general.txt
       - name: Transport.lean (core only, 16 theorems)
         working-directory: book6/lean/transport-resonance
         run: |
-          set -eu
+          set -euo pipefail
           lean -o /tmp/Transport.olean Transport.lean > /tmp/transport-axioms.txt 2>&1
           cat /tmp/transport-axioms.txt
           if grep -q 'sorryAx' /tmp/transport-axioms.txt; then echo "::error::sorry in Transport.lean"; exit 1; fi
@@ -58,12 +67,15 @@ jobs:
       - name: Fetch Mathlib at the pinned revision (with cache)
         working-directory: book6/lean/transport-resonance
         run: |
-          set -eux
+          set -euxo pipefail
           lake update
-          lake exe cache get || echo "::warning::cache get failed; Mathlib will build from source"
+          if ! lake exe cache get; then
+            echo "::warning::cache get failed; building the modules Phase.lean imports from source"
+            lake build Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv Mathlib.Analysis.SpecialFunctions.ExpDeriv Mathlib.Analysis.SpecialFunctions.Log.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp Mathlib.Tactic.Ring Mathlib.Tactic.Positivity
+          fi
       - name: Phase.lean (27 theorems) through verify.py
         working-directory: book6/lean/transport-resonance
         run: |
-          set -eux
+          set -euxo pipefail
           lake env python3 verify.py
           python3 replay-repo.py

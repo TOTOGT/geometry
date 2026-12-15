@@ -88,3 +88,7 @@ The existing workflow verify-proofs.yml builds Orthogenesis and SaturnHexagon on
 not touch either folder. `verify-transport-resonance.workflow.yml` in this folder (new, local, inactive until moved to `.github/workflows/`; that path is write-protected for Claude,
 untested on GitHub) adds a core-only job (phase-drift verify.sh; Transport.lean through
 tools/axiom_gate.py) and a Mathlib job for Phase.lean. The Mathlib job has not been run.
+
+## General coupling (added 2026-12-15)
+
+See general-coupling/GENERAL.md: the law for arbitrary k = b + 2a, with each result marked KERNEL, PAPER, DRAFT or OPEN. Nothing above this line was changed.
