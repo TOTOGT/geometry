@@ -38,7 +38,7 @@ def qualified_theorems(src):
     for line in strip_comments(src).split("\n"):
         m = re.match(r"\s*namespace\s+([A-Za-z0-9_.']+)", line)
         if m: ns.append(m.group(1)); continue
-        if re.match(r"\s*section\b", line): ns.append(None); continue
+        if re.match(r"\s*(?:noncomputable\s+)?section\b", line): ns.append(None); continue
         m = re.match(r"\s*end\b\s*([A-Za-z0-9_.']*)", line)
         if m and ns: ns.pop(); continue
         m = re.match(r"\s*(?:private\s+|protected\s+)*(?:theorem|lemma)\s+([A-Za-z0-9_.']+)", line)
@@ -46,6 +46,13 @@ def qualified_theorems(src):
             n = m.group(1)
             out.append(n[len("_root_."):] if n.startswith("_root_.") else ".".join([x for x in ns if x] + [n]))
     return out
+
+
+def augment(src):
+    """Append `#print axioms` for every qualified theorem that has no report line in the source (deterministic)."""
+    have = set(re.findall(r"(?m)^\s*#print\s+axioms\s+([A-Za-z0-9_.']+)", src))
+    add = [n for n in qualified_theorems(src) if n not in have]
+    return src + ("\n-- appended by lean_receipt.py (augmented receipt)\n" + "\n".join("#print axioms " + n for n in add) + "\n" if add else "")
 
 
 def report_names(out):
@@ -115,20 +122,24 @@ def judge(src, output, exit_status, allowed):
     return why, ax
 
 
-def compile_file(file, root, lean_cmd, allowed, out=None, timeout=3600):
+def compile_file(file, root, lean_cmd, allowed, out=None, timeout=3600, aug=False):
     out = out or os.path.dirname(os.path.abspath(file))
     base = os.path.join(out, os.path.basename(file)[:-5] if file.endswith(".lean") else os.path.basename(file))
     ok_p, bad_p = base + ".receipt.json", base + ".failed.json"
     for p in (ok_p, bad_p):
         if os.path.exists(p): os.remove(p)       # a failed rerun can never leave a stale success
     srcb = open(file, "rb").read(); src = srcb.decode()
+    run_file = file
+    if aug:
+        src = augment(src); run_file = base + ".aug.lean"
+        with open(run_file, "w", encoding="utf-8") as f: f.write(src)
     cmd = shlex.split(lean_cmd)
-    rec = {"schema": "lean-receipt/2", "file": file, "file_sha256": sha(srcb), "command": cmd + [file], "allowed_axioms": sorted(allowed),
+    rec = {"schema": "lean-receipt/2", "file": file, "file_sha256": sha(srcb), "command": cmd + [run_file], "augmented": bool(aug), "augmented_sha256": sha(src.encode()) if aug else None, "allowed_axioms": sorted(allowed),
            "mathlib_rev": mathlib_rev(root), "lean_version": None, "local_dependencies": local_imports(src, root), "config_sha256": config_hashes(root),
            "root": os.path.abspath(root)}
     try:
         rec["lean_version"] = subprocess.run(cmd + ["--version"], cwd=root, capture_output=True, text=True, timeout=120).stdout.strip() or None
-        p = subprocess.run(cmd + [file], cwd=root, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(cmd + [run_file], cwd=root, capture_output=True, text=True, timeout=timeout)
         output, status = p.stdout + p.stderr, p.returncode
     except FileNotFoundError as e:
         output, status = "executable not found: %s" % e, 127
@@ -165,7 +176,9 @@ def verify_receipt(rec, srcb, allowed=None, root=None):
     if rec.get("output_sha256") != sha(rec.get("output", "").encode()): p.append("output hash does not recompute")
     for k in ("lean_version", "mathlib_rev", "command"):
         if not rec.get(k): p.append("missing " + k)
-    why, ax = judge(srcb.decode(), rec.get("output", ""), rec.get("exit_status"), set(allowed or rec.get("allowed_axioms", DEFAULT_AXIOMS)))
+    text = augment(srcb.decode()) if rec.get("augmented") else srcb.decode()
+    if rec.get("augmented") and rec.get("augmented_sha256") != sha(text.encode()): p.append("augmented source does not recompute")
+    why, ax = judge(text, rec.get("output", ""), rec.get("exit_status"), set(allowed or rec.get("allowed_axioms", DEFAULT_AXIOMS)))
     p += ["re-judged: " + w for w in why]
     if ax != rec.get("axioms"): p.append("axiom table differs from the recorded output")
     return p
@@ -174,11 +187,11 @@ def verify_receipt(rec, srcb, allowed=None, root=None):
 def main():
     a = argparse.ArgumentParser(); s = a.add_subparsers(dest="c")
     c = s.add_parser("compile"); c.add_argument("file"); c.add_argument("--root", default="."); c.add_argument("--lean-cmd", default="lake env lean")
-    c.add_argument("--allow-axioms", default=",".join(DEFAULT_AXIOMS)); c.add_argument("--out"); c.add_argument("--timeout", type=int, default=3600)
+    c.add_argument("--allow-axioms", default=",".join(DEFAULT_AXIOMS)); c.add_argument("--out"); c.add_argument("--timeout", type=int, default=3600); c.add_argument("--augment", action="store_true")
     v = s.add_parser("verify"); v.add_argument("receipt"); v.add_argument("file"); v.add_argument("--root", default=".")
     x = a.parse_args()
     if x.c == "compile":
-        code, _ = compile_file(x.file, x.root, x.lean_cmd, [t for t in x.allow_axioms.split(",") if t], x.out, x.timeout); sys.exit(code)
+        code, _ = compile_file(x.file, x.root, x.lean_cmd, [t for t in x.allow_axioms.split(",") if t], x.out, x.timeout, x.augment); sys.exit(code)
     if x.c == "verify":
         pr = verify_receipt(json.load(open(x.receipt)), open(x.file, "rb").read(), root=x.root)
         print("VALID" if not pr else "INVALID: " + "; ".join(pr)); sys.exit(1 if pr else 0)

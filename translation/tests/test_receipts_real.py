@@ -100,4 +100,22 @@ class Interrupted(unittest.TestCase):
         e = Env(out="'T.a' depends on axioms: [propext]\n"); self.assertNotEqual(e.run(), 0)   # truncated output: inventory incomplete
 
 
+class Augmented(unittest.TestCase):
+    def test_augmented_receipt_on_real_source(self):
+        src = rd("real_PhaseDrift.lean"); names = lr.qualified_theorems(src)
+        self.assertGreater(len(names), 20); self.assertTrue(all(n.startswith("PhaseDrift.") for n in names))
+        d = tempfile.mkdtemp(); f = os.path.join(d, "PhaseDrift.lean"); open(f, "w").write(src)
+        json.dump({"packages": [{"name": "mathlib", "rev": "r"}]}, open(os.path.join(d, "lake-manifest.json"), "w"))
+        aug = lr.augment(src); self.assertEqual(sorted(lr.report_names("".join("'%s' does not depend on any axioms\n" % n for n in names))), sorted(names))
+        canned = os.path.join(d, "c.txt"); open(canned, "w").write("".join("'%s' depends on axioms: [propext]\n" % n for n in names))
+        exe = os.path.join(d, "fl"); open(exe, "w").write('#!/bin/sh\nif [ "$1" = "--version" ]; then echo v; exit 0; fi\ncat %s\n' % canned); os.chmod(exe, 0o755)
+        with contextlib.redirect_stdout(io.StringIO()):
+            code, rp = lr.compile_file(f, d, exe, lr.DEFAULT_AXIOMS, aug=True)
+        self.assertEqual(code, 0)
+        rec = json.load(open(rp)); self.assertTrue(rec["augmented"]); self.assertEqual(rec["file_sha256"], lr.sha(src.encode()))
+        self.assertEqual(lr.verify_receipt(rec, src.encode(), root=d), [])
+        self.assertTrue(lr.verify_receipt(rec, (src + "\n-- x\n").encode(), root=d))
+        self.assertIn("#print axioms PhaseDrift.", aug)
+
+
 if __name__ == "__main__": unittest.main()
