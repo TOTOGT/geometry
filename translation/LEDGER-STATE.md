@@ -9,3 +9,11 @@ Independent checker gates: {"G1": {"NOT_ESTABLISHED": 114}, "G2": {"PASS": 114},
 Open obligations by code: {"FIDELITY_UNREVIEWED": 65, "LEAN_ABSENT": 49, "NOT_ESTABLISHED": 46, "PROOF_NOT_CHECKED": 4, "SAMPLE_IS_NOT_PROOF": 2, "SOURCE_UNRESOLVED": 88}.
 
 Gaps and history: see GAPS.md.
+
+## 2026-12-16: expanded Heat chapter promoted (Harris recovery)
+- The live chapter `book6/ch-geometry-of-information-loss.html` is now the 12-section edition (sha256 of the shipped file `847d3606e15633fa966b7b157b0e647f455cdfc470f1ad5f39af9ff386ae7461`; the live page also carries the generated verification block, as before). Its records, run log, verify and PHAT scripts are as received.
+- Historical evidence is unchanged: the original pins `gil.*` stay at commit `04a5759c` and still hash. The new files are pinned separately as `heat2.*` at commit `db6e6c18f46d0a686947321fbb21e80ffc637574`.
+- Reproduced here (Python only): `ch-geometry-of-information-loss-verify.py` 45 PASS and output identical to the stored run log; `heat-certificate.py` output identical to `heat-certificate.log`.
+- NOT done: the Lean replay. `heat-receipt.json` is an author-run receipt (GPT side, x86 Linux, Lean 4.32.0). Six declarations (HeatLoss.completion, coordinate, pair, obstruction, aggregate, HeatLoss.infiniteRecovery) are not yet replayed on the pinned Mac toolchain. Independent review remains 0.
+- NOT done: ledger units for the 12-section chapter's new statements, and for `HeatLoss.infiniteRecovery`. The 114 units are unchanged. The 19 supplementary records (483 lines reconstructed from the shipped page, 475 as received before the verification block) are a separate index, not units and not a theorem count.
+- H55B Lemma 5.4 is an analogy only (see `references/register.json`); not read by Claude.

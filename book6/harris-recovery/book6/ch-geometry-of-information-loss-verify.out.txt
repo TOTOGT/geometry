@@ -1,0 +1,96 @@
+
+[1] Eigenpairs of the Dirichlet finite-difference Laplacian
+PASS  1-D: A v_k = mu_k v_k, relative residual <= 1e-11 (N up to 255)  worst relative residual 3.04e-12
+PASS  2-D (N=7): tensor sines are eigenvectors, eigenvalue = sum of 1-D values  worst relative residual 9.01e-16
+PASS  3-D (N=4): tensor sines are eigenvectors, eigenvalue = sum of 1-D values  worst relative residual 7.21e-16
+
+[2] Condition number of the grid Laplacian
+PASS  N=7: kappa = cot^2(pi/(2(N+1)))  kappa=25.274142  formula=25.274142  4(N+1)^2/pi^2=25.938
+PASS  N=63: kappa = cot^2(pi/(2(N+1)))  kappa=1659.379646  formula=1659.379646  4(N+1)^2/pi^2=1660.046
+PASS  N=255: kappa = cot^2(pi/(2(N+1)))  kappa=26560.073701  formula=26560.073701  4(N+1)^2/pi^2=26560.740
+PASS  N=1023: kappa = cot^2(pi/(2(N+1)))  kappa=424971.179169  formula=424971.179169  4(N+1)^2/pi^2=424971.846
+PASS  N=7 gives 25.274 (the value the page quotes)  25.274142369
+PASS  d=1, N=7: isotropic kappa independent of dimension  25.274142369
+PASS  d=2, N=7: isotropic kappa independent of dimension  25.274142369
+PASS  d=3, N=7: isotropic kappa independent of dimension  25.274142369
+PASS  kappa / (4(N+1)^2/pi^2) -> 1 at N=1023 (the O(h^-2) law)  ratio 0.99999843
+
+[3] Exact lattice counts: modes with |k|^2 < 25 (tolerance 1/(5 pi))
+      d=1: 4 modes
+      d=2: 13 modes
+      d=3: 38 modes
+      d=4: 82 modes
+      d=5: 172 modes
+      d=6: 271 modes
+PASS  d=1,2,3 give 4, 13, 38  (4, 13, 38)
+PASS  square: 4+4+3+2 = 13 (first coordinate 1..4)
+PASS  (3,4) and (4,3) lie exactly at the tolerance (|k|^2 = 25)
+PASS  counts strictly increase with dimension (cost of dimensions)  {1: 4, 2: 13, 3: 38, 4: 82, 5: 172, 6: 271}
+
+[4] Noisy hard cutoff, T=0.01, eps=1e-5, lambda_j=(j pi)^2
+      m= 6  bound 0.04547   lower 0.00035
+      m= 7  bound 0.03981   lower 0.00126
+      m= 8  bound 0.03580   lower 0.00554
+      m= 9  bound 0.04350   lower 0.02964
+      m=10  bound 0.19549   lower 0.03183
+      m=11  bound 1.53640   lower 0.02894
+      m=12  bound 14.86941   lower 0.02653
+PASS  best hard cutoff is m=8  argmin m=8
+PASS  m=8,9,10 give 0.03580, 0.04350, 0.19549  [0.0358, 0.0435, 0.19549]
+PASS  error rises beyond the best cutoff (m=8 < 9 < 10 < 11 < 12)
+PASS  m=12 amplifies by orders of magnitude (> 14)  14.869
+PASS  mode-10 obstruction 1/(10 pi) = 0.03183  0.031831
+
+[5] Exact minimax decoder (Theorem 5), K=12, s=R=1
+      dual alpha=0.0010085986  beta=0.0001701894  V=0.0011788  sqrt V=0.0343335
+PASS  optimal error sqrt(V) = 0.0343335  0.034333483
+PASS  active dual constraints are modes 9 and 10  [9, 10]
+PASS  dual left sides at modes 8, 11, 13 are 6.189, 1.205, 1.682  [6.189, 1.205, 1.682]
+PASS  dual feasible for every mode 14..399 (b_j = 0, a_j increasing)
+      primal witness z9=0.00087145  z10=0.00030733
+PASS  primal witness: both budgets exactly exhausted
+PASS  primal witness is feasible (z >= 0)
+PASS  strong duality: sum z = V  gap 2.17e-19
+PASS  z9, z10 match the page (0.00087145, 0.00030733)  0.00087145 0.00030733
+PASS  60-digit arithmetic reproduces alpha, beta, V to 1e-9 relative  V = 0.0011787880317671
+PASS  60-digit solution feasible at modes 1..13
+PASS  decoder keeps 89.7%, 19.4%, 0.46% of modes 8, 9, 10  [89.706, 19.369, 0.455]
+PASS  best cutoff 0.0357985 is 4.27% above optimum  cutoff 0.0357985  excess 4.2670%
+PASS  cutoff is 12.46% above the 1/(10 pi) bound  12.4643%
+PASS  60,000 random admissible (source, noise) pairs never exceed sqrt(V)  max error 0.0281474 vs sqrt V 0.0343335
+PASS  noise chosen to cancel the signal on every mode pair stays below sqrt(V)  max error 0.0342897
+PASS  x* and -x* are both consistent with the all-zero record
+PASS  decoder error on the zero record equals sqrt(V) (bound is attained)  0.034333483 vs 0.034333483
+
+[6] Backward Euler on the first mode, tau = h^2, T = 1/8
+      N=  7  steps=    8  error 3.0637e-02  ratio -
+      N= 15  steps=   32  error 7.9696e-03  ratio 3.844
+      N= 31  steps=  128  error 2.0130e-03  ratio 3.959
+      N= 63  steps=  512  error 5.0455e-04  ratio 3.990
+      N=127  steps= 2048  error 1.2622e-04  ratio 3.997
+      N=255  steps= 8192  error 3.1560e-05  ratio 3.999
+PASS  error ratio under N -> 2N+1 tends to 4 (second order in h with tau = h^2)  [3.844, 3.959, 3.99, 3.997, 3.999]
+
+[7] Controls: the checks above must be able to fail
+PASS  [control] claim best cutoff is m=9
+PASS  [control] claim condition number is tan^2(pi/(2(N+1))) at N=7
+PASS  [control] claim 14 modes in the square
+PASS  [control] claim decoder error 0.0357985 is optimal
+PASS  [control] claim backward Euler error ratio tends to 2 (first order)
+PASS  [control] claim worst sampled error stays below 0.9 sqrt(V)
+
+[HONESTY]
+This script establishes the arithmetic the page quotes: the grid spectrum and
+condition number, the lattice counts, the cutoff table, the optimum of the finite
+linear program with its dual and primal certificates (in double and 60-digit
+arithmetic), and that the stated decoder is never worse than sqrt(V) on 60,000
+random and several thousand adversarial admissible pairs, and attains sqrt(V)
+on the zero record. The sampled upper bound is evidence; the proof is the identity
+d(A x^2 + B eta^2) - (A x - B s eta)^2 = A B (s x + eta)^2 in the Heat book.
+
+It does NOT check: the Lean theorems, the sensor theorems (interval, cube,
+rectangle), the stationary-PDE fold, the PHAT/SLU record, any claim about Volume I,
+or that a real instrument has the deterministic error ball the model assumes.
+The optimum is for diagonal measurements and a spectral ellipsoid, nothing wider.
+
+all checks passed

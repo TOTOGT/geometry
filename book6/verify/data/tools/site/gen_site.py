@@ -164,11 +164,12 @@ def shell(cfg, title, body, depth, active="", extra_head=""):
             "<link rel=\"stylesheet\" href=\"%sassets/vendor/fonts.css\"><link rel=\"stylesheet\" href=\"%sassets/vendor/katex/katex.min.css\">"
             "<link rel=\"stylesheet\" href=\"%sassets/pa-verify.css\">%s</head><body><a class=\"skip\" href=\"#main\">Skip to content</a>%s%s"
             "<footer class=\"pa\"><b>PHAT LƎ∀N SLU</b> · Generated from the translation ledger. Statuses come from evidence files published under <a href=\"%sdata/manifest.json\">data/</a>, not from prose on this page.<br>"
-            "A stored receipt is a record of a compilation that happened elsewhere. It is not a live Lean run.</footer>"
+            "A stored receipt is a record of a compilation that happened elsewhere. It is not a live Lean run."
+            "%s</footer>"
             "<script defer src=\"%sassets/vendor/katex/katex.min.js\"></script>"
             "<script defer src=\"%sassets/vendor/katex/auto-render.min.js\"></script>"
             "<script defer src=\"%sassets/pa-verify.js\"></script><script defer src=\"%sassets/pa-explore.js\"></script></body></html>\n") % (
-        E(title), E(cfg["tagline"][:155]), r, r, r, extra_head, nav, body, r, r, r, r, r))
+        E(title), E(cfg["tagline"][:155]), r, r, r, extra_head, nav, body, r, PR.brand_row(cfg), r, r, r, r))
 
 
 def _bust(h):
