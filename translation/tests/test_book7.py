@@ -57,20 +57,32 @@ class Euler1747(unittest.TestCase):
         while todo:
             ready = [r for r in todo if set(r["depends_on"]) <= done]; self.assertTrue(ready, "cycle"); done |= {r["id"] for r in ready}; todo = [r for r in todo if r not in ready]
 
-    def test_no_row_claims_independent_review_or_unreceipted_kernel_check(self):
+    def test_november_history_is_kept_and_not_called_current(self):
+        by = {r["id"]: r for r in self.rows}
+        self.assertEqual(by["E.thm1.1"]["historical_lean"]["status"], "CONDITIONAL"); self.assertEqual(by["E.prop7.2"]["historical_lean"]["status"], "NATIVE_AUTHOR_REPORTED")
+        for r in self.rows: self.assertNotIn("lean", r, "the November record must live under historical_lean")
+
+    def test_no_row_claims_independent_review_or_replay(self):
         for r in self.rows:
             self.assertEqual(r["review"]["independent"], 0, r["id"])
-            self.assertNotIn(r["lean"]["status"], ("KERNEL_VERIFIED", "INDEPENDENTLY_REPLAYED"), r["id"])
-            self.assertEqual(r["lean"]["receipt"], "none stored in the repository", r["id"])
+            self.assertNotIn(r["current"]["status"], ("INDEPENDENTLY_REPLAYED", "INDEPENDENTLY_REVIEWED"), r["id"])
+        self.assertEqual(self.d["summary"]["independent_review"], 0)
 
-    def test_native_decide_is_never_called_kernel(self):
-        for r in self.rows:
-            if r["lean"]["status"] == "NATIVE_AUTHOR_REPORTED": self.assertNotIn("KERNEL", r["lean"]["status"])
-        self.assertEqual(next(r for r in self.rows if r["id"] == "E.prop7.2")["lean"]["status"], "NATIVE_AUTHOR_REPORTED")
-
-    def test_theorem_1_1_stays_conditional_while_prop_3_1_is_not_formalized(self):
+    def test_exactly_the_final_theorem_is_ci_checked_and_unmapped_rows_are_not_called_open(self):
         by = {r["id"]: r for r in self.rows}
-        if by["E.prop3.1"]["lean"]["status"] == "NOT_FORMALIZED": self.assertEqual(by["E.thm1.1"]["lean"]["status"], "CONDITIONAL")
+        self.assertEqual([r["id"] for r in self.rows if r["current"]["status"] == "CI_CHECKED_UNCONDITIONAL"], ["E.thm1.1"])
+        for r in self.rows:
+            if r["current"]["status"] == "NOT_MAPPED": self.assertNotIn("open obligation", r["current"]["note"].replace("no obligation is declared open", "").lower())
+
+    def test_receipts_match_manifest_sources_and_pins_and_axioms_are_standard(self):
+        rc = self.d["receipts"]
+        self.assertTrue(all(v["matches_manifest"] for v in rc["archives"].values())); self.assertEqual(rc["internal_sums"]["mismatches"], [])
+        self.assertTrue(all(rc["sources_match_dm3_lab"].values())); self.assertTrue(all(rc["pins_match_workflow"].values()))
+        top = next(x for x in rc["axioms"] if x["decl"] == "F8Final.euler_1747_unconditional"); self.assertEqual(set(top["axioms"]), {"propext", "Classical.choice", "Quot.sound"})
+        self.assertFalse(rc["zenodo"]["verified_published_here"])
+
+    def test_chain_facts(self):
+        ch = self.d["dm3"]["chain"]; self.assertEqual(ch["count"], 89); self.assertEqual(ch["last"], "F8Join"); self.assertEqual(ch["with_sorry"], []); self.assertEqual(ch["with_axiom_decls"], [])
 
     def test_reproduced_rows_have_a_run_audit(self):
         for r in self.rows:
