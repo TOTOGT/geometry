@@ -28,7 +28,10 @@ class Book7(unittest.TestCase):
         import hashlib
         for r in self.inv["records"]:
             p = os.path.join(REPO, r["page"])
-            if os.path.exists(p): self.assertEqual(hashlib.sha256(open(p, "rb").read()).hexdigest(), r["page_sha256"], r["id"])
+            if os.path.exists(p):
+                import re as _re
+                b = _re.sub(rb"\n<!--pa-verify-7:begin-->.*?<!--pa-verify-7:end-->\n", b"", open(p, "rb").read(), flags=_re.S)
+                self.assertEqual(hashlib.sha256(b).hexdigest(), r["page_sha256"], r["id"])
 
     def test_site_generates_and_passes_the_checker(self):
         import inventory_site as S, check_site
@@ -139,3 +142,39 @@ class IndexPatch(unittest.TestCase):
         a, b = os.path.join(d, "a.html"), os.path.join(d, "b.html"); run(src, a); run(a, b)
         ta = open(a, encoding="utf-8").read(); self.assertEqual(ta.count("<!--pa-verify-7:begin-->"), 1); self.assertEqual(ta, open(b, encoding="utf-8").read())
         self.assertIn("PHAT LƎ∀N SLU", ta); self.assertIn("verify/euler.html", ta); self.assertIn("No chapter has been independently reviewed", ta)
+
+
+class VerifiedClaims(unittest.TestCase):
+    """A page may not show VERIFIED for a proof that has sorry, admit, an axiom, or no evidence file."""
+    def _scan(self, files):
+        import tempfile, sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "book7"))
+        import verified_claims as vc
+        with tempfile.TemporaryDirectory() as d:
+            for n, c in files.items():
+                os.makedirs(os.path.dirname(os.path.join(d, n)) or d, exist_ok=True); open(os.path.join(d, n), "w", encoding="utf-8").write(c)
+            return vc.scan(d)["findings"]
+    def test_sorry_blocks_verified(self):
+        f = self._scan({"p.html": "<p>[VERIFIED — Lean 4, A.lean]</p>", "A.lean": "theorem t : True := by sorry"})
+        self.assertEqual([x["kind"] for x in f], ["lean_sorry"])
+    def test_admit_and_axiom_block_verified(self):
+        self.assertEqual([x["kind"] for x in self._scan({"p.html": "[VERIFIED — B.lean]", "B.lean": "theorem t : True := by admit"})], ["lean_admit"])
+        self.assertEqual([x["kind"] for x in self._scan({"p.html": "[VERIFIED — C.lean]", "C.lean": "axiom foo : False"})], ["lean_axiom_decls"])
+    def test_clean_file_and_commented_sorry_pass(self):
+        self.assertEqual(self._scan({"p.html": "[VERIFIED — D.lean]", "D.lean": "-- sorry later\n/- sorry -/\ntheorem t : True := trivial"}), [])
+    def test_missing_file_blocks_verified(self):
+        self.assertEqual([x["kind"] for x in self._scan({"p.html": "[VERIFIED — E.lean]"})], ["lean_file_missing"])
+        self.assertEqual([x["kind"] for x in self._scan({"p.html": "[VERIFIED — run.py]"})], ["script_missing"])
+    def test_withdrawn_label_is_exempt(self):
+        self.assertEqual(self._scan({"p.html": "[PARTIAL — earlier VERIFIED withdrawn, F.lean]"}), [])
+    def test_latex_escaped_names_resolve(self):
+        self.assertEqual(self._scan({"p.html": "[VERIFIED — G\\_h.lean]", "G_h.lean": "theorem t : True := trivial"}), [])
+    def test_no_new_findings_in_this_repository_and_baseline_only_shrinks(self):
+        import subprocess, sys
+        r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "book7", "verified_claims.py"), "--repo", REPO,
+                            "--dm3-facts", os.path.join(REPO, "book7/verify/data/dm3-facts.json"), "--baseline", os.path.join(REPO, "translation/book7/verified-claims-baseline.json")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout); self.assertNotIn("STALE", r.stdout, r.stdout)
+    def test_wp59_does_not_call_t1_or_t2_verified(self):
+        t = open(os.path.join(REPO, "book7/wp59-dark-matter-lensing.html"), encoding="utf-8").read()
+        self.assertNotRegex(t, r"\[VERIFIED[^\]]*(?:Lean|DarkMatter_MachineVerified|integral_mono)")
+        self.assertIn("correction-2026-12-16", t)

@@ -6,7 +6,8 @@ Nothing here says a chapter's mathematics is right; a passing script says only w
 usage: inventory.py build --repo GIT_CHECKOUT --commit SHA --runs DIR [--runs2 DIR] --out DIR
   runs/runs2 hold <name>.out/.exit/.sec written by running `python3 -I book7/<name>.py` (runs2 takes precedence: a git checkout)."""
 import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys
-sha = lambda b: hashlib.sha256(b).hexdigest()
+GENERATED = re.compile(rb"\n<!--pa-verify-7:begin-->.*?<!--pa-verify-7:end-->\n", re.S)
+def sha(b): return hashlib.sha256(GENERATED.sub(b"", b)).hexdigest()  # generated navigation is not authored text
 
 def rd(p, d=""):
     try: return open(p, encoding="utf-8", errors="replace").read()
