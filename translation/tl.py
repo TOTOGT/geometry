@@ -285,12 +285,13 @@ def build_il(repo, S):
         import lean_receipt
         with open(rc, encoding="utf-8") as f:
             rj = json.load(f)
-        probs = lean_receipt.verify_receipt(rj, fetch_source(repo, S["il.lean"]))
+        probs = lean_receipt.verify_receipt(rj, fetch_source(repo, S["il.lean"]), root=repo if os.path.isfile(os.path.join(repo, "lake-manifest.json")) else None)
         if probs:
             print("WARNING: receipt rejected:", "; ".join(probs))
         else:
             ax = rj["axioms"]; rcp = {"file": "lean/AlgebraicBound.receipt.json", "sha256": sha(open(rc, "rb").read()), "lean_version": rj["lean_version"],
-                                      "mathlib_rev": rj["mathlib_rev"], "command": rj["command"], "exit_status": rj["exit_status"]}
+                                      "mathlib_rev": rj["mathlib_rev"], "command": rj["command"], "exit_status": rj["exit_status"],
+                                      "local_dependencies": rj["local_dependencies"], "config_sha256": rj["config_sha256"]}
     units = []
     for r in recs:
         n = r["id"][3:]

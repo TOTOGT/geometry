@@ -4,6 +4,9 @@
 compile:  python3 lean_receipt.py compile FILE --root PROJECT_ROOT [--lean-cmd "lake env lean"] [--allow-axioms a,b,c] [--out DIR]
 verify:   python3 lean_receipt.py verify RECEIPT.json FILE
 
+Beyond the file itself a receipt binds the transitive closure of LOCAL imports (module -> path -> sha256), and the project
+configuration files (lakefile.*, lake-manifest.json, lean-toolchain).  The declaration inventory must be exact: every
+theorem/lemma declared in the source (namespace-qualified) has exactly one axiom report and no report names anything else.
 A success receipt (FILE.receipt.json) exists only if ALL hold: the executable ran, exit status 0, no error lines, no
 'sorry' warning, the source has no sorry/admit/axiom/native_decide, every theorem/lemma has a `#print axioms` report,
 and every reported axiom is in the allowed set (default propext, Classical.choice, Quot.sound).  Every run first deletes
@@ -27,6 +30,45 @@ def strip_comments(t):
 
 def declared_theorems(src):
     return sorted(set(re.findall(r"(?m)^\s*(?:private\s+|protected\s+)*(?:theorem|lemma)\s+([A-Za-z0-9_.']+)", strip_comments(src))))
+
+
+def qualified_theorems(src):
+    """Namespace-qualified theorem/lemma names, in source order (duplicates preserved)."""
+    ns, out = [], []
+    for line in strip_comments(src).split("\n"):
+        m = re.match(r"\s*namespace\s+([A-Za-z0-9_.']+)", line)
+        if m: ns.append(m.group(1)); continue
+        if re.match(r"\s*section\b", line): ns.append(None); continue
+        m = re.match(r"\s*end\b\s*([A-Za-z0-9_.']*)", line)
+        if m and ns: ns.pop(); continue
+        m = re.match(r"\s*(?:private\s+|protected\s+)*(?:theorem|lemma)\s+([A-Za-z0-9_.']+)", line)
+        if m:
+            n = m.group(1)
+            out.append(n[len("_root_."):] if n.startswith("_root_.") else ".".join([x for x in ns if x] + [n]))
+    return out
+
+
+def report_names(out):
+    return re.findall(r"'([^']+)' (?:depends on axioms: \[[^\]]*\]|does not depend on any axioms)", out)
+
+
+def local_imports(src, root, seen=None, base=None):
+    """Transitive closure of imports that resolve to a .lean file under root."""
+    seen = {} if seen is None else seen
+    for mod in re.findall(r"(?m)^\s*import\s+([A-Za-z0-9_.]+)", strip_comments(src)):
+        p = os.path.join(root, *mod.split(".")) + ".lean"
+        if os.path.isfile(p) and mod not in seen:
+            b = open(p, "rb").read()
+            seen[mod] = {"path": os.path.relpath(p, root), "sha256": sha(b)}
+            local_imports(b.decode(), root, seen)
+    return seen
+
+
+CONFIG_FILES = ["lakefile.lean", "lakefile.toml", "lake-manifest.json", "lean-toolchain"]
+
+
+def config_hashes(root):
+    return {f: sha(open(os.path.join(root, f), "rb").read()) for f in CONFIG_FILES if os.path.isfile(os.path.join(root, f))}
 
 
 def parse_axioms(out):
@@ -62,15 +104,18 @@ def judge(src, output, exit_status, allowed):
     if re.search(r"(?m)(^|\s)error(\(|:)", output): why.append("output contains an error")
     if "declaration uses 'sorry'" in output or "declaration uses `sorry`" in output: why.append("output reports sorry")
     ax = parse_axioms(output)
-    for t in declared_theorems(src):
-        if not any(k == t or k.endswith("." + t) for k in ax): why.append("no axiom report for theorem %s" % t)
+    exp, got = qualified_theorems(src), report_names(output)
+    if len(exp) != len(set(exp)): why.append("duplicate theorem declarations in source: %s" % sorted({x for x in exp if exp.count(x) > 1}))
+    for t in sorted(set(exp) - set(got)): why.append("missing axiom report for %s" % t)
+    for t in sorted({x for x in got if got.count(x) > 1}): why.append("duplicate axiom report for %s" % t)
+    for t in sorted(set(got) - set(exp)): why.append("unexpected axiom report for %s" % t)
     for k, v in ax.items():
         bad = [a for a in v if a not in allowed]
         if bad: why.append("%s depends on unauthorised axiom(s) %s" % (k, bad))
     return why, ax
 
 
-def compile_file(file, root, lean_cmd, allowed, out=None):
+def compile_file(file, root, lean_cmd, allowed, out=None, timeout=3600):
     out = out or os.path.dirname(os.path.abspath(file))
     base = os.path.join(out, os.path.basename(file)[:-5] if file.endswith(".lean") else os.path.basename(file))
     ok_p, bad_p = base + ".receipt.json", base + ".failed.json"
@@ -78,11 +123,12 @@ def compile_file(file, root, lean_cmd, allowed, out=None):
         if os.path.exists(p): os.remove(p)       # a failed rerun can never leave a stale success
     srcb = open(file, "rb").read(); src = srcb.decode()
     cmd = shlex.split(lean_cmd)
-    rec = {"schema": "lean-receipt/1", "file": file, "file_sha256": sha(srcb), "command": cmd + [file], "allowed_axioms": sorted(allowed),
-           "mathlib_rev": mathlib_rev(root), "lean_version": None}
+    rec = {"schema": "lean-receipt/2", "file": file, "file_sha256": sha(srcb), "command": cmd + [file], "allowed_axioms": sorted(allowed),
+           "mathlib_rev": mathlib_rev(root), "lean_version": None, "local_dependencies": local_imports(src, root), "config_sha256": config_hashes(root),
+           "root": os.path.abspath(root)}
     try:
         rec["lean_version"] = subprocess.run(cmd + ["--version"], cwd=root, capture_output=True, text=True, timeout=120).stdout.strip() or None
-        p = subprocess.run(cmd + [file], cwd=root, capture_output=True, text=True, timeout=3600)
+        p = subprocess.run(cmd + [file], cwd=root, capture_output=True, text=True, timeout=timeout)
         output, status = p.stdout + p.stderr, p.returncode
     except FileNotFoundError as e:
         output, status = "executable not found: %s" % e, 127
@@ -91,6 +137,7 @@ def compile_file(file, root, lean_cmd, allowed, out=None):
     why, ax = judge(src, output, status, set(allowed))
     if rec["lean_version"] is None: why.append("could not determine Lean version")
     if rec["mathlib_rev"] is None: why.append("could not determine Mathlib revision from lake-manifest.json")
+    if status < 0: why.append("compile interrupted by signal %d" % -status)
     rec.update({"exit_status": status, "output": output, "output_sha256": sha(output.encode()), "axioms": ax, "declared_theorems": declared_theorems(src)})
     if why:
         rec.update({"status": "FAILED", "reasons": why}); rec["body_sha256"] = body_sha(rec)
@@ -103,10 +150,14 @@ def compile_file(file, root, lean_cmd, allowed, out=None):
     print("OK: %s (%d declarations, axioms within %s)" % (ok_p, len(ax), sorted(allowed))); return 0, ok_p
 
 
-def verify_receipt(rec, srcb, allowed=None):
+def verify_receipt(rec, srcb, allowed=None, root=None):
     """Return list of problems; empty means the receipt is a valid success receipt for exactly these source bytes."""
     p = []
-    if rec.get("schema") != "lean-receipt/1": p.append("unknown schema")
+    if rec.get("schema") != "lean-receipt/2": p.append("unknown schema")
+    if root is not None:
+        cur = local_imports(srcb.decode(), root)
+        if cur != rec.get("local_dependencies"): p.append("local dependencies changed since the receipt (%s)" % sorted(set(cur) ^ set(rec.get("local_dependencies", {})) or [m for m in cur if cur[m] != rec.get("local_dependencies", {}).get(m)]))
+        if config_hashes(root) != rec.get("config_sha256"): p.append("project configuration (lakefile/manifest/toolchain) changed since the receipt")
     if rec.get("status") != "OK": p.append("status is not OK")
     if rec.get("exit_status") != 0: p.append("exit status is not 0")
     if rec.get("body_sha256") != body_sha(rec): p.append("receipt body hash does not recompute")
@@ -123,13 +174,13 @@ def verify_receipt(rec, srcb, allowed=None):
 def main():
     a = argparse.ArgumentParser(); s = a.add_subparsers(dest="c")
     c = s.add_parser("compile"); c.add_argument("file"); c.add_argument("--root", default="."); c.add_argument("--lean-cmd", default="lake env lean")
-    c.add_argument("--allow-axioms", default=",".join(DEFAULT_AXIOMS)); c.add_argument("--out")
-    v = s.add_parser("verify"); v.add_argument("receipt"); v.add_argument("file")
+    c.add_argument("--allow-axioms", default=",".join(DEFAULT_AXIOMS)); c.add_argument("--out"); c.add_argument("--timeout", type=int, default=3600)
+    v = s.add_parser("verify"); v.add_argument("receipt"); v.add_argument("file"); v.add_argument("--root", default=".")
     x = a.parse_args()
     if x.c == "compile":
-        code, _ = compile_file(x.file, x.root, x.lean_cmd, [t for t in x.allow_axioms.split(",") if t], x.out); sys.exit(code)
+        code, _ = compile_file(x.file, x.root, x.lean_cmd, [t for t in x.allow_axioms.split(",") if t], x.out, x.timeout); sys.exit(code)
     if x.c == "verify":
-        pr = verify_receipt(json.load(open(x.receipt)), open(x.file, "rb").read())
+        pr = verify_receipt(json.load(open(x.receipt)), open(x.file, "rb").read(), root=x.root)
         print("VALID" if not pr else "INVALID: " + "; ".join(pr)); sys.exit(1 if pr else 0)
     a.print_help(); sys.exit(2)
 

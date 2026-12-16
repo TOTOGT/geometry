@@ -90,7 +90,19 @@ def review_gate(u, g, reviews, dg):
     return best or gate("NOT_ESTABLISHED", "no independent review recorded")
 
 
-def run(ledger, sources, reviews, get):
+def qualified(src):
+    ns, out = [], []
+    for line in strip_lean_comments(src).split("\n"):
+        m = re.match(r"\s*namespace\s+([\w.']+)", line)
+        if m: ns.append(m.group(1)); continue
+        if re.match(r"\s*section\b", line): ns.append(None); continue
+        if re.match(r"\s*end\b", line) and ns: ns.pop(); continue
+        m = re.match(r"\s*(?:private\s+|protected\s+)*(?:theorem|lemma)\s+([\w.']+)", line)
+        if m: out.append(".".join([x for x in ns if x] + [m.group(1)]))
+    return out
+
+
+def run(ledger, sources, reviews, get, root=None):
     S = {s["key"]: s for s in sources["sources"]}
     raw, pin_bad = {}, {}
     for k, s in S.items():
@@ -116,6 +128,13 @@ def run(ledger, sources, reviews, get):
                   and r.get("output_sha256") == sha(r.get("output", "").encode()) and r.get("lean_version") and r.get("mathlib_rev") and r.get("command")
                   and not re.search(r"(?m)(^|\s)error(\(|:)", r.get("output", "")) and "uses 'sorry'" not in r.get("output", ""))
             tab = axioms(r.get("output", ""))
+            names = re.findall(r"'([^']+)' (?:depends on axioms|does not depend)", r.get("output", ""))
+            ok = ok and r.get("schema") == "lean-receipt/2" and sorted(names) == sorted(qualified(raw["il.lean"].decode())) and len(names) == len(set(names))
+            if root and ok:
+                cfg = {f: sha(open(os.path.join(root, f), "rb").read()) for f in ("lakefile.lean", "lakefile.toml", "lake-manifest.json", "lean-toolchain") if os.path.isfile(os.path.join(root, f))}
+                ok = ok and cfg == r.get("config_sha256")
+                for mod, d in (r.get("local_dependencies") or {}).items():
+                    pth = os.path.join(root, d["path"]); ok = ok and os.path.isfile(pth) and sha(open(pth, "rb").read()) == d["sha256"]
             allowed = {"propext", "Classical.choice", "Quot.sound"}
             if ok and tab == {k: sorted(v) for k, v in r.get("axioms", {}).items()} and all(set(v) <= allowed for v in tab.values()): ax_il = tab
         except Exception:
@@ -252,7 +271,7 @@ def main():
     src = json.load(open(os.path.join(ROOT, "sources.json"), encoding="utf-8"))
     rp = os.path.join(ROOT, "ledger", "reviews.json")
     rev = json.load(open(rp))["reviews"] if os.path.exists(rp) else []
-    res = run(led, src, rev, git_getter(a.repo))
+    res = run(led, src, rev, git_getter(a.repo), root=a.repo)
     s = summarize(res)
     print(json.dumps(s, indent=1))
     if a.out: json.dump({"summary": s, "units": res}, open(a.out, "w"), indent=1, sort_keys=True)
