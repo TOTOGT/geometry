@@ -115,6 +115,12 @@ def record_brand(cfg):
 
 # Editorial rule: every refutation is addressed in the book where the claim appears (config key "corrections":
 # unit id -> '<chapter page>#<anchor>'), linked from every card, subject page and unit page; the correction links back.
+def brand_row(cfg):
+    """Canonical brand register (config key "brands"): name, class and what each is. Rendered in the footer of every page."""
+    bs = cfg.get("brands", [])
+    if not bs: return ""
+    return '<div class="brands" aria-label="Brands">%s</div>' % "".join('<span class="bn bn-%s" title="%s">%s</span>' % (E(b["key"]), E(b["is"]), E(b["name"])) for b in bs)
+
 def correction_link(cfg, uid, depth):
     url = cfg.get("corrections", {}).get(uid)
     if not url: return ""

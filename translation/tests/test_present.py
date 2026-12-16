@@ -49,3 +49,19 @@ class BookCorrections(unittest.TestCase):
             txt = open(os.path.join(self.repo, page), encoding="utf-8").read()
             self.assertIn('id="%s"' % anchor, txt, "%s: anchor missing" % uid)
             self.assertIn("book6/verify/u/%s.html" % uid, txt, "%s: no link back to evidence" % uid)
+
+
+class BrandRegister(unittest.TestCase):
+    NAMES = ["PHAT LƎ∀N SLU", "dm³-lab", "G⁶", "G6 LLC", "Principia Orthogona", "Imaginary Origin", "AXLE", "LAW3M"]
+
+    def test_canonical_spellings_are_exact(self):
+        cfg = json.load(open(os.path.join(ROOT, "site", "book6.site.json"), encoding="utf-8"))
+        self.assertEqual([b["name"] for b in cfg["brands"]], self.NAMES)
+        self.assertEqual("".join(cfg["record_brand"]), "PHATLƎ∀NSLU")
+
+    def test_every_generated_page_carries_the_brand_row(self):
+        site = os.path.join(os.path.dirname(ROOT), "book6", "verify")
+        if not os.path.isdir(site): self.skipTest("site not generated here")
+        for f in ("index.html", "library.html", "s/pd.html", "u/b6.pd.decay_ode_false.html"):
+            t = open(os.path.join(site, f), encoding="utf-8").read()
+            for n in self.NAMES: self.assertIn(">%s</span>" % n, t, "%s lacks %s" % (f, n))
