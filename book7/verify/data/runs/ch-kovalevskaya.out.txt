@@ -1,0 +1,70 @@
+======================================================================
+ch-kovalevskaya-verify.py -- the third integrable top
+======================================================================
+
+[1] the three universal integrals, for every body
+  PASS  C = 1.0   E drift 2.13e-14
+  PASS  C = 1.0   L drift 2.24e-14
+  PASS  C = 1.0   |g|^2 drift 3.40e-14
+  PASS  C = 1.3   E drift 2.58e-14
+  PASS  C = 1.3   L drift 1.56e-14
+  PASS  C = 1.3   |g|^2 drift 1.98e-14
+  PASS  C = 0.8   E drift 1.49e-14
+  PASS  C = 0.8   L drift 4.05e-14
+  PASS  C = 0.8   |g|^2 drift 2.58e-14
+  PASS  C = 0.5   E drift 1.56e-14
+  PASS  C = 0.5   L drift 4.45e-14
+  PASS  C = 0.5   |g|^2 drift 2.13e-14
+
+[2] K is conserved at A = B = 2C
+  PASS  C = 1.0 (A = B = 2C)   K drift = 3.317e-14   page says 3.3e-14
+  PASS  and the page's figure is right   3.317e-14
+
+[3] K is not conserved off it
+  PASS  C = 1.3   K drift = 9.767e-01   page says 9.8e-01 -- order one, not a small error
+  PASS     and it matches the page to one significant figure   got 0.977, page 0.980
+  PASS  C = 0.8   K drift = 1.190e+00   page says 1.2e+00 -- order one, not a small error
+  PASS     and it matches the page to one significant figure   got 1.190, page 1.200
+  PASS  C = 0.5   K drift = 7.184e-01   page says 7.2e-01 -- order one, not a small error
+  PASS     and it matches the page to one significant figure   got 0.718, page 0.720
+
+[4] controls
+  PASS  Euler case (c = 0): K drift 3.56e-14 -- trivially conserved   with c = 0 the K formula reduces to a function of p, q alone
+  PASS  Euler case: E conserved 9.20e-15
+
+[5] not an artefact of one initial condition
+  PASS  over 6 random initial conditions, worst K drift at A=B=2C is 4.74e-14
+  PASS  and the best K drift at C = 1.15 is 1.37e-02   no initial condition rescues a body off the condition
+
+[6] the gap the page claims
+  PASS  C = 1.0 vs C = 1.3 differ by 13.5 orders of magnitude   page says thirteen
+
+======================================================================
+[HONESTY]
+======================================================================
+  What this establishes. Under a fixed-step RK4 integrator, Kovalevskaya's K
+  is conserved at A = B = 2C to the level of the integrator's own error on the
+  universal integrals, and is not conserved at nearby C by a relative amount of
+  order one. Block [5] repeats this from six random initial conditions, so the
+  result is not an accident of the trajectory chosen. Block [1] shows the
+  integrator is trustworthy on this problem, since E, L and |g|^2 hold to 1e-12
+  in every case including the ones where K fails -- so a K drift of 100% is the
+  physics, not the arithmetic.
+
+  What it does not establish. This is numerical evidence that K is a first
+  integral, not a proof. The proof is Kovalevskaya's, by direct differentiation,
+  and takes a page. Nor does anything here establish HUSSON'S theorem -- that
+  Euler, Lagrange and Kovalevskaya exhaust the integrable cases. No finite
+  search over C could establish that; the page cites Husson 1906 and this
+  script does not touch it.
+
+  Block [4]'s Euler control is weak by construction: at c = 0 the expression K
+  reduces to (p^2-q^2)^2 + (2pq)^2 = (p^2+q^2)^2, which is conserved for a
+  symmetric body for reasons that have nothing to do with Kovalevskaya. It is
+  included as a sanity check on the integrator, not as evidence.
+
+  Nothing here concerns her method. The page's claim that she found the case by
+  demanding meromorphic solutions in complex time is a historical statement
+  about the 1889 memoir, cited there, and arithmetic cannot verify it.
+
+All blocks pass.

@@ -1,0 +1,155 @@
+
+======================================================================
+  [1]  THE DICTIONARY, AND ITS ERROR TERM
+======================================================================
+  Full water waves:      omega^2 = g k tanh(kh)
+  Long-wave model:       omega = sqrt(gh) k [1 - (kh)^2/6 + 19(kh)^4/360 - ...]
+  The (kh)^2/6 term is where KdV's dispersive derivative comes from.
+
+           kh           exact   3-term series      rel err
+         0.05      0.04997918      0.04997918     2.84e-10
+         0.10      0.09983386      0.09983386     1.82e-08
+         0.20      0.19868333      0.19868356     1.16e-06
+         0.40      0.38984559      0.38987378     7.23e-05
+         0.80      0.72885487      0.73196089     4.26e-03
+         1.50      1.16521345      1.33828125     1.49e-01
+    PASS  the series is exact to 1e-10 at kh = 0.05
+    PASS  the error grows monotonically with kh, as an asymptotic series must
+    PASS  doubling kh from 0.2 to 0.4 multiplies the error by 63, consistent with (kh)^6
+    PASS  and at kh = 1.5 the model is 15% wrong, which it tells you
+
+     A model that is exact in a limit and wrong outside it, with the
+     exponent of its wrongness available. That is a dictionary. An
+     analogy has no such term and cannot be pushed until it breaks.
+
+======================================================================
+  [2]  WHAT SURVIVES THE TRANSLATION: THE SOLITON
+======================================================================
+  u_t + 6 u u_x + u_xxx = 0,   u = (c/2) sech^2( sqrt(c)/2 (x - ct) )
+
+    PASS  the sech^2 profile satisfies KdV at 18 points (max residual 3.3e-04, finite-difference limited)
+     amplitude = c/2, speed = c, width ~ 1/sqrt(c): a taller wave is a
+     faster and narrower one. Three observables, ONE parameter. That
+     rigidity is what the long-wave dictionary carried across, and it is
+     why the model is worth having rather than merely simpler.
+
+======================================================================
+  [3]  THREE HONEST 'AVERAGE SPEEDS', AND THE SCALING PICKS
+======================================================================
+  One layered medium, c = 1 and c = 2 in equal thickness:
+
+     arithmetic mean of c         1.500000
+     harmonic mean of c           1.333333    travel time, short waves
+     sqrt(harmonic mean of c^2)   1.264911    effective medium, long waves
+    PASS  the three averages are 1.500000, 1.333333, 1.264911 -- all different
+
+     arithmetic vs effective-medium : 18.6% apart
+     travel-time vs effective-medium: 5.4% apart
+
+     Three defensible answers to "what speed does this medium have", and
+     which one is right is not taste -- it is whether the wavelength is long
+     or short against the layering. Choose the wrong regime and you are wrong
+     by up to 19% with nothing reporting an error. Nachbin's whole subject is
+     deriving which one applies and bounding the difference.
+
+======================================================================
+  [4]  TIME REVERSAL IS A PHASE-SPACE OPERATION, NOT A REPLAY
+======================================================================
+  The first attempt at this failed and the failure was instructive. A wave was
+  run forward, the FIELD u recorded at an aperture, the recording time-reversed
+  and re-injected as a source term. Amplitude collapsed to 1e-30 and the peak
+  landed 86 cells from the source.
+
+  The diagnosis is mechanics, not numerics. The state of a wave is not u. It is
+  (u, v) with v = u_t -- position and momentum -- and reversing a trajectory
+  means flipping the momentum:
+
+        T : (u, v)  ->  (u, -v)
+
+  Recording u alone keeps half the state and throws away the half that carries
+  direction. No amount of careful re-injection recovers it.
+
+  Done properly, with a Stormer-Verlet integrator that is itself exactly
+  time-reversible, the test is: run forward NT steps, flip v, run NT more, and
+  compare with where you started.
+
+        damping    ||u_rec - u_0||        rel err
+         0.0000          1.207e-14      3.595e-15
+         0.0005          7.935e-01      2.363e-01
+         0.0020          2.189e+00      6.516e-01
+         0.0080          3.222e+00      9.594e-01
+         0.0300          3.223e+00      9.598e-01
+    PASS  with no damping the pulse returns to machine precision (3.6e-15)
+    PASS  the recovery error grows monotonically with the damping
+    PASS  conservative and damped differ by 3e+14 in recovery
+
+     At gamma = 0 the flow is SYMPLECTIC and the reversal is exact. Turn on
+     damping and it is no longer symplectic -- a damped mechanical system is the
+     standard example of CONTACT Hamiltonian dynamics, where the extra Reeb
+     direction carries the dissipated action -- and the pulse does not come back
+     at all. The saturation near 1.0 is simply the field having decayed to
+     nothing, so the reversed run has nothing left to reconstruct.
+
+     WHICH IS A MEASUREMENT OF THIS CORPUS'S OWN FOUNDING MOVE. Volume I escapes
+     from symplectic to contact geometry because Liouville forbids attractors on
+     a compact symplectic manifold and the framework needs post-fold stability.
+     That escape buys an attractor and it costs reversibility, and the two
+     columns above are the price in numbers: 3.6e-15 against 0.96.
+
+     NOT DEMONSTRATED HERE. Nachbin's actual result -- that refocusing in a
+     RANDOM medium is sharper than in a homogeneous one, disorder improving
+     resolution through multiple scattering. That needs the recording-aperture
+     construction this block deliberately sets aside, and it is not attempted.
+
+
+======================================================================
+  [4b]  ONE DEMONSTRATION STILL ABANDONED, AND WHY
+======================================================================
+  HOMOGENISATION BY TRAVEL TIME. A layered medium was driven with a pulse and
+  the arrival time measured, expecting convergence to sqrt(harmonic mean of c^2)
+  = 1.2649 as the layers thinned. Measured speeds sat at 1.31-1.35 across five
+  thicknesses and did not converge -- because FRONT ARRIVAL measures the
+  geometric-optics speed, the travel-time average 1.3333, whatever the effective
+  medium does to the body of the pulse. The experiment measured the wrong thing.
+  Block [3] keeps what the mistake taught, which is worth more than the
+  simulation would have been. Unlike the time-reversal attempt above, this one
+  has not been repaired: doing it properly needs a phase-velocity measurement on
+  a narrow-band wavetrain, not a pulse front.
+
+    PASS  the remaining failure is recorded rather than quietly dropped
+
+======================================================================
+  [5]  CONTROL: THIS SCRIPT COMPUTED SOMETHING
+======================================================================
+    PASS  the dispersion table has 6 rows
+    PASS  the error spans six orders across the table
+    PASS  the soliton has amplitude c/2 at its crest
+    A vacuous pass is a pass. Block [5] exists so that block [1] cannot
+    report agreement by having evaluated one point twice.
+
+======================================================================
+  [HONESTY]  What this establishes, and what it does not.
+======================================================================
+
+  ESTABLISHED. That the long-wave dictionary for water waves is exact in its
+  limit, wrong outside it, and carries an exponent saying how wrong -- verified
+  over six orders of magnitude of error. That the KdV soliton locks amplitude,
+  speed and width to one parameter. That one layered medium has three
+  defensible average speeds and the scaling regime, not preference, decides.
+
+  NOT ESTABLISHED. Anything whatsoever about dm3. Nachbin does not work on this
+  framework, has no connection to it, and nothing here is evidence for it. What
+  his work supplies is a standard: a translation between two descriptions, with
+  the error term written down, pushed until it breaks, and the breaking point
+  reported. This corpus has asserted translations without that term more than
+  once and been wrong by a factor of five for it.
+
+  AND THE PART THAT IS ONLY A QUOTE. The 1997 sentence about the tradutor
+  simultaneo is from a set of lecture notes, not a theorem. It is in this
+  gallery because the corpus took the sentence and needed to know whether the
+  man who wrote it meant it technically. Blocks [1] to [3] are the answer: he
+  did.
+
+======================================================================
+  ALL CHECKS PASSED
+======================================================================

@@ -1,0 +1,271 @@
+ch-feynman-verify.py — companion to book7/ch-feynman.html.
+
+Eight blocks. Every number and every curve in the chapter is produced here.
+The chapter quotes nothing this script does not print.
+
+  [1] The contact defect.  alpha(X) = -2(r-1)^2 e^{-z}, exactly, everywhere.
+  [2] The Reeb field of alpha = dz - r^2 dtheta is d/dz, so alpha has NO
+      periodic Reeb orbit.  The dm3 cycle is therefore not a Reeb orbit.
+  [3] Contact action per period.  Zero on Gamma = {r=1}; strictly negative
+      off it; monotone to zero along every orbit that converges.
+  [4] Floquet data of Gamma and the weight a periodic-orbit sum would give
+      it.  T* = 2pi, mu_max = -2, multiplier e^{-4pi}.
+  [5] Stationary phase.  |INT e^{i x^{k+1}/((k+1)h)} w(x) dx| ~ C h^{1/(k+1)},
+      w a C-infinity bump on (-1,1), fitted for k = 1..4.  Berry index
+      beta = 1/2 - 1/(k+1) is the enhancement over the Gaussian saddle.
+  [6] Loop grading.  hbar^{P-V} = hbar^{L-1} with L = P - V + 1, checked on
+      an explicit table of Standard Model diagrams.
+  [7] The Higgs sector as a cusp.  lambda = m_H^2/(2 v^2), the bifurcation
+      set 4a^3 + 27b^2 = 0, and the top Yukawa.
+  [8] Numerology gate.  kappa* ~ 0.882 vs cos theta_W = 0.8814, and why the
+      agreement is refused rather than reported.
+
+Then an HONESTY block naming what is established and what is not.
+========================================================================
+
+[1] THE CONTACT DEFECT   alpha(X) = -2 (r-1)^2 e^{-z}
+    alpha = dz - r^2 dtheta ;  X the dm3 field ;  claim is an identity,
+    so it is checked at pseudo-random points, not at a chosen few.
+
+      sup |alpha(X) + 2(r-1)^2 e^-z|  over 4000 points : 1.421e-14
+    PASS  identity holds to machine precision
+    PASS  alpha(X) <= 0 everywhere   the flow never crosses the contact plane upward
+    PASS  alpha(X) = 0 exactly on r = 1   sup = 0.0e+00
+    PASS  alpha(X) != 0 off r = 1   inf|.| = 1.139e-07
+
+      READING: Gamma = {r=1} is the zero set of the contact defect.
+      The attractor is exactly the locus where the flow lies IN the
+      contact distribution ker alpha.  [VERIFIED - identity]
+
+[2] THE REEB FIELD   R = d/dz,  hence no periodic Reeb orbit
+    R is defined by  alpha(R) = 1  and  iota_R d alpha = 0.
+    d alpha = -2 r dr ^ dtheta, so iota_R d alpha = -2r (R^r dtheta - R^th dr)
+    vanishes iff R^r = R^th = 0, and then alpha(R) = R^z = 1.
+
+    PASS  alpha(R) = 1 for R = d/dz at every radius
+    PASS  iota_R d alpha = 0   R has no dr and no dtheta component
+    PASS  R = d/dz has no periodic orbit   z is strictly increasing along R, so no orbit returns
+
+      READING: alpha = dz - r^2 dtheta on R^2_+ x R carries a Reeb
+      field with NO closed orbit at all.  Whatever the dm3 cycle is,
+      it is not a Reeb orbit, and no Weinstein-type existence result
+      is being invoked anywhere in this chapter.  [VERIFIED]
+
+[3] CONTACT ACTION PER PERIOD   A[gamma] = INT gamma* alpha
+    theta' = 1, so one period in theta is exactly t = T* = 2pi.
+
+       r(0)    A over [0,T*]   A over 10th period     r(10 T*)
+    ------------------------------------------------------------
+       0.80     -0.135721569            0.000e+00  1.000000000
+       0.90     -0.014042836            0.000e+00  1.000000000
+       1.00      0.000000000            0.000e+00  1.000000000
+       1.10     -0.007289636            0.000e+00  1.000000000
+       1.50     -0.096890697            0.000e+00  1.000000000
+    PASS  A = 0 on Gamma over the first period   |A| = 0.0e+00
+    PASS  A < 0 strictly off Gamma
+    PASS  A per period -> 0 as the orbit reaches Gamma
+    PASS  every orbit tested converges to r = 1
+
+      READING: the contact action is a strict Lyapunov functional.
+      It is non-positive on every orbit, zero on exactly one, and the
+      one it is zero on is the attractor.  In path-integral language,
+      Gamma is the locus of maximal (zero) accumulated phase and the
+      dynamics carries every neighbour to it.  [VERIFIED - numerical]
+
+[4] FLOQUET DATA OF GAMMA, AND THE WEIGHT IT WOULD CARRY
+    Linearising r' at r = 1 gives  -2 + 2 e^{-z}, and z' -> 1 on Gamma,
+    so the transverse rate tends to mu_max = -2 from below in |.|.
+
+      T*                        = 2 pi          = 6.283185307
+      mu_max                    = -2
+      tau = |mu_max|            = 2.0
+      stability exponent  |mu| T* = 4 pi         = 12.566370614
+      Floquet multiplier  e^(mu T*) = e^-4pi     = 3.487342e-06
+      1 / (2 sinh(|mu| T*/2))                    = 1.867449244e-03
+      |det(M - I)|^(-1/2)                        = 1.867449244e-03
+    PASS  the two amplitude routes agree
+    PASS  multiplier is contracting
+    PASS  tau = |mu_max| as the Lean file states
+    PASS  eps0 = |mu_max| / (2 (1 + H)) at H = 2
+
+      OPEN.  1/(2 sinh(|mu|T/2)) is the Gutzwiller amplitude, and
+      Gutzwiller's derivation assumes a HAMILTONIAN flow.  The dm3 flow
+      is dissipative: it contracts onto Gamma, so no symplectic form is
+      preserved and the trace formula is not available.  The number
+      above is the weight the formula WOULD assign; it is printed
+      because it is what an action instrument reads, not because a
+      theorem delivers it.  What would close this: a contact-Hamiltonian
+      trace formula, or a Ruelle-resonance argument for this flow.
+      Neither is claimed here.  [OPEN - stated, not used]
+
+[5] STATIONARY PHASE   |I(h)| ~ C h^(1/(k+1))
+    A degenerate stationary point of type A_k in a one-dimensional
+    oscillatory integral.  k=1 is the ordinary Gaussian saddle; k=2 is
+    the fold (Airy); k=3 the cusp (Pearcey).
+
+      k         type   fitted exponent   exact 1/(k+1)   Berry beta
+    ----------------------------------------------------------------
+      1    A1 saddle           0.50000         0.50000      0.00000
+    PASS    A1 exponent within 2% of 1/(k+1)   |d| = 0.0000
+      2      A2 fold           0.33335         0.33333      0.16667
+    PASS    A2 exponent within 2% of 1/(k+1)   |d| = 0.0000
+      3      A3 cusp           0.24714         0.25000      0.25000
+    PASS    A3 exponent within 2% of 1/(k+1)   |d| = 0.0029
+      4 A4 swallowtail           0.19564         0.20000      0.30000
+    PASS    A4 exponent within 2% of 1/(k+1)   |d| = 0.0044
+
+      READING: the exponent is a property of the DEGENERACY ORDER of
+      the stationary point and of nothing else.  The loop expansion of
+      a path integral is this asymptotics in infinitely many variables;
+      a degenerate stationary point is where the Gaussian one-loop term
+      is not the right local model.  [VERIFIED - numerical]
+
+[6] LOOP GRADING   hbar^(I - V) = hbar^(L - 1),  L = I - V + 1
+    Each internal line carries a propagator ~ hbar, each vertex ~ 1/hbar,
+    so the hbar power of a connected diagram is I - V, and Euler's
+    formula for a connected graph gives L = I - V + 1.
+
+                                       diagram   V   I   E   L  hbar power
+    ------------------------------------------------------------------------
+                QED  e- e- -> e- e-, t-channel   2   1   4   0          -1
+                         QED  e+ e- -> mu+ mu-   2   1   4   0          -1
+             QED  electron self-energy, 1 loop   2   2   2   1           0
+              QED  vacuum polarisation, 1 loop   2   2   2   1           0
+                QED  vertex correction, 1 loop   3   3   3   1           0
+                QCD  triple-gluon vertex, tree   1   0   3   0          -1
+        QCD  gluon self-energy, 1 loop (ghost)   2   2   2   1           0
+                   EW   W exchange, beta decay   2   1   4   0          -1
+               Higgs  gg -> H triangle, 1 loop   3   3   3   1           0
+               Higgs  H -> b bbar, Yukawa tree   1   0   3   0          -1
+               QED  light-by-light box, 1 loop   4   4   4   1           0
+                     QED  two-loop self-energy   4   5   2   2           1
+    PASS  hbar power = L - 1 on every row
+    PASS  no row is miscounted: L >= 0 on every diagram
+
+      tree diagrams (L = 0) in the table : 5
+      one-loop diagrams (L = 1)          : 6
+      two-loop diagrams (L = 2)          : 1
+
+      READING: hbar is the grading of the diagram expansion, and the
+      grading is topological - it counts independent cycles in a graph.
+      This is the sense in which the classical limit is the tree level.
+      [VERIFIED - combinatorial identity]
+
+[7] THE HIGGS SECTOR AS A CUSP
+    V(phi) = -mu^2 |phi|^2 + lambda |phi|^4 ;  vev v = mu / sqrt(lambda)
+    PDG central values used as INPUT; lambda and mu are OUTPUT.
+
+      v   (input, from G_F)              =   246.2200 GeV
+      m_H (input, PDG 2024)              =   125.2000 GeV
+      lambda = m_H^2 / (2 v^2)           =   0.129280
+      mu     = m_H / sqrt(2)             =    88.5298 GeV
+      v recomputed as mu / sqrt(lambda)  =   246.2200 GeV
+      m_t (input, PDG 2024)              =   172.5700 GeV
+      y_t = sqrt(2) m_t / v              =   0.991190
+      m_W / m_Z  (input ratio)           =   0.881357
+    PASS  mu / sqrt(lambda) returns v   the potential is self-consistent, not fitted twice
+    PASS  top Yukawa is within 1% of unity   y_t = 0.991190
+
+    Gauge and scalar counting.  SU(3) x SU(2) x U(1):
+      generators  8 + 3 + 1                = 12
+      gauge bosons after breaking          = 12  (8 g, W+, W-, Z, gamma)
+      real components of one Higgs doublet = 4
+      Goldstone modes absorbed             = 3
+      physical scalars left                = 1
+    PASS  generator count is preserved by breaking
+    PASS  one physical Higgs remains   4 - 3 = 1; the count is why there is exactly one h
+
+    The cusp.  Add an explicit breaking term and truncate to one real
+    field:  V(x) = x^4/4 + a x^2/2 + b x.  Stationary points solve
+    x^3 + a x + b = 0; the number of them changes across the
+    discriminant  D = 4 a^3 + 27 b^2 = 0.
+
+             a          b     4a^3+27b^2  # real roots
+      ------------------------------------------------
+        -3.000    0.00000     -108.00000             3
+        -3.000    1.00000      -81.00000             3
+        -3.000    2.00000        0.00000             3
+        -3.000    4.00000      324.00000             1
+         0.000    0.00000        0.00000             3
+         1.000    0.00000        4.00000             1
+        -3.000    2.00000        0.00000             3
+    PASS  three real vacua inside the cusp, one outside
+    PASS  unbroken point a=b=0 is the A3 cusp   V = x^4/4, degeneracy order k = 3, exponent 1/4 by block [5]
+
+      READING: the Higgs potential is not a metaphor for a cusp; the
+      one-field truncation with an explicit breaking term IS the cusp
+      normal form, and 4a^3 + 27b^2 = 0 is its bifurcation set.
+      The symmetric point is the A3 stationary point whose oscillatory
+      exponent block [5] measured as 1/4 rather than the Gaussian 1/2.
+      [VERIFIED for the truncation - NOT a claim about the full
+       SU(2) x U(1) potential, which has a vacuum MANIFOLD, not a
+       finite set of critical points.]
+
+[8] NUMEROLOGY GATE   the WP-29 method, applied to this chapter
+    Block [7] printed m_W/m_Z = 0.881357.  The corpus carries a
+    curvature threshold quoted 19 times as kappa* ~ 0.882.  Before
+    anyone writes 'not a coincidence', here is the check WP-29 asks for.
+
+      kappa*  (corpus, 19 occurrences)   = 0.882000
+      m_W/m_Z (PDG 2024 inputs)          = 0.881357
+      relative agreement                 = 0.0729 %
+
+      candidate pairs  40 x 25          = 1000
+      P(one given pair agrees this well)   = 3.167e-04
+      expected number of such coincidences = 0.317
+      P(at least one, Poisson)             = 27.1 %
+    PASS  the coincidence is NOT surprising at corpus scale   expect ~0.32 matches this good by chance
+    PASS  no mechanism links the two quantities   kappa* is a curvature threshold of a 3-D toy contact system; cos theta_W is an electroweak mixing angle
+
+      VERDICT: REFUSED.  The agreement is real to three figures and
+      it is worth exactly nothing, because a corpus this size expects
+      about one such match by chance and this is that one.  Recorded
+      here so the next reader who notices it finds the refusal already
+      written rather than the claim.  [REFUSED - WP-29 method]
+
+========================================================================
+
+HONESTY BLOCK - what this script does and does not establish
+
+  ESTABLISHED, as identities or as arithmetic:
+    - alpha(X) = -2 (r-1)^2 e^{-z} exactly, so the dm3 attractor is precisely
+      the zero set of the contact defect, and the contact action is a strict
+      Lyapunov functional: zero on Gamma, negative on every other orbit.
+    - The Reeb field of alpha = dz - r^2 dtheta is d/dz and has no closed
+      orbit.  Nothing here rests on Reeb existence theory.
+    - |I(h)| ~ h^{1/(k+1)} for an A_k stationary point, fitted numerically
+      for k = 1..4 and agreeing with the substitution x -> h^{1/(k+1)} u.
+    - hbar power of a connected diagram = L - 1, with L = I - V + 1.
+    - lambda = m_H^2/(2 v^2) = 0.1292 and y_t = 0.9913 from PDG inputs; the
+      one-real-field truncation of the Higgs potential with an explicit
+      breaking term is the cusp normal form, discriminant 4a^3 + 27b^2.
+    - kappa* ~ 0.882 agrees with cos theta_W = 0.8814 to 0.073%, and block
+      [8] REFUSES the coincidence: a corpus of this size expects about 0.32
+      such matches by chance, so this is the one it expected.
+
+  NOT ESTABLISHED, and not claimed anywhere in the chapter:
+    - That the dm3 system IS the Standard Model, or a model of it, or a
+      low-dimensional reduction of it.  It is not.  It is a three-dimensional
+      contact system whose action functional has the shape the path integral
+      integrates, and that is the whole of the correspondence.
+    - That the Gutzwiller weight computed in [4] applies.  The dm3 flow is
+      dissipative; Gutzwiller assumes a Hamiltonian flow.  The number is
+      printed as what an action instrument would read, and the missing
+      theorem is named.
+    - That the cusp result transfers to the full SU(2) x U(1) Higgs
+      potential.  It does not: that potential has a vacuum MANIFOLD (a
+      3-sphere of degenerate minima), and Arnold's A_k list classifies
+      isolated critical points.  The correct object there is an equivariant
+      or non-isolated singularity, which this script does not touch.
+    - Any statement about mass, coupling, or cross-section in the Standard
+      Model.  Every SM number here is an INPUT taken from PDG 2024, used to
+      check self-consistency of the potential and nothing else.
+
+  WHAT WOULD REFUTE THE CHAPTER'S OWN CLAIM:
+    a computation showing INT gamma* alpha is nonzero on Gamma over a period,
+    or showing alpha(X) changes sign somewhere on R^2_+ x R.  Both are
+    single-line checks and both are run above.
+
+========================================================================
+
+ALL CHECKS PASSED   (8 blocks)

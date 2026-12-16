@@ -1,0 +1,133 @@
+
+==============================================================================
+1. THE SELECTION RULE -- which N have an integer half-trace
+==============================================================================
+  Scanning N = 1 .. 600 at 150 digits.
+  t = (g_N^12 + g_N^-12)/2 is kept when it is within 1e-40 of an integer.
+
+      N = 2      t = 1          (g^12 = 1.0)
+      N = 6      t = 3          (g^12 = 5.82842712474619)
+      N = 10     t = 9          (g^12 = 17.94427190999916)
+      N = 18     t = 49         (g^12 = 97.98979485566356)
+      N = 22     t = 99         (g^12 = 197.9949493661167)
+      N = 58     t = 9801       (g^12 = 19601.9999489848)
+
+  survivors: [(2, 1), (6, 3), (10, 9), (18, 49), (22, 99), (58, 9801)]
+  [SHOWN] Exactly six, and N = 58 is the largest, over N = 1 .. 600.
+
+  The half-traces are  1, 3, 9, 49, 99, 9801.
+  Four of the six are perfect squares: 1, 9 = 3^2, 49 = 7^2, 9801 = 99^2.
+  And two of those squares square an entry already on the list:
+      N =  6 -> t = 3      N = 10 -> t = 3^2  = 9
+      N = 22 -> t = 99     N = 58 -> t = 99^2 = 9801
+  so the list contains two (t, t^2) pairs, at (6,10) and (22,58). That
+  is stated because it is visible, and not interpreted. See GAPS H6.
+
+==============================================================================
+2. N = 2 IS THE DEGENERATE END
+==============================================================================
+  t = 1, so x = 1/(256 * 1) and 256x = 1 exactly.
+  256x = 1 is the radius of convergence of SUM (4n)!/(n!)^4 (x/256)^n,
+  since (4n)!/(n!)^4 ~ 256^n / (2 pi n)^{3/2}. So N = 2 sits ON the
+  boundary and emits nothing summable. Five usable N remain.
+  [SHOWN] c_20/c_19/256 = 0.9267070312   vs 1 - 3/(2n) = 0.925
+  [SHOWN] c_60/c_59/256 = 0.9751905382   vs 1 - 3/(2n) = 0.975
+  [SHOWN] c_200/c_199/256 = 0.9925171758   vs 1 - 3/(2n) = 0.9925
+  Approaching 1 from below at rate 3/(2n) is the (2 pi n)^{-3/2} factor.
+  So at 256x = 1 the terms go like n^{-3/2} * (A + Bn) ~ n^{-1/2}:
+  the series diverges at N = 2, it does not merely converge slowly.
+
+==============================================================================
+3. THE FIVE SERIES, EMITTED AND CHECKED
+==============================================================================
+  Each line below was produced by the procedure from N alone.
+
+  N = 6    t = 3    
+      1/pi = P * SUM (4n)!/(n!)^4 (1 + 8 n) / (256 * 3^2)^n
+      P = 0.28867513459481288225
+      [SHOWN] residual = -3.8187e-152      digits/term = 0.9542425
+
+  N = 10   t = 9    
+      1/pi = P * SUM (4n)!/(n!)^4 (1 + 10 n) / (256 * 9^2)^n
+      P = 0.31426968052735445529
+      [SHOWN] residual = -3.8187e-151      digits/term = 1.908485
+
+  N = 18   t = 49   
+      1/pi = P * SUM (4n)!/(n!)^4 (3 + 40 n) / (256 * 49^2)^n
+      P = 0.10604392699401289552
+      [SHOWN] residual = -1.1456e-151      digits/term = 3.380392
+
+  N = 22   t = 99   
+      1/pi = P * SUM (4n)!/(n!)^4 (19 + 280 n) / (256 * 99^2)^n
+      P = 0.016750630254320201258
+      [SHOWN] residual = 1.1456e-151      digits/term = 3.99127
+
+  N = 58   t = 9801 
+      1/pi = P * SUM (4n)!/(n!)^4 (1103 + 26390 n) / (256 * 9801^2)^n
+      P = 0.00028858556522254770917
+      [SHOWN] residual = -7.6373e-152      digits/term = 7.982541
+
+  Closed forms for P, each checked to 50 places:
+      [SHOWN] N=6    P = 1 sqrt(3) / 6
+      [SHOWN] N=10   P = 2 sqrt(2) / 9
+      [SHOWN] N=18   P = 3 sqrt(3) / 49
+      [SHOWN] N=22   P = 1 sqrt(11) / 198
+      [SHOWN] N=58   P = 2 sqrt(2) / 9801
+
+==============================================================================
+4. WHY 58 WINS, STATED AS ARITHMETIC
+==============================================================================
+  Digits per term is 2 log10(t) and nothing else. It is monotone in t.
+  So the fastest series in the family is the one with the largest t,
+  and t is largest at the largest surviving N.
+
+      N     t        digits/term   
+      6     3        0.9542425     
+      10    9        1.908485      
+      18    49       3.380392      
+      22    99       3.99127       
+      58    9801     7.982541      
+
+  8 digits a term is not a property of 58. It is a property of 58 being
+  the last entry on a list that stops. The search for a faster series of
+  this exact shape is over before it starts -- which is a different kind
+  of statement from 'nobody has found one'.
+  [SHOWN] digits/term strictly increasing down the list
+
+==============================================================================
+GAPS. what this script does not establish
+==============================================================================
+  H1  THE LIST IS FINITE ONLY IN THE SCANNED RANGE. Section 1 tests N <= 600.
+      It does not prove no larger N has an integer half-trace. The expected
+      reason it cannot happen -- class numbers growing, so g_N^12 stops being
+      a quadratic unit -- is the theory, and the theory is cited, not shown.
+      Until that is closed, 'the last of six' means 'the last below 600'.
+  
+  H2  STEP 5 STILL USES THE SERIES. The coefficient a is obtained by solving
+      the identity, not by an independent formula. So the procedure verifies
+      a shape it was given; it does not derive the shape. Same wall as
+      ch-1103-and-26390 S7: integrality is cited.
+  
+  H3  THE b FORMULA IS CARRIED OVER, NOT PROVED. b = sqrt(N)(g^12-g^-12)/(4
+      sqrt2) was read off N = 58 in the previous chapter and is here shown to
+      work at four more N. Five agreements is evidence, not a proof.
+  
+  H4  NOVELTY NOT CHECKED. These five series are believed to be in Ramanujan's
+      1914 list. This script does not verify the correspondence, and nothing
+      here should be read as claiming a new series. The interest is that a
+      five-step procedure emits them from N alone.
+  
+  H5  A IS FOUND BY limit_denominator. The integer pair (A,B) comes from a
+      continued-fraction rationalisation of b/a with denominator bound 10^6.
+      That is a search, and a search can miss. The residual check at 120
+      places is what makes each output sound; the SEARCH is not certified.
+  
+  H6  THE (t, t^2) PAIRING IS UNEXPLAINED. N=6 and N=10 give 3 and 3^2; N=22
+      and N=58 give 99 and 99^2. Noted in section 1 because it is visible and
+      left there. No relation between the two N in a pair is offered -- 6 to
+      10 and 22 to 58 is not an obvious map -- and the corpus's rule is to
+      state such a pattern and not interpret it.
+
+==============================================================================
+All checks passed. 6 gaps recorded above remain open.
+==============================================================================

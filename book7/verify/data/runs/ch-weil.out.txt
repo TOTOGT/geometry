@@ -1,0 +1,79 @@
+====================================================================
+  [1]  EXHAUSTIVE POINT COUNTS AND THE HASSE BOUND
+====================================================================
+  For each curve and prime, every one of the p^2 pairs (x,y) is tested.
+  a_p := p + 1 - #E(F_p).  Hasse (1930s): |a_p| <= 2*sqrt(p).
+
+    66 curve/prime pairs counted exhaustively
+    PASS  every |a_p| <= 2*sqrt(p)   (tightest observed: 0.9615 of the bound)
+
+    sample:  E: y^2 = x^3 + x + 1
+      p= 11   #E(F_p)= 14   a_p= -2   2*sqrt(p)= 6.633
+      p= 23   #E(F_p)= 28   a_p= -4   2*sqrt(p)= 9.592
+      p= 47   #E(F_p)= 60   a_p=-12   2*sqrt(p)=13.711
+
+====================================================================
+  [2]  THE RIEMANN HYPOTHESIS FOR THESE CURVES
+====================================================================
+  Numerator of the zeta function: P(T) = 1 - a_p T + p T^2.
+  RH over F_p says every reciprocal root has absolute value sqrt(p).
+
+    PASS  |alpha| = sqrt(p) for all 132 reciprocal roots  (max error 8.88e-16)
+    PASS  a_p^2 - 4p < 0 in every case, so the roots are a conjugate pair
+
+    Why that is exact and not numerical: the roots satisfy
+    alpha*beta = p and, by Hasse, a_p^2 < 4p, so they are complex
+    conjugates. Then |alpha|^2 = alpha*conj(alpha) = alpha*beta = p.
+    The float check above only confirms the arithmetic did not slip.
+
+====================================================================
+  [3]  THE FUNCTIONAL EQUATION
+====================================================================
+  Z(T) = P(T) / ((1-T)(1-pT)).  For genus 1, Z(1/(pT)) = Z(T).
+
+    PASS  Z(1/(pT)) = Z(T) at every sampled T  (max error 2.66e-15)
+
+====================================================================
+  [4]  EXTENSION FIELDS: THE COUNT IS FORCED BY THE ROOTS
+====================================================================
+  #E(F_{p^2}) should equal p^2 + 1 - (alpha^2 + beta^2), with no new
+  counting. Checked against a direct exhaustion over all p^4 pairs.
+
+    PASS  #E(F_p^2) matches p^2+1-(alpha^2+beta^2) in all 12 cases, by exhaustion
+
+====================================================================
+  [5]  CONTROL: A SINGULAR CASE IS NOT A CURVE
+====================================================================
+    PASS  all 4 singular (a,b,p) triples were excluded, not counted
+    A vacuous pass is a pass. This block exists so that block [1]
+    cannot report success by having quietly tested nothing.
+    PASS  block [1] actually tested 66 cases, not zero
+
+====================================================================
+  [HONESTY] What this script establishes, and what it does not.
+====================================================================
+
+  ESTABLISHED. Exhaustive counts, over every element of every field used --
+  no sampling anywhere. On each curve and prime tested: the Hasse bound
+  holds; the reciprocal roots of the zeta numerator have absolute value
+  exactly sqrt(p), which is the Riemann hypothesis for that curve, and which
+  follows algebraically from a_p^2 < 4p rather than from the float check;
+  the functional equation holds; and the count over F_{p^2} is forced by the
+  roots, confirmed by direct exhaustion over all p^4 pairs.
+
+  NOT ESTABLISHED. Hasse's theorem itself, which is quoted and does the work
+  in block [2]. The Weil conjectures for varieties of any dimension:
+  rationality (Dwork 1960), the whole etale-cohomology apparatus built for
+  them, and the Riemann hypothesis in general (Deligne 1974) are all quoted
+  and none is proved here. Grothendieck's standard conjectures, his intended
+  route to the same result, remain open and are untouched by any of this.
+
+  AND, THE POINT OF THE CHAPTER. Nothing here bears on the classical Riemann
+  hypothesis for zeta(s) over the rationals. That is a different problem,
+  still open, and the analogy does not transport: the positivity that closes
+  the function-field case has no number-field counterpart. Every entry in
+  this corpus's own RELATED-WORK table stops at exactly that wall.
+
+====================================================================
+  ALL CHECKS PASSED
+====================================================================

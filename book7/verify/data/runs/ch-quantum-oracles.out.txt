@@ -1,0 +1,132 @@
+
+====================================================================
+  [1]  simulation = sin^2((2k+1) theta)
+====================================================================
+    PASS  604 (n, M, k) cases; largest |simulation - formula| = 4.00e-13
+
+====================================================================
+  [2]  unitarity: norm stays 1
+====================================================================
+    PASS  norm error over 60 iterations, n = 3, 6, 9: 1.33e-13
+
+====================================================================
+  [3]  optimal k; N = 4 is exact after one iteration
+====================================================================
+    PASS  N = 4, one marked: P(1) = 1.000000000000000
+    PASS  at k = floor(pi/(4 theta)), P >= 1 - 1/N for n = 2..11 (M = 1)
+
+====================================================================
+  [4]  scaling: k_opt ~ sqrt(N)
+====================================================================
+    n =  4  N = 2^4   k_opt =      3   log2(k)/n = 0.396   classical mean (N+1)/2 = 8
+    n =  8  N = 2^8   k_opt =     12   log2(k)/n = 0.448   classical mean (N+1)/2 = 128
+    n = 12  N = 2^12  k_opt =     50   log2(k)/n = 0.470   classical mean (N+1)/2 = 2048
+    n = 16  N = 2^16  k_opt =    201   log2(k)/n = 0.478   classical mean (N+1)/2 = 32768
+    n = 20  N = 2^20  k_opt =    804   log2(k)/n = 0.483   classical mean (N+1)/2 = 524288
+    n = 24  N = 2^24  k_opt =   3216   log2(k)/n = 0.485   classical mean (N+1)/2 = 8388608
+    PASS  log2(k_opt)/n -> 1/2 (observed 0.485 at n = 24)
+
+====================================================================
+  [5]  overshoot
+====================================================================
+    n = 10: P(k_opt = 25) = 0.9995,  P(2 k_opt) = 0.0002
+    PASS  twice the optimum finds the item with probability < 1%
+
+====================================================================
+  [6]  controls: each must fail
+====================================================================
+    PASS  without the oracle sign flip, the formula fails
+    PASS  without the diffusion reflection, the formula fails
+    PASS  the wrong formula sin^2(k theta) does not match
+
+====================================================================
+  [7]  Bernstein-Vazirani: one query returns the hidden string
+====================================================================
+    PASS  all 510 secrets, n = 1..8: P(measure s) >= 1.000000000000000
+
+====================================================================
+  [8]  classical: fewer than n queries cannot determine s
+====================================================================
+    PASS  every set of q < n queries leaves >= 2 consistent strings (37062 query sets, n = 2..5)
+    PASS  the n unit-vector queries determine s uniquely (n = 4)
+
+====================================================================
+  [9]  controls for 7-8
+====================================================================
+    PASS  a non-linear f does not return a single basis state (max P = 0.250)
+    PASS  a dependent query set (1, 2, 3) of size n-1 leaves ambiguity
+
+====================================================================
+  [10]  Deutsch, n = 1
+====================================================================
+    PASS  all 4 functions: P(0) = 1 if f(0) = f(1), else 0, after one query
+
+====================================================================
+  [11]  Deutsch-Jozsa: every constant and every balanced function, n = 1..4
+====================================================================
+    n = 1 : 2 constant + 2 balanced functions (C(2,1) = 2); worst deviation 2.2e-16
+    n = 2 : 2 constant + 6 balanced functions (C(4,2) = 6); worst deviation 0.0e+00
+    n = 3 : 2 constant + 70 balanced functions (C(8,4) = 70); worst deviation 2.2e-16
+    n = 4 : 2 constant + 12870 balanced functions (C(16,8) = 12870); worst deviation 0.0e+00
+    PASS  P(0...0) is exactly 1 for constant, exactly 0 for balanced -- no exceptions, every function enumerated
+
+====================================================================
+  [12]  classical deterministic and randomised
+====================================================================
+    PASS  2^(n-1) queries cannot decide: an ambiguous answer vector exists for all 76 query sets, n = 2, 3
+    PASS  2^(n-1)+1 queries always decide: no answer vector is shared, all 60 query sets, n = 2, 3
+    PASS  k random queries err with probability <= 2^(1-k): exact, n = 3, 5, 8, k = 2..6
+    n = 8, k = 5: error = 775/12903 (= 0.0601)
+
+====================================================================
+  [13]  controls for 10-12
+====================================================================
+    PASS  a function outside the promise: P(0..0) = 0.2500, strictly between 0 and 1
+    PASS  without the final Hadamards a balanced function does not read out as 0
+
+====================================================================
+  [14]  the sourcing, against Nielsen & Chuang in ~/Downloads
+====================================================================
+    PASS  N&C records: original Deutsch algorithm only worked probabilistically
+    PASS  N&C records: DJ deterministic but two evaluations
+    PASS  N&C records: CEMM improved version
+    PASS  N&C records: Deutsch 1985 title
+    PASS  N&C records: Deutsch-Jozsa 1992 volume
+    PASS  N&C records: BBBV97 pages
+    PASS  N&C records: BV97 pages
+    PASS  N&C records: Zalka 1999
+    PASS  N&C records: Zalka: asymptotically exactly optimal
+    PASS  N&C records: BBBV: Grover best possible oracle-based search
+    PASS  N&C records: CEMM title and pages
+    PASS  N&C records: problem of little practical interest
+    PASS  control: a phrase N&C does not contain is not found
+
+====================================================================
+  [14b]  the sourcing, against Cleve-Ekert-Macchiavello-Mosca (arXiv quant-ph/9708016) in ~/Downloads
+====================================================================
+    PASS  Cleve et al. record: one network for Deutsch-Jozsa and Bernstein-Vazirani
+    PASS  Cleve et al. record: improvement on Deutsch-Jozsa original (two evaluations)
+    PASS  Cleve et al. record: BV original also used two evaluations
+    PASS  Cleve et al. record: BV problem: f(x) = a.x xor b, classical needs n queries
+    PASS  Cleve et al. record: classical DJ worst case 2^(n-1)+1
+    PASS  Cleve et al. record: BV 1993 at the 25th STOC
+    PASS  Cleve et al. record: Grover 1996 at the 28th STOC
+    PASS  Cleve et al. record: Deutsch 1985 volume
+    PASS  Cleve et al. record: Deutsch-Jozsa 1992 volume
+
+====================================================================
+  [14c]  the sourcing, against Grover's paper (STOC 1996) in ~/Downloads
+====================================================================
+    PASS  Grover's paper records: affiliation
+    PASS  Grover's paper records: venue
+    PASS  Grover's paper records: place
+    PASS  Grover's paper records: optimality remark
+
+====================================================================
+  [14d]  the sourcing, against Bernstein-Vazirani (preliminary version) in ~/Downloads
+====================================================================
+    PASS  Bernstein-Vazirani records: oracle separation from EQP
+    PASS  Bernstein-Vazirani records: Fourier sampling
+    PASS  Bernstein-Vazirani records: classical recursive cost
+
+all checks passed

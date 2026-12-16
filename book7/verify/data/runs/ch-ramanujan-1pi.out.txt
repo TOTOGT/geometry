@@ -1,0 +1,160 @@
+
+==============================================================================
+0 . INSTRUMENT
+==============================================================================
+  ok    Machin pi agrees with the known digits                   3.1415926535897932384626433832795028841971...
+
+==============================================================================
+1 . RAMANUJAN'S SERIES FOR 1/pi  [BBB Sec. 8, from R14]
+==============================================================================
+
+      1/pi = (2 sqrt 2 / 9801) * SUM_{n>=0} (4n)! (1103 + 26390 n)
+                                            ------------------------
+                                               (n!)^4  396^(4n)
+
+      n = 0   correct digits of 1/pi:   8   (+8)
+      n = 1   correct digits of 1/pi:  16   (+8)
+      n = 2   correct digits of 1/pi:  24   (+8)
+      n = 3   correct digits of 1/pi:  32   (+8)
+      n = 4   correct digits of 1/pi:  40   (+8)
+      n = 5   correct digits of 1/pi:  48   (+8)
+      n = 6   correct digits of 1/pi:  56   (+8)
+      n = 12  correct digits of 1/pi: 104   (+8)
+  ok    the series converges to 1/pi to at least 90 digits       |S - 1/pi| < 1e-90 after 12 terms
+  ok    13 terms give 104 correct digits (book4/ch-modular-equations-and-pi.html s.9 says 'checked to 104 digits') measured: 104 correct digits after n = 0..12
+  ok    first term 8 places, second 16, third 24 (same page, s.1) errors 7.74E-9, 6.48E-17, 5.76E-25
+  ok    every term after the first adds 8 digits                 measured gains: 8,8,8,8,8,8
+
+      Eight digits per term, flat.  The rate is set by 396^4 = 24591257856:
+      log10(396^4) = 10.390780743
+  ok    log10(396^4) is just above 10, and the observed gain is 8 the (4n)!/(n!)^4 growth eats the difference
+
+==============================================================================
+2 . alpha_58 -- RECOMPUTED, NOT IMPORTED
+==============================================================================
+      from theta series : 6.5063772484323714051239363147077608328804E-10
+      closed form       : 6.5063772484323714051239363147077608328804E-10
+  ok    alpha_58 closed form agrees with the theta series        two independent routes, 80+ digits
+
+      That closed form is already in ch-ramanujan-verify.py and it already
+      contains 99:   alpha_58 = (13 sqrt58 - 99)^2 (99 - 70 sqrt2)^2
+
+==============================================================================
+3 . 99 IS THE NUMBER, AND IT WAS ALREADY THERE
+==============================================================================
+      9801, the series prefactor   9801           = 99^2         = 9801
+  ok    9801                                                     99^2
+      396, the series base         396            = 4 * 99       = 396
+  ok    396                                                      4 * 99
+      396^4, one term's worth      24591257856    = 256 * 99^4   = 24591257856
+  ok    396^4                                                    256 * 99^4
+
+      Watson's algorithm at n = 58, already run in the earlier script, returns
+      U = 1, V = 9801, W = 9801, S = 9802.  The 9801 in front of Ramanujan's
+      series and the 9801 Watson returns are the same 99^2.
+
+==============================================================================
+4 . THE CLASS INVARIANT AT 58, AND A PELL EQUATION
+==============================================================================
+      k_58            = 2.5507601314965645756122569599929935499776E-5
+      g_58^12         = 1.960199994898479733687629309460E+4
+  ok    eps = (5+sqrt29)/2 is a unit of norm -1                  N(eps) = (25-29)/4 = -1
+  ok    g_58^12 = eps^6, from the transcendental side            theta series meets the unit group
+  ok    eps^6 = 9801 + 1820 sqrt29                               1.960199994898479733687629E+4
+  ok    displayed digits of g_58^12 on the four pages that print them equal the exact prefix 19601.9999489847...   (a stray extra 9 stood here until 2026-09-29)
+  ok    the miss from 19602 is 0.000051 = 51 parts in a million (page s.4, s.6) 5.101520E-5
+
+      So g_58^12 is NOT an integer.  It is 9801 + 1820 sqrt29 -- and 9801 is
+      sitting there exactly, as the rational part of the sixth power of the
+      fundamental unit of Q(sqrt 29).
+
+      An earlier run of this script asserted g_58^12 = 19602 and then 19601.
+      Both are wrong, and wrong in an instructive way: the value is 19601.9999489847...,
+      which is near BOTH and equal to NEITHER.  Asserting a near-integer as an
+      integer is the failure this corpus keeps meeting.
+  ok    (9801, 1820) solves Pell's equation x^2 - 29 y^2 = 1     96059601 - 29*3312400 = 1, in integers
+
+      Because the norm is +1, the conjugate is the inverse:
+          g^-12 = 9801 - 1820 sqrt29
+      and the irrational parts cancel when they are added.
+      g^12 + g^-12    = 1.960200000000000000000000000000E+4
+  ok    g^12 + g^-12 = 19602 = 2 * 99^2, EXACTLY                 thirty zeros after the decimal point
+
+      That is the exact integer the near-miss was gesturing at.  It is 2*9801,
+      twice the prefactor of Ramanujan's series, and it is exact only because
+      Pell closes.  The corpus has met this identity before: ch-hardy used
+      p^2 - 2q^2 = +-1 to rank the convergents of sqrt2.  Same equation, other
+      discriminant, and here it is what makes a transcendental quantity
+      rational.
+
+==============================================================================
+5 . TESTING READINGS OF A MANGLED THEOREM AGAINST INTEGERS
+==============================================================================
+
+[BBB]'s Theorem 5 defines x_N.  The OCR of it in this copy is unusable, so
+instead of transcribing it, each candidate reading is evaluated at N = 58 and
+compared with 1/396^4 -- the value the series itself forces.  A reading either
+lands on the integer or it does not.
+
+      g^12 + g^-12             = 1.960200000000E+4       ratio to 1/396^4 = 4.820378364933E+14
+      2 / (g^12 + g^-12)       = 1.020304050607E-4       ratio to 1/396^4 = 2.509056000000E+6
+      1 / (g^12 + g^-12)^2     = 2.602550889213E-9       ratio to 1/396^4 = 6.400000000000E+1
+      1 / (64 (g^12 + g^-12)^2) = 4.066485764395E-11      ratio to 1/396^4 = 1.000000000000E+0   <== EXACT
+      g^-24 / 64  (the near-miss) = 4.066485785562E-11      ratio to 1/396^4 = 1.000000005205E+0
+  ok    exactly one candidate reading reproduces 1/396^4         the reading that closes: x_58 = 1 / (64 (g^12 + g^-12)^2)
+
+      So x_N = 1 / (64 (g^12 + g^-12)^2), read off arithmetic rather than off the page.
+      At N = 58 it is 1/396^4, which is why 396^(4n) is the series denominator.
+      The OCR is still unusable; the identity is not.
+      Cross-check, purely integer:
+          64 * 19602^2 = 24591257856
+          396^4        = 24591257856
+  ok    64 * (2*99^2)^2 = 396^4, exactly                         256 * 99^4 either way -- the same identity twice
+
+==============================================================================
+6 . THE DESCENDANT
+==============================================================================
+
+      1/pi = 12 * SUM (-1)^n (6n)! (13591409 + 545140134 n)
+                            --------------------------------
+                            (3n)!(n!)^3  640320^(3n + 3/2)
+
+      n = 0   correct digits:  14   (+14)
+      n = 1   correct digits:  28   (+14)
+      n = 2   correct digits:  42   (+14)
+      n = 3   correct digits:  56   (+14)
+      n = 4   correct digits:  71   (+15)
+  ok    Chudnovsky converges to 1/pi                             113 digits after 7 terms
+  ok    it gains about 14 digits a term against Ramanujan's 8    measured: 14,14,14,15,14,14
+
+      An earlier run of this script divided by 640320^3/24 and got 12 digits a
+      term, then stalled.  The /24 belongs to the binary-splitting arrangement,
+      not to this one.  The rate is the check that caught it:
+          log10(640320^3) - log10(1728) = 17.419 - 3.2375 = 14.18
+      which is the 14.18 the literature quotes, and 12.8 with the 24 divided in.
+
+      Same shape, larger discriminant.  Ramanujan's is the N = 58 case;
+      Chudnovsky's is built on 163 -- the last Heegner number, which
+      ch-ramanujan-verify.py already recovered by counting reduced forms and
+      wp82-k0-floor-verify.py used for the class-number floor.  Three scripts,
+      one object.
+  ok    163 is the largest Heegner number, recovered elsewhere in this corpus 
+
+==============================================================================
+7 . WHAT IS NOT SETTLED
+==============================================================================
+  1. [BBB] Theorem 5 was never transcribed, only tested at one point
+       -> section 5 pins x_58 and nothing else; the general d_n(N) is untouched
+  2. R14's own derivation not read -- the 1914 paper is in Downloads, unopened
+       -> everything here comes through [BBB]'s restatement
+  3. the 1103 is not explained
+       -> 9801, 396 and 19602 all reduce to 99; 1103 and 26390 do not, and this script does not derive them
+  4. the k_210 discrepancy in ch-ramanujan-verify.py is still open
+       -> the new Downloads sources have not been searched for it yet
+  5. g_58^12 was asserted as an integer twice (19601, then 19602) before the exact form 9801 + 1820 sqrt29 was found
+       -> the quantity is 19601.9999489847...: near two integers, equal to neither. Only g^12 + g^-12 is exactly 19602, and only because Pell closes
+  6. this script's first run returned k, not alpha = k^2, from the theta series
+       -> caught because the closed form disagreed at the 5th digit, not because the code was re-read; a display slice was also hiding the exponent. Both fixed, both recorded, because the earlier chapter's theta routine should be re-checked for the same square
+
+==============================================================================
+All checks passed.  6 gaps recorded above remain open.

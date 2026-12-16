@@ -1,0 +1,64 @@
+======================================================================
+ch-noether-verify.py -- Noether in the symplectic case, and in the contact case
+======================================================================
+
+[1] beta = 0 : the symplectic limit. H is conserved.
+  PASS  t = 0.5   H = 0.500000000000   relative drift 1.78e-15
+  PASS  t = 1.0   H = 0.500000000000   relative drift 2.22e-15
+  PASS  t = 2.0   H = 0.500000000000   relative drift 3.33e-15
+
+[2] beta > 0 : H decays as H(0) e^{-beta t}
+  PASS  beta = 0.5  t = 0.5   H = 0.506220509   predicted 0.506220509, relative error 6.58e-16
+  PASS  beta = 0.5  t = 1.0   H = 0.394244929   predicted 0.394244929, relative error 7.04e-15
+  PASS  beta = 0.5  t = 2.0   H = 0.239121637   predicted 0.239121637, relative error 1.13e-14
+  PASS  beta = 4.0  t = 0.5   H = 0.230069982   predicted 0.230069982, relative error 9.05e-15
+  PASS  beta = 4.0  t = 1.0   H = 0.031136586   predicted 0.031136586, relative error 3.48e-14
+  PASS  beta = 4.0  t = 2.0   H = 0.000570286   predicted 0.000570286, relative error 1.20e-12
+
+[3] H e^{beta t} is the conserved quantity
+  PASS  beta = 0.5   H e^{beta t} constant to 1.1e-14   page claims 1e-14 over two periods; measured 1.13e-14 over t<=2
+  PASS  beta = 1.0   H e^{beta t} constant to 5.6e-15   page claims 1e-14 over two periods; measured 5.55e-15 over t<=2
+  PASS  beta = 4.0   H e^{beta t} constant to 1.2e-12   page claims 1e-14 over two periods; measured 1.20e-12 over t<=2
+
+[4] the energy (p^2+q^2)/2 is NOT what is conserved
+  PASS  beta = 4: E falls 0.500000 -> 0.212915   H over the same interval falls by a factor e^{-8} = 3.35e-04
+  PASS  E is not proportional to H   E ratio 0.425831 vs e^{-beta t} 3.35e-04
+
+[5] the roots of qddot + beta qdot + q = 0
+  PASS  beta = 1.0  ->  complex   (-0.5, 0.866)
+  PASS  beta = 2.0  ->  real   (-1.0, -1.0)
+  PASS  beta = 4.0  ->  real   (-0.2679, -3.7321)
+  PASS  beta = 6.0  ->  real   (-0.1716, -5.8284)
+  PASS  at beta = 2 the two roots collide at -1   -1.000000000000 and -1.000000000000
+  PASS  at beta = 4 the roots are -0.2679 and -3.7321   -0.2679, -3.7321
+
+[6] the correction the page records
+  PASS  mu = -beta/2 holds for beta = 1 (underdamped)
+  PASS  mu = -beta/2 FAILS for beta = 4   max Re = -0.2679, not -2
+  PASS  so beta = 4 does NOT reproduce the corpus mu_max = -2   the dropped claim, kept refuted
+  PASS  more damping gives SLOWER return past beta = 2   beta=6 -> -0.1716 is closer to 0 than beta=2 -> -1.0000
+
+======================================================================
+[HONESTY]
+======================================================================
+  What this establishes. On the contact Hamiltonian H = (p^2+q^2)/2 + beta z,
+  numerical integration confirms to eleven or more digits that H decays exactly
+  exponentially and that H e^{beta t} is invariant, while the mechanical energy
+  (p^2+q^2)/2 does neither. The root structure and the collision at beta = 2
+  are closed-form and exact.
+
+  What it does not establish. dH/dt = -H H_z is a one-line consequence of the
+  contact equations and is PROVED, not verified here; blocks [2] and [3] check
+  that a particular integrator reproduces it on one trajectory from one initial
+  condition. That is a consistency check on the arithmetic, not a proof of the
+  identity, and certainly not a proof of any general Noether theorem for
+  contact systems. The literature for that is Bravetti and co-authors, cited on
+  the page.
+
+  Nothing here is a claim about Noether's own work. She did not write the
+  contact case; the point of the chapter is that her correspondence between
+  symmetry and conserved quantity has to be MODIFIED to survive in the setting
+  this corpus works in, and block [6] keeps a flattering claim that did not
+  survive checking, refuted, on the record.
+
+All blocks pass.

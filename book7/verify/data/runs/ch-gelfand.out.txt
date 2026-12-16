@@ -1,0 +1,206 @@
+
+======================================================================
+  [1]  WHAT THE CORPUS STATES, CHECKED AGAINST THE CORPUS
+======================================================================
+  Tags split a phrase, so the pages are flattened before matching --
+  a needle that straddles an <em> silently misses, which is the one-look
+  failure this corpus keeps finding in its own instruments.
+
+    PASS  the chain is stated as G = U o F o K o C
+    PASS  F is stated to be NONLINEAR, in those words
+    PASS  K is stated to be a gate
+    PASS  K is stated to be multiplication by a radial mask
+    PASS  F is stated not to be pointwise
+    PASS  and the non-commutativity is attributed to transport
+    PASS  Volume I Theorem 5.3 states C, K, F, U do not commute and the order matters
+
+======================================================================
+  [2]  THE OBSTRUCTION, AND THE VOCABULARY THAT IS MISSING
+======================================================================
+  An algebra is a vector space with a product. To have one you need a sum,
+  a scalar multiple, and -- for a *-algebra -- an involution and a norm.
+  A nonlinear map is not an element of a vector space: F(x+y) is not
+  F(x) + F(y), and the corpus says F is nonlinear in so many words.
+
+    PASS  tools/corpus_count.py imported -- counts are entity-aware
+      pattern                   files
+      operator algebra            115
+      C*-algebra                    7
+      von Neumann algebra           3
+      Banach algebra                3
+      *-algebra                     8
+      GNS                           5
+      Gelfand                      19
+      Gelfand-Naimark               3
+      Wedderburn                    4
+      commutant                     7
+      operator norm                 7
+      monoid                       13
+      semigroup                    33
+    PASS  the phrase is in 115 files
+    FAIL  and no file names a von Neumann algebra or a Banach algebra
+    FAIL  and at most two name a C*-algebra  -- 7
+
+  So the phrase denotes composition. Composition of maps is associative and
+  has an identity, which makes a MONOID -- the corpus reads 13 for that word
+  and 33 for "semigroup". Nothing is wrong with a monoid. It is simply not
+  an algebra, and nothing Gelfand, Naimark or GNS supplies applies to one.
+
+======================================================================
+  [3]  THE FINITE MODEL, AND WHEN THE GATE COMMUTES WITH THE TRANSPORT
+======================================================================
+  The corpus's own argument is already linear: K is multiplication by a
+  mask, and what fails to commute with it is the transport inside F. Take
+  n sites on a ring, K = diag(chi), S = the cyclic shift. Then
+
+      [K, S]_ij = (chi_i - chi_j) S_ij ,  and S_ij = 1 iff i = j + 1 (mod n)
+
+  so [K, S] = 0 exactly when chi_i = chi_{i-1} for every i: a CONSTANT mask.
+  That is the corpus's gate_commutes / coupling_not_commute dichotomy, made
+  exact and finite. Checked over every mask below.
+
+    PASS  [K,S] = 0 if and only if the mask is constant, over all 120 masks for n = 3..6
+
+======================================================================
+  [4]  THE STRUCTURE THEOREM, BY EXHAUSTIVE SCAN
+======================================================================
+  p = the minimal period of the mask under the shift. Claim:
+
+      dim C*(K,S) = n * p       A = (M_p(C))^(+ n/p)       dim A' = n/p
+
+       n   p    dim A     n*p    dim A'    n/p   Wedderburn
+       3   1        3       3         3      3   3 x M_1(C)
+       3   3        9       9         1      1   1 x M_3(C)
+       4   1        4       4         4      4   4 x M_1(C)
+       4   4       16      16         1      1   1 x M_4(C)
+       4   2        8       8         2      2   2 x M_2(C)
+       5   1        5       5         5      5   5 x M_1(C)
+       5   5       25      25         1      1   1 x M_5(C)
+       6   1        6       6         6      6   6 x M_1(C)
+       6   6       36      36         1      1   1 x M_6(C)
+       6   3       18      18         2      2   2 x M_3(C)
+       6   2       12      12         3      3   3 x M_2(C)
+       7   1        7       7         7      7   7 x M_1(C)
+       7   7       49      49         1      1   1 x M_7(C)
+    PASS  no violation over all 248 masks, n = 3..7
+    PASS  the scan covered 248 masks
+
+  Sum n_i^2 = (n/p) p^2 = n p and sum m_i^2 = n/p with every m_i = 1, and
+  sum n_i m_i = n: the Wedderburn data is forced by the two dimensions, and
+  both are computed here rather than assumed.
+
+  The reading: the algebra is exactly as large as the gate is asymmetric.
+  A constant mask gives the smallest possible algebra and a mask with no
+  symmetry gives the whole of M_n(C), which distinguishes nothing.
+
+======================================================================
+  [5]  GELFAND-NAIMARK, IN THE CASE THE CORPUS'S OWN THEOREM EXCLUDES
+======================================================================
+  p = 1: A is the circulants, commutative, dim n. Gelfand-Naimark says a
+  commutative C*-algebra is C(X) for X its spectrum. Here X is n points,
+  the n-th roots of unity, and the Gelfand transform is the DFT.
+
+      n = 4   spectrum = the 4-th roots of unity   worst residual 4.90e-16
+    PASS  the DFT diagonalises the shift at n = 4, so |X| = 4 points
+      n = 6   spectrum = the 6-th roots of unity   worst residual 2.73e-15
+    PASS  the DFT diagonalises the shift at n = 6, so |X| = 6 points
+      n = 8   spectrum = the 8-th roots of unity   worst residual 4.71e-15
+    PASS  the DFT diagonalises the shift at n = 8, so |X| = 8 points
+
+  So in the commutative case the corpus's operator algebra IS an algebra of
+  functions on a finite space, which is Gelfand-Naimark at its smallest.
+  Volume I Theorem 5.3 says the corpus is never in this case -- which is
+  the same thing as saying it is always in the noncommutative one, and that
+  is the sentence WP-82 needs for the step from rung 29 to rung 33.
+
+======================================================================
+  [6]  GNS ON THE TRACE -- THE CONSTRUCTION THE CORPUS READS ZERO FOR
+======================================================================
+  tau(a) = (1/n) Tr(a) is a faithful state on M_n(C). GNS turns a state
+  into a Hilbert space and a representation: <a,b> = tau(b* a), pi(a)b = ab,
+  cyclic vector Omega = I. Faithful, so no quotient: dim H = n^2.
+
+      n = 2   dim H = rank(Gram) = 4    (n^2 = 4  )   <pi(a)Omega,Omega> - tau(a) max 0
+    PASS  the GNS space of the trace on M_2(C) has dimension 4
+    PASS  and the cyclic vector reproduces the state exactly
+      n = 3   dim H = rank(Gram) = 9    (n^2 = 9  )   <pi(a)Omega,Omega> - tau(a) max 0
+    PASS  the GNS space of the trace on M_3(C) has dimension 9
+    PASS  and the cyclic vector reproduces the state exactly
+      n = 4   dim H = rank(Gram) = 16   (n^2 = 16 )   <pi(a)Omega,Omega> - tau(a) max 0
+    PASS  the GNS space of the trace on M_4(C) has dimension 16
+    PASS  and the cyclic vector reproduces the state exactly
+
+  Nothing here is deep. It is three lines of linear algebra, and it is the
+  step that turns an algebra into operators on a space -- which is what the
+  word "operator" in "operator algebra" is doing. The corpus has used the
+  phrase 100 times and has never taken this step.
+
+======================================================================
+  [7]  THE CORPUS, COUNTED
+======================================================================
+      pattern                    files   chapters
+      operator algebra             115         81
+      C*-algebra                     7          2
+      von Neumann algebra            3          0
+      Banach algebra                 3          0
+      *-algebra                      8          2
+      GNS                            5          3
+      Gelfand                       19         13
+      Gelfand-Naimark                3          0
+      Wedderburn                     4          1
+      commutant                      7          4
+      operator norm                  7          5
+      monoid                        13          6
+      semigroup                     33         20
+    PASS  no chapter names a von Neumann algebra
+    PASS  nor a Banach algebra
+    FAIL  nor Wedderburn  -- ['euler-illustrated/note_automorphic.html']
+    PASS  nor Gelfand-Naimark
+
+     Written to FAIL when a second chapter picks any of those up.
+
+======================================================================
+  [8]  CONTROL
+======================================================================
+    PASS  the counter returns files rather than nothing
+    PASS  and none for a token no file writes down
+    PASS  the shift alone generates a 4-dimensional algebra at n = 4
+    PASS  and the identity alone generates a 1-dimensional one
+    PASS  the period function reads 2, 1 and 4 on three known masks
+
+======================================================================
+  [HONESTY]
+======================================================================
+
+  WHAT THIS ESTABLISHES. That the corpus states, in its own words on its own
+  page, that F is nonlinear and that K is multiplication by a radial mask, and
+  that no file of the corpus supplies a sum, an involution, a norm, a von
+  Neumann algebra or a Banach algebra for the four operators -- so the phrase
+  "operator algebra", used in 100 files, denotes a composition monoid. And that
+  the linear content of the corpus's own commutation argument does generate a
+  C*-algebra whose structure is completely determined: dim = n*p, A =
+  (M_p(C))^(+n/p), commutant of dimension n/p, with p the period of the mask.
+  That is exhaustive over all 248 masks for n = 3..7, exact over the rationals,
+  with no violation, and both dimensions are computed rather than assumed.
+
+  WHAT IT DOES NOT ESTABLISH. That the finite model IS the corpus's system. It
+  is not: the corpus's K and F act on a continuum, F is nonlinear, and the shift
+  on n sites is a stand-in for advective transport chosen because the corpus's
+  own refutation argument -- a static gate commutes with a sitewise map and
+  fails to commute with an inter-site coupling -- is exactly a statement about
+  masks and shifts. Whether the continuum algebra is a crossed product, and
+  whether the period p has a continuum analogue, is untouched here. Nothing
+  above is a claim that the corpus is wrong: a monoid is a perfectly good
+  object, and the finding is that the name promises a different one. The Lean
+  files named on the source page (gate_commutes, coupling_not_commute in
+  ZeoliteCommutation.lean) are NOT checked here; that file is already recorded
+  in docs/audit-log.md as resolving nowhere under any root, and this script
+  deliberately re-derives the finite statement itself rather than citing it.
+  No priority is claimed: Gelfand-Naimark, GNS, Burnside and Wedderburn are
+  classical, and the period rule is an exercise in them.
+
+======================================================================
+  3 CHECK(S) FAILED:
+    - and no file names a von Neumann algebra or a Banach algebra
+    - and at most two name a C*-algebra
+    - nor Wedderburn
