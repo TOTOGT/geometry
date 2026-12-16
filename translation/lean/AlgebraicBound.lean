@@ -13,6 +13,9 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Analysis.Normed.Group.Basic
 import Mathlib.Analysis.Normed.Module.Basic
 
@@ -103,6 +106,51 @@ theorem antipodal_lower_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   have := max_lt_iff.mp hc
   linarith [this.1, this.2]
 
+/-- decoder upper bound for a finite diagonal model: if every mode has d_j >= 1, the source obeys
+    sum a_j x_j^2 <= 1 and the noise obeys sum eta_j^2 <= eps^2, then the total squared error is at most alpha + beta -/
+theorem decoder_upper_bound (n : ℕ) (a σ x η : ℕ → ℝ) (α β ε : ℝ)
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hε : 0 < ε) (ha : ∀ j, 0 ≤ a j)
+    (hd : ∀ j ∈ Finset.range n, 1 ≤ α * a j + β * σ j ^ 2 / ε ^ 2)
+    (hx : ∑ j ∈ Finset.range n, a j * x j ^ 2 ≤ 1)
+    (hη : ∑ j ∈ Finset.range n, η j ^ 2 ≤ ε ^ 2) :
+    ∑ j ∈ Finset.range n, (decoder (α * a j) (β / ε ^ 2) (σ j) (x j) (η j) - x j) ^ 2 ≤ α + β := by
+  have hε2 : ε ^ 2 ≠ 0 := by positivity
+  have hB : 0 ≤ β / ε ^ 2 := by positivity
+  calc ∑ j ∈ Finset.range n, (decoder (α * a j) (β / ε ^ 2) (σ j) (x j) (η j) - x j) ^ 2
+      ≤ ∑ j ∈ Finset.range n, (α * a j * x j ^ 2 + β / ε ^ 2 * η j ^ 2) := by
+        apply Finset.sum_le_sum
+        intro j hj
+        apply err_sq_le_of_one_le (α * a j) (β / ε ^ 2) (σ j) (x j) (η j) (mul_nonneg hα (ha j)) hB
+        have h := hd j hj
+        unfold dd
+        have e : β / ε ^ 2 * σ j ^ 2 = β * σ j ^ 2 / ε ^ 2 := by ring
+        linarith
+    _ = α * ∑ j ∈ Finset.range n, a j * x j ^ 2 + β / ε ^ 2 * ∑ j ∈ Finset.range n, η j ^ 2 := by
+        rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
+        congr 1 <;> apply Finset.sum_congr rfl <;> intro j _ <;> ring
+    _ ≤ α * 1 + β / ε ^ 2 * ε ^ 2 := by
+        have h1 := mul_le_mul_of_nonneg_left hx hα
+        have h2 := mul_le_mul_of_nonneg_left hη hB
+        linarith
+    _ = α + β := by field_simp
+
+/-- abstract minimax recovery: a symmetric admissible set S, a record map R, a witness xs with -xs in S giving the
+    same record, and a decoder D0 whose worst-case error on S is at most ‖xs‖.  Then no decoder does better than ‖xs‖
+    on S, and D0 attains it -/
+theorem minimax_optimal {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (S : Set E) (R : E → G) (D0 : G → E) (xs : E) (r : ℝ)
+    (hxs : xs ∈ S) (hneg : -xs ∈ S) (hR : R xs = R (-xs)) (hnorm : ‖xs‖ = r)
+    (hup : ∀ x ∈ S, ‖D0 (R x) - x‖ ≤ r) :
+    (∀ D : G → E, ∃ x ∈ S, r ≤ ‖D (R x) - x‖) ∧ (∀ x ∈ S, ‖D0 (R x) - x‖ ≤ r) := by
+  refine ⟨?_, hup⟩
+  intro D
+  have h := antipodal_lower_bound xs (D (R xs))
+  rcases le_max_iff.mp h with h1 | h2
+  · exact ⟨xs, hxs, by rw [← hnorm]; exact h1⟩
+  · refine ⟨-xs, hneg, ?_⟩
+    rw [← hnorm, ← hR]
+    exact h2
+
 end InfoLoss
 
 #print axioms InfoLoss.identity
@@ -114,3 +162,5 @@ end InfoLoss
 #print axioms InfoLoss.tail_mass_a
 #print axioms InfoLoss.tail_mass_b
 #print axioms InfoLoss.antipodal_lower_bound
+#print axioms InfoLoss.decoder_upper_bound
+#print axioms InfoLoss.minimax_optimal

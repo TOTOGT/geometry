@@ -12,10 +12,14 @@ M = {"identity": "dd A B s * (A * x ^ 2 + B * η ^ 2) - (A * x - B * s * η) ^ 2
      "dual_tail": "∀ j, K + 1 ≤ j → 1 ≤ α * a j + β * b j",
      "tail_mass_a": "a (K + 1) * ∑ j ∈ T, z j ≤ ∑ j ∈ T, a j * z j",
      "tail_mass_b": "∑ j ∈ T, b j * z j = 0",
-     "antipodal_lower_bound": "‖x‖ ≤ max ‖d - x‖ ‖d - -x‖"}
+     "antipodal_lower_bound": "‖x‖ ≤ max ‖d - x‖ ‖d - -x‖",
+     "decoder_upper_bound": "∑ j ∈ Finset.range n, (decoder (α * a j) (β / ε ^ 2) (σ j) (x j) (η j) - x j) ^ 2 ≤ α + β",
+     "minimax_optimal": "(∀ D : G → E, ∃ x ∈ S, r ≤ ‖D (R x) - x‖) ∧ (∀ x ∈ S, ‖D0 (R x) - x‖ ≤ r)"}
 NE = {"dual_tail": "Abstract tail lemma only; the full dual feasibility for the worked example and the chapter's LP are not formalised.",
       "tail_mass_a": "One half of the primal tail reduction (budgets); the statement that the reduced point is again admissible and has the same objective is not assembled.",
       "tail_mass_b": "The other budget; the objective equality (total mass preserved) is by construction and not stated as a theorem.",
+      "decoder_upper_bound": "Finite diagonal model with noise budget sum eta^2 <= eps^2; relation of this noise model to the chapter's observation map and infinite-mode truncation (tail reduction assembly) is not formalised.",
+      "minimax_optimal": "Abstract theorem. Instantiating S, R, D0 and the witness for the heat-equation setting, and proving hup from decoder_upper_bound, is open (GPT items A11, C).",
       "antipodal_lower_bound": "Normed-space core of the lower bound only; the construction of the witness x* from the LP optimum and its consistency with the zero record are not formalised."}
 recs = []
 for n, sl in tl.IL_SLU.items():

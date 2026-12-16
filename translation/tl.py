@@ -266,8 +266,10 @@ IL_SLU = {
  "dual_tail": "If the weights on unobserved modes are zero, the first coefficients are nondecreasing beyond K plus one, alpha is nonnegative, and the dual constraint holds at K plus one, then it holds at every later mode.",
  "tail_mass_a": "Moving the mass of modes beyond K to mode K plus one does not increase the first budget: a at K plus one times the total mass is at most the weighted sum of a over the modes.",
  "tail_mass_b": "If the weights on unobserved modes are zero, the second budget receives no contribution from modes beyond K, so moving their mass leaves it unchanged.",
+ "decoder_upper_bound": "In a finite diagonal model with every mode satisfying d at least one, if the source obeys the weighted budget and the noise obeys its budget, the total squared decoder error is at most alpha plus beta.",
+ "minimax_optimal": "Given a symmetric admissible set, a record map, an antipodal witness whose two signs give the same record, and a decoder whose worst-case error is at most the witness norm, no decoder has smaller worst-case error and this decoder attains the witness norm.",
  "antipodal_lower_bound": "For any point d and any x in a normed space, the norm of x is at most the larger of the distances from d to x and from d to minus x."}
-IL_DEPS = {"identity_nonneg": ["identity"], "err_sq_le": ["decoder_error"], "err_sq_le_of_one_le": ["err_sq_le"]}
+IL_DEPS = {"identity_nonneg": ["identity"], "err_sq_le": ["decoder_error"], "err_sq_le_of_one_le": ["err_sq_le"], "decoder_upper_bound": ["err_sq_le_of_one_le"], "minimax_optimal": ["antipodal_lower_bound"]}
 
 
 def build_il(repo, S):
