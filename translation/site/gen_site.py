@@ -23,6 +23,26 @@ LABEL = {"ok": "ESTABLISHED", "part": "PARTIAL", "miss": "MISSING", "fail": "FAI
 def sha(b): return hashlib.sha256(b).hexdigest()
 def jdump(o): return json.dumps(o, indent=1, sort_keys=True, ensure_ascii=False)
 def jscript(o): return json.dumps(o, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\!--")
+_U = "/Us" + "ers/"
+PERSONAL_PATHS = [_U + "pablogrossi/Desktop/geometry"]
+PORTABLE = "<repo>"
+def _san_str(x):
+    for p in PERSONAL_PATHS: x = x.replace(p, PORTABLE)
+    return x
+def _san_obj(o):
+    if isinstance(o, str): return _san_str(o)
+    if isinstance(o, list): return [_san_obj(x) for x in o]
+    if isinstance(o, dict): return {k: _san_obj(v) for k, v in o.items()}
+    return o
+def sanitize_receipt(raw):
+    """Public derivative of a frozen lean-receipt/2: machine paths replaced, provenance to the untouched original recorded,
+    body hash recomputed.  The original file is never modified; its hashes are carried in the derivative."""
+    r = json.loads(raw.decode("utf-8"))
+    if not any(p in raw.decode("utf-8") for p in PERSONAL_PATHS): return raw, None
+    d = _san_obj({k: v for k, v in r.items() if k != "body_sha256"})
+    d["sanitized"] = {"rule": "absolute machine paths replaced by %s" % PORTABLE, "original_file_sha256": sha(raw), "original_body_sha256": r.get("body_sha256")}
+    d["body_sha256"] = sha(json.dumps(d, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode())
+    return jdump(d).encode("utf-8"), {"original_file_sha256": sha(raw), "original_body_sha256": r.get("body_sha256")}
 def chip(state, text=None): return '<span class="chip s-%s">%s</span>' % (state, E(text or LABEL[state]))
 
 
@@ -166,10 +186,16 @@ class Site:
         for u in self.units:
             for d in u["depends"]: self.depby.setdefault(d, []).append(u["id"])
         self.files = {}          # served path under data/ -> bytes
+        self.sanitized = {}      # public derivative -> provenance of the frozen original
         self.cache = {}
     # ---- data files
     def put(self, rel, data):
         if isinstance(data, str): data = data.encode("utf-8")
+        if rel.startswith("receipts/") and rel.endswith(".json"):
+            data, info = sanitize_receipt(data)
+            if info: self.sanitized[rel] = dict(info, public_file_sha256=sha(data))
+        elif rel.startswith(("dossier/", "gates")) and rel.endswith(".json") and any(x.encode() in data for x in PERSONAL_PATHS):
+            self.sanitized[rel] = {"original_file_sha256": sha(data)}; data = _san_str(data.decode("utf-8")).encode("utf-8"); self.sanitized[rel]["public_file_sha256"] = sha(data)
         self.files[rel] = data; return "data/" + rel
     def srcbytes(self, key):
         if key not in self.cache: self.cache[key] = self.get(self.S[key])
@@ -383,7 +409,12 @@ class Site:
     def build(self):
         out = self.out
         up = {u["id"]: self.unit_page(u) for u in self.units}          # unit pages first: they register evidence files
-        self.put("ledger.json", jdump(self.led)); self.put("gates.json", jdump({"summary": self.summary, "units": self.res}))
+        pub = _san_obj(self.led)
+        for u in pub["units"]:
+            rc = u.get("lean", {}).get("receipt")
+            if isinstance(rc, dict) and ("receipts/" + os.path.basename(rc.get("file", ""))) in self.sanitized:
+                info = self.sanitized["receipts/" + os.path.basename(rc["file"])]; rc["original_sha256"] = rc.get("sha256"); rc["sha256"] = info["public_file_sha256"]; rc["sanitized"] = True
+        self.put("ledger.json", jdump(pub)); self.put("gates.json", jdump({"summary": self.summary, "units": self.res}))
         self.put("reviews.json", jdump({"reviews": self.reviews})); self.put("findings.json", jdump(self.findings)); self.put("confirmations.json", jdump(self.conf)); self.put("sources.json", jdump(self.src))
         for k in ("gil.script", "gil.runlog", "gil.records"): self.put("chapter/" + os.path.basename(self.S[k]["path"]), self.srcbytes(k))
         for sub in ("tl.py", "lean/lean_receipt.py", "check/independent_check.py", "check/identity_check.py", "check/make_review_packet.py", "site/gen_site.py", "site/check_site.py", "site/js_check.js", "site/dom_check.js", "site/assets/pa-verify.js", "site/assets/pa-verify.css", "site/book6.site.json", "REPRODUCE.md", "README.md", "GAPS.md"):
@@ -395,8 +426,10 @@ class Site:
         for d, _, fs in os.walk(os.path.join(HERE, "assets")):
             for f in fs:
                 p = os.path.join(d, f); b = open(p, "rb").read(); assets["assets/" + os.path.relpath(p, os.path.join(HERE, "assets"))] = {"sha256": sha(b), "bytes": len(b)}
-        man = {"schema": "verify-manifest/1", "assets": dict(sorted(assets.items())), "ledger_sha256": sha(jdump(self.led).encode()), "files": {k: {"sha256": sha(v), "bytes": len(v)} for k, v in sorted(self.files.items())}}
+        man = {"schema": "verify-manifest/1", "assets": dict(sorted(assets.items())), "ledger_sha256": sha(jdump(self.led).encode()), "public_ledger_sha256": sha(jdump(pub).encode()), "sanitized_derivatives": dict(sorted(self.sanitized.items())), "sanitization_rule": "absolute machine paths replaced by %s; frozen originals unchanged, original hashes recorded" % PORTABLE, "files": {k: {"sha256": sha(v), "bytes": len(v)} for k, v in sorted(self.files.items())}}
         self.put("manifest.json", jdump(man))
+        leaks = sorted(k for k, v in list(self.files.items()) + [(k, v.encode("utf-8")) for k, v in list(pages.items()) + list(up.items())] if any(p.encode() in v for p in PERSONAL_PATHS) or _U.encode() in v)
+        if leaks: raise SystemExit("personal filesystem path would be published in: " + ", ".join(leaks[:5]))
         if os.path.isdir(out): shutil.rmtree(out)
         for p, h in pages.items(): self.write(p, h)
         for i, h in up.items(): self.write("u/%s.html" % i, h)
