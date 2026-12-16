@@ -15,3 +15,6 @@ Branch `book6-translation-ledger` of the geometry repo (baseline 04a5759c). Ever
 
 Reproduce: see `REPRODUCE.md`. What to challenge first: the variable mapping (GAPS 4), the statements of `identity`, `err_sq_le_of_one_le`, `decoder_upper_bound`, `diagonal_minimax` against the book, and whether the checker's blind spots (documented in `tests/test_adversarial.py::test_semantic_drift_everywhere_is_not_accepted`) matter.
 Nothing here is an acceptance: independent acceptance = 0.
+
+## First end-to-end target
+`EXEMPLAR-delta_rate.md` is the dossier for one unit (`b6.pd.delta_rate`): source passage and context, SLU, Lean statement and definitions, machine gates, and the exact JSON to append to `ledger/reviews.json` for gates G1, G4, G5. Machine gates G2 and G3 already pass; no unit is accepted until the three review gates are recorded by a reviewer other than the translating agent.
