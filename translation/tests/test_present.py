@@ -1,0 +1,29 @@
+"""The typeset statements must be faithful to the ledger statements at token level, and experiments must stay labelled as illustrations."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _tmpclean  # noqa
+import json, os, re, sys, unittest
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, "site"))
+import present as P
+
+class Present(unittest.TestCase):
+    def units(self): return [u for u in json.load(open(os.path.join(ROOT, "ledger", "ledger.json")))["units"] if u["id"].startswith("b6.")]
+    def stmt(self, u): return (u["lean"].get("statement") if u["lean"]["status"] != "NONE" else u["math"]) or ""
+    def test_every_statement_is_token_faithful(self):
+        bad = [(u["id"], P.fidelity(self.stmt(u))) for u in self.units() if P.fidelity(self.stmt(u))]
+        self.assertEqual(bad, [])
+    def test_application_is_not_fused(self):
+        t = P.lean_tex("theorem t : lieDelta Y12 = -3 * delta p")
+        self.assertIn("\\mathrm{lieDelta}\\,\\mathrm{Y12}", t); self.assertIn("\\delta\\,p", t)
+        self.assertEqual(P.fidelity("f x y = g (x + y)"), [])
+    def test_dropping_a_token_is_detected(self):
+        orig = P.lean_tex
+        try:
+            P.lean_tex = lambda s: "\\mathrm{lieDelta}"
+            self.assertTrue(P.fidelity("lieDelta Y12 = 3"))
+        finally: P.lean_tex = orig
+    def test_dotted_and_starred(self):
+        self.assertIn("\\mathrm{Finset.range}", P.lean_tex("∑ j ∈ Finset.range n, f j")); self.assertNotIn("\\cdot\\,}", P.lean_tex("error(x*) = ||x*||"))
+    def test_experiments_are_labelled_illustrations(self):
+        src = open(os.path.join(ROOT, "site", "present.py"), encoding="utf-8").read()
+        self.assertEqual(src.count('<span class="dot d-fail">Illustration</span>'), 1)  # in the shared ex() template, applied to every experiment
+        self.assertIn("Illustrative model", src); self.assertIn("not themselves verified results", src)
+if __name__ == "__main__": unittest.main()

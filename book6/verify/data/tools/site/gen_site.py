@@ -145,6 +145,11 @@ def overall(u, g):
 
 
 # ---------------------------------------------------------------- page shell
+_AV = {}
+def asset_v(name):
+    if name not in _AV: _AV[name] = sha(open(os.path.join(HERE, "assets", name), "rb").read())[:10]
+    return _AV[name]
+
 def shell(cfg, title, body, depth, active="", extra_head=""):
     r = "../" * depth
     kv = cfg["katex"]
@@ -152,7 +157,7 @@ def shell(cfg, title, body, depth, active="", extra_head=""):
     tabs = [("lib", "library.html", "Mathematics"), ("exp", "experiments.html", "Experiments"), ("formal", "formal.html", "Formal proofs"), ("phat", "phat.html", "PHAT"), ("ev", "evidence.html", "Evidence"), ("rep", "reproduce.html", "Reproduce")]
     nav = '<nav class="pa" aria-label="Principia Orthogona"><a class="brand" href="%s">Principia Orthogona</a><a class="book" href="%sindex.html">%s</a><div class="links">%s</div></nav>' % (
         E(links[0][1]), r, E(cfg["book_label"]), "".join('<a href="%s"%s>%s</a>' % (E(r + p), ' aria-current="page"' if k == active else "", n) for k, p, n in tabs))
-    return ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+    return _bust(("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             "<title>%s</title><meta name=\"description\" content=\"%s\">"
             "<link rel=\"stylesheet\" href=\"%sassets/vendor/fonts.css\"><link rel=\"stylesheet\" href=\"%sassets/vendor/katex/katex.min.css\">"
             "<link rel=\"stylesheet\" href=\"%sassets/pa-verify.css\">%s</head><body><a class=\"skip\" href=\"#main\">Skip to content</a>%s%s"
@@ -161,7 +166,12 @@ def shell(cfg, title, body, depth, active="", extra_head=""):
             "<script defer src=\"%sassets/vendor/katex/katex.min.js\"></script>"
             "<script defer src=\"%sassets/vendor/katex/auto-render.min.js\"></script>"
             "<script defer src=\"%sassets/pa-verify.js\"></script><script defer src=\"%sassets/pa-explore.js\"></script></body></html>\n") % (
-        E(title), E(cfg["tagline"][:155]), r, r, r, extra_head, nav, body, r, r, r, r, r)
+        E(title), E(cfg["tagline"][:155]), r, r, r, extra_head, nav, body, r, r, r, r, r))
+
+
+def _bust(h):
+    for n in ("pa-verify.css", "pa-verify.js", "pa-explore.js"): h = h.replace('assets/%s"' % n, 'assets/%s?v=%s"' % (n, asset_v(n)))
+    return h
 
 
 # ---------------------------------------------------------------- build
@@ -361,10 +371,12 @@ class Site:
         ev = "".join(pick(k).replace('class="blk" id="%s" open' % k, 'class="blk" id="%s"' % k) for k in ("gates", "obligations", "browser", "review"))
         nine = next((x for x in b if x.startswith('<h2 class="sec">Verification statuses')), "")
         assum = next((x for x in b if x.startswith('<div class="note"><b>Not established')), "")
-        views = '<nav class="views" aria-label="Views of this result"><a href="#v-math">Original mathematics</a><a href="#slu">SLU reading</a><a href="#lean">Lean formalization</a><a href="#phat">PHAT record</a><a href="#evidence">Verification evidence</a></nav>'
+        exps = [k for k, v in PR.EXP_UNITS.items() if uid in v]
+        views = '<nav class="views" aria-label="Views of this result"><a href="#source">Original mathematics</a><a href="#slu">SLU reading</a><a href="#lean">Lean formalization</a><a href="#phat">PHAT record</a><a href="#evidence">Verification evidence</a>%s%s%s</nav>' % (
+            "".join('<a class="x" href="../experiments.html#%s">Try it: %s</a>' % (k, PR.EXP_NAME[k]) for k in exps), ('<a class="x" href="../formal.html#%s">In the formal-proof index</a>' % E(uid)) if u["lean"]["status"] != "NONE" else "", '<a class="x" href="../phat.html#%s">In the PHAT index</a>' % E(uid))
         head = ('<div class="hero"><span class="tag">%s · %s</span><h1>%s</h1><p class="idline">%s</p></div><main id="main" class="unit"><p class="crumbs"><a href="../library.html">library</a> / <a href="../s/%s.html">%s</a> / %s</p>'
-                '<div class="statement"><span class="label">In words</span><p class="words big">%s</p><span class="label">In symbols</span><div class="formal big">%s</div>%s</div>%s%s') % (
-            E(c["book_label"]), E(sub["title"]), E(PR.title_of(u, c.get("titles"))), E(uid), E(sub["key"]), E(sub["title"]), E(PR.title_of(u, c.get("titles"))), E(u["slu"] or ""), PR.tex_span(u, "tx"), PR.dots(self, u),
+                '<div class="statement"><span class="label">In words</span><p class="words big">%s</p><span class="label">In symbols</span><div class="formal big">%s</div><p class="tnote">Typeset automatically from the %s below, token for token (checked at generation time). It is a reading aid; the statement itself is the text in the Lean section.</p>%s</div>%s%s') % (
+            E(c["book_label"]), E(sub["title"]), E(PR.title_of(u, c.get("titles"))), E(uid), E(sub["key"]), E(sub["title"]), E(PR.title_of(u, c.get("titles"))), E(u["slu"] or ""), PR.tex_span(u, "tx"), "Lean statement" if u["lean"]["status"] != "NONE" else "ledger statement", PR.dots(self, u),
             "".join(notes), views)
         body = head + '<h2 class="sec" id="v-math">One result, four views</h2>' + mid + extra + assum + '<h2 class="sec" id="evidence">Verification evidence</h2><p class="muted">Everything below is audit material. Open a panel to inspect it; nothing here is needed to read the mathematics.</p><div class="note %s"><b>Overall: %s.</b> %d open obligations. Content digest <code class="inl">%s</code>.</div><button class="b" id="pa-toggle" type="button">Expand all</button>' % ("red" if o_state == "fail" else "", E(o_text), n_open, dg) + '<details class="blk" id="statuses"><summary>Nine separate statuses<span class="sum">none substitutes for another</span></summary><div class="body">%s</div></details>' % nine.replace('<h2 class="sec">Verification statuses</h2>', "") + ev + "</main>"
         return shell(c, "%s · %s" % (PR.title_of(u, c.get("titles")), c["title"]), body, 1, "lib")
