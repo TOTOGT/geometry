@@ -268,8 +268,10 @@ IL_SLU = {
  "tail_mass_b": "If the weights on unobserved modes are zero, the second budget receives no contribution from modes beyond K, so moving their mass leaves it unchanged.",
  "decoder_upper_bound": "In a finite diagonal model with every mode satisfying d at least one, if the source obeys the weighted budget and the noise obeys its budget, the total squared decoder error is at most alpha plus beta.",
  "minimax_optimal": "Given a symmetric admissible set, a record map, an antipodal witness whose two signs give the same record, and a decoder whose worst-case error is at most the witness norm, no decoder has smaller worst-case error and this decoder attains the witness norm.",
+ "diagDecoder_eq": "The diagonal decoder applied to the record sigma x plus eta equals the per-mode decoder of the same source and noise coefficients.",
+ "diagonal_minimax": "In the finite diagonal model, given dual feasibility with every d at least one and a primal witness satisfying both budgets whose squared norm equals alpha plus beta, no decoder has worst-case squared error below alpha plus beta and the diagonal decoder never exceeds it.",
  "antipodal_lower_bound": "For any point d and any x in a normed space, the norm of x is at most the larger of the distances from d to x and from d to minus x."}
-IL_DEPS = {"identity_nonneg": ["identity"], "err_sq_le": ["decoder_error"], "err_sq_le_of_one_le": ["err_sq_le"], "decoder_upper_bound": ["err_sq_le_of_one_le"], "minimax_optimal": ["antipodal_lower_bound"]}
+IL_DEPS = {"identity_nonneg": ["identity"], "err_sq_le": ["decoder_error"], "err_sq_le_of_one_le": ["err_sq_le"], "decoder_upper_bound": ["err_sq_le_of_one_le"], "minimax_optimal": ["antipodal_lower_bound"], "diagDecoder_eq": [], "diagonal_minimax": ["decoder_upper_bound", "diagDecoder_eq"]}
 
 
 def build_il(repo, S):

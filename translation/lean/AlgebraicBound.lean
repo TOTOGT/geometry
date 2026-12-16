@@ -151,6 +151,63 @@ theorem minimax_optimal {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     rw [← hnorm, ← hR]
     exact h2
 
+/-- the diagonal decoder acting on a whole record y -/
+noncomputable def diagDecoder (α β ε : ℝ) (a σ : ℕ → ℝ) (y : ℕ → ℝ) (j : ℕ) : ℝ :=
+  β / ε ^ 2 * σ j * y j / dd (α * a j) (β / ε ^ 2) (σ j)
+
+theorem diagDecoder_eq (α β ε : ℝ) (a σ x η : ℕ → ℝ) (j : ℕ) :
+    diagDecoder α β ε a σ (fun k => σ k * x k + η k) j = decoder (α * a j) (β / ε ^ 2) (σ j) (x j) (η j) := rfl
+
+/-- minimax value of the finite diagonal model, in certificate form.  Hypotheses: dual feasibility (every d_j >= 1) and a
+    primal witness xs that satisfies both budgets with squared norm exactly alpha + beta.  Conclusion: no decoder has
+    worst-case squared error below alpha + beta over source/noise pairs obeying the budgets, and the diagonal decoder
+    never exceeds it. -/
+theorem diagonal_minimax (n : ℕ) (a σ : ℕ → ℝ) (α β ε : ℝ)
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hε : 0 < ε) (ha : ∀ j, 0 ≤ a j)
+    (hd : ∀ j ∈ Finset.range n, 1 ≤ α * a j + β * σ j ^ 2 / ε ^ 2)
+    (xs : ℕ → ℝ) (hxs1 : ∑ j ∈ Finset.range n, a j * xs j ^ 2 ≤ 1)
+    (hxs2 : ∑ j ∈ Finset.range n, σ j ^ 2 * xs j ^ 2 ≤ ε ^ 2)
+    (hxs3 : ∑ j ∈ Finset.range n, xs j ^ 2 = α + β) :
+    (∀ D : (ℕ → ℝ) → (ℕ → ℝ), ∃ x η : ℕ → ℝ,
+        ∑ j ∈ Finset.range n, a j * x j ^ 2 ≤ 1 ∧ ∑ j ∈ Finset.range n, η j ^ 2 ≤ ε ^ 2 ∧
+        α + β ≤ ∑ j ∈ Finset.range n, (D (fun k => σ k * x k + η k) j - x j) ^ 2) ∧
+    (∀ x η : ℕ → ℝ, ∑ j ∈ Finset.range n, a j * x j ^ 2 ≤ 1 → ∑ j ∈ Finset.range n, η j ^ 2 ≤ ε ^ 2 →
+        ∑ j ∈ Finset.range n, (diagDecoder α β ε a σ (fun k => σ k * x k + η k) j - x j) ^ 2 ≤ α + β) := by
+  refine ⟨?_, ?_⟩
+  · intro D
+    have r1 : (fun k => σ k * xs k + -(σ k * xs k)) = fun _ => (0 : ℝ) := by funext k; ring
+    have r2 : (fun k => σ k * -xs k + σ k * xs k) = fun _ => (0 : ℝ) := by funext k; ring
+    have b1 : ∑ j ∈ Finset.range n, (-(σ j * xs j)) ^ 2 ≤ ε ^ 2 := by
+      have : ∑ j ∈ Finset.range n, (-(σ j * xs j)) ^ 2 = ∑ j ∈ Finset.range n, σ j ^ 2 * xs j ^ 2 :=
+        Finset.sum_congr rfl (fun j _ => by ring)
+      rw [this]; exact hxs2
+    have b2 : ∑ j ∈ Finset.range n, (σ j * xs j) ^ 2 ≤ ε ^ 2 := by
+      have : ∑ j ∈ Finset.range n, (σ j * xs j) ^ 2 = ∑ j ∈ Finset.range n, σ j ^ 2 * xs j ^ 2 :=
+        Finset.sum_congr rfl (fun j _ => by ring)
+      rw [this]; exact hxs2
+    have a2 : ∑ j ∈ Finset.range n, a j * (-xs j) ^ 2 ≤ 1 := by
+      have : ∑ j ∈ Finset.range n, a j * (-xs j) ^ 2 = ∑ j ∈ Finset.range n, a j * xs j ^ 2 :=
+        Finset.sum_congr rfl (fun j _ => by ring)
+      rw [this]; exact hxs1
+    have key : 2 * (α + β) ≤ ∑ j ∈ Finset.range n, ((D (fun _ => 0) j - xs j) ^ 2 + (D (fun _ => 0) j + xs j) ^ 2) := by
+      rw [← hxs3, Finset.mul_sum]
+      exact Finset.sum_le_sum (fun j _ => by nlinarith [sq_nonneg (D (fun _ => 0) j)])
+    rw [Finset.sum_add_distrib] at key
+    by_cases h1 : α + β ≤ ∑ j ∈ Finset.range n, (D (fun k => σ k * xs k + -(σ k * xs k)) j - xs j) ^ 2
+    · exact ⟨xs, fun j => -(σ j * xs j), hxs1, b1, h1⟩
+    · refine ⟨fun j => -xs j, fun j => σ j * xs j, a2, b2, ?_⟩
+      rw [r1] at h1
+      rw [r2]
+      have e2 : ∑ j ∈ Finset.range n, (D (fun _ => 0) j - -xs j) ^ 2 = ∑ j ∈ Finset.range n, (D (fun _ => 0) j + xs j) ^ 2 :=
+        Finset.sum_congr rfl (fun j _ => by ring)
+      show α + β ≤ ∑ j ∈ Finset.range n, (D (fun _ => 0) j - -xs j) ^ 2
+      rw [e2]
+      have h1' := not_le.mp h1
+      linarith
+  · intro x η hx hη
+    refine le_trans (le_of_eq ?_) (decoder_upper_bound n a σ x η α β ε hα hβ hε ha hd hx hη)
+    exact Finset.sum_congr rfl (fun j _ => by rw [diagDecoder_eq])
+
 end InfoLoss
 
 #print axioms InfoLoss.identity
@@ -164,3 +221,5 @@ end InfoLoss
 #print axioms InfoLoss.antipodal_lower_bound
 #print axioms InfoLoss.decoder_upper_bound
 #print axioms InfoLoss.minimax_optimal
+#print axioms InfoLoss.diagDecoder_eq
+#print axioms InfoLoss.diagonal_minimax

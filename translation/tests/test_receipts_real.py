@@ -15,6 +15,10 @@ class RealOutput(unittest.TestCase):
         why, ax = lr.judge(rd("real_AlgebraicBound_f5184d0f.lean"), rd("real_success_output.txt"), 0, ALLOWED)
         self.assertEqual(why, []); self.assertEqual(len(ax), 9)
 
+    def test_real_11_declaration_run_accepted(self):
+        why, ax = lr.judge(rd("real_AlgebraicBound_2ab88a42.lean"), rd("real_success_output_11.txt"), 0, ALLOWED)
+        self.assertEqual(why, []); self.assertEqual(len(ax), 11)
+
     def test_real_import_error_rejected(self):
         why, _ = lr.judge(rd("real_AlgebraicBound_f5184d0f.lean"), rd("real_import_error_output.txt"), 1, ALLOWED)
         self.assertTrue(why)
