@@ -12,7 +12,7 @@ import gzip, hashlib, json
 
 GATES = ("source", "phat", "slu", "lean", "review")
 GSTATE = ("ok", "part", "miss", "fail")
-KINDS = ("definition", "theorem", "lemma", "computation", "event", "receipt", "review", "parameter", "authorization", "inventory")
+KINDS = ("requirement", "definition", "theorem", "lemma", "computation", "event", "receipt", "review", "parameter", "authorization", "inventory")
 CLASSES = ("public", "restricted")
 
 def sha(b): return hashlib.sha256(b).hexdigest()
