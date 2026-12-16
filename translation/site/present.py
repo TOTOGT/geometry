@@ -136,7 +136,7 @@ PATHS = [("Read the mathematics", "library.html", "Every result with its stateme
 def home(site):
     c = site.cfg; k = counts(site); depth = 0
     b = ['<div class="hero big"><span class="tag">%s · %s</span><h1>%s</h1><p class="sub">%s</p>' % (E(c["series"]), E(c["book_label"]), E(c["headline"]), E(c["tagline"]))]
-    b.append('<div class="bigstats"><div><b>%d</b><span>Knowledge objects</span></div><div><b>%d</b><span>Formalized in Lean</span></div><div><b>%d</b><span>Independently accepted</span></div></div>' % (k["n"], k["lean"], k["acc"]))
+    b.append('<p class="brand-line">' + E(c["brand"]) + ' · PHAT records · Lean proofs · SLU readings, one object seen three ways</p><div class="bigstats"><div><b>%d</b><span>Knowledge objects</span></div><div><b>%d</b><span>Formalized in Lean</span></div><div><b>%d</b><span>Independently accepted</span></div></div>' % (k["n"], k["lean"], k["acc"]))
     b.append('<p class="cta"><a class="btn" href="library.html">Explore the mathematics</a><a class="btn ghost" href="experiments.html">Try an experiment</a></p></div><main id="main" class="wide">')
     b.append('<h2 class="sec">Explore the mathematics</h2><div class="subjects">')
     for s in c["subjects"]:

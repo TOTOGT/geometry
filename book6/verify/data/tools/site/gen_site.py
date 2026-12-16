@@ -161,7 +161,7 @@ def shell(cfg, title, body, depth, active="", extra_head=""):
             "<title>%s</title><meta name=\"description\" content=\"%s\">"
             "<link rel=\"stylesheet\" href=\"%sassets/vendor/fonts.css\"><link rel=\"stylesheet\" href=\"%sassets/vendor/katex/katex.min.css\">"
             "<link rel=\"stylesheet\" href=\"%sassets/pa-verify.css\">%s</head><body><a class=\"skip\" href=\"#main\">Skip to content</a>%s%s"
-            "<footer class=\"pa\">Generated from the translation ledger. Statuses come from evidence files published under <a href=\"%sdata/manifest.json\">data/</a>, not from prose on this page.<br>"
+            "<footer class=\"pa\"><b>PHAT LƎ∀N SLU</b> · Generated from the translation ledger. Statuses come from evidence files published under <a href=\"%sdata/manifest.json\">data/</a>, not from prose on this page.<br>"
             "A stored receipt is a record of a compilation that happened elsewhere. It is not a live Lean run.</footer>"
             "<script defer src=\"%sassets/vendor/katex/katex.min.js\"></script>"
             "<script defer src=\"%sassets/vendor/katex/auto-render.min.js\"></script>"
@@ -299,7 +299,8 @@ class Site:
         elif s.get("mirror_excerpt_sha256"):
             gh = self.srcbytes("gil.html").decode().split("\n"); ln = tex_nums(s["mirror_locator"])
             sec.append('<div class="note">The authoritative text is not available to this ledger (%s). The passage below is the chapter HTML mirror, <code class="inl">%s</code> %s. Original locator: %s.</div>' % (E(s.get("why_unresolved", "")), E(s["mirror_file"]), E(s["mirror_locator"]), E(s.get("locator", ""))))
-            sec.append('<pre class="wrap">%s</pre>' % "".join('<span class="ln">%d</span>%s\n' % (i, E(gh[i - 1])) for i in ln))
+            plain = " ".join(html.unescape(re.sub(r"<[^>]+>", "", gh[i - 1])).strip() for i in ln); plain = re.sub(r"\s+", " ", plain)
+            sec.append('<blockquote class="srcq tex">%s</blockquote><details><summary>Raw HTML lines %d to %d of the mirror</summary><pre class="wrap">%s</pre></details>' % (E(plain), min(ln), max(ln), "".join('<span class="ln">%d</span>%s\n' % (i, E(gh[i - 1])) for i in ln)))
         else:
             sec.append('<div class="note red"><b>Source not bound.</b> %s<br>Cited locator: %s. Authoritative file: %s.</div>' % (E(s.get("why_unresolved", "")), E(str(s.get("locator"))), E(s.get("authoritative_file", "none"))))
             if s.get("authoritative_file", "").endswith(".pdf"): sec.append('<p>The only copy of the text is the published PDF: <a href="%s">%s</a>.</p>' % (E("../" + self.cfg["pdf"]["href"]), E(self.cfg["pdf"]["label"])))
