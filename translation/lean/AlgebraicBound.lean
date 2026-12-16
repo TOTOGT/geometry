@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.BigOperators.Order
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Normed.Group.Basic
 import Mathlib.Analysis.Normed.Module.Basic
 
@@ -20,7 +20,7 @@ namespace InfoLoss
 
 def dd (A B s : ℝ) : ℝ := A + B * s ^ 2
 
-def decoder (A B s x η : ℝ) : ℝ := B * s * (s * x + η) / dd A B s
+noncomputable def decoder (A B s x η : ℝ) : ℝ := B * s * (s * x + η) / dd A B s
 
 /-- the book's algebraic identity -/
 theorem identity (A B s x η : ℝ) :
@@ -99,7 +99,7 @@ theorem antipodal_lower_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace �
       _ = ‖d - x‖ + ‖d - -x‖ := add_comm _ _
   rw [norm_smul, Real.norm_two] at h1
   by_contra hc
-  push_neg at hc
+  replace hc := not_le.mp hc
   have := max_lt_iff.mp hc
   linarith [this.1, this.2]
 
