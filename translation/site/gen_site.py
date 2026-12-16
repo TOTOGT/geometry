@@ -13,6 +13,8 @@ import argparse, hashlib, html, json, os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "check"))
 import independent_check as ic
+sys.path.insert(0, HERE)
+import present as PR
 
 E = html.escape
 STD = ["Classical.choice", "Quot.sound", "propext"]
@@ -147,10 +149,9 @@ def shell(cfg, title, body, depth, active="", extra_head=""):
     r = "../" * depth
     kv = cfg["katex"]
     links = [(n, ("../" * depth + h) if not h.startswith("http") else h) for n, h in cfg["nav"]]
-    nav = '<nav class="pa" aria-label="Principia Orthogona"><a class="brand" href="%s">Principia Orthogona</a><div class="links">%s</div></nav>' % (
-        E(links[0][1]), "".join('<a href="%s"%s>%s</a>' % (E(h), "", E(n)) for n, h in links[1:]) +
-        "".join('<a href="%s"%s>%s</a>' % (E(r + p), ' aria-current="page"' if k == active else "", n) for k, p, n in
-                [("index", "index.html", "Verification"), ("obl", "obligations.html", "Obligations"), ("rep", "reproduce.html", "Reproduce")]))
+    tabs = [("lib", "library.html", "Mathematics"), ("exp", "experiments.html", "Experiments"), ("formal", "formal.html", "Formal proofs"), ("phat", "phat.html", "PHAT"), ("ev", "evidence.html", "Evidence"), ("rep", "reproduce.html", "Reproduce")]
+    nav = '<nav class="pa" aria-label="Principia Orthogona"><a class="brand" href="%s">Principia Orthogona</a><a class="book" href="%sindex.html">%s</a><div class="links">%s</div></nav>' % (
+        E(links[0][1]), r, E(cfg["book_label"]), "".join('<a href="%s"%s>%s</a>' % (E(r + p), ' aria-current="page"' if k == active else "", n) for k, p, n in tabs))
     return ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             "<title>%s</title><meta name=\"description\" content=\"%s\">"
             "<link rel=\"stylesheet\" href=\"%sassets/vendor/fonts.css\"><link rel=\"stylesheet\" href=\"%sassets/vendor/katex/katex.min.css\">"
@@ -159,8 +160,8 @@ def shell(cfg, title, body, depth, active="", extra_head=""):
             "A stored receipt is a record of a compilation that happened elsewhere. It is not a live Lean run.</footer>"
             "<script defer src=\"%sassets/vendor/katex/katex.min.js\"></script>"
             "<script defer src=\"%sassets/vendor/katex/auto-render.min.js\"></script>"
-            "<script defer src=\"%sassets/pa-verify.js\"></script></body></html>\n") % (
-        E(title), E(cfg["tagline"][:155]), r, r, r, extra_head, nav, body, r, r, r, r)
+            "<script defer src=\"%sassets/pa-verify.js\"></script><script defer src=\"%sassets/pa-explore.js\"></script></body></html>\n") % (
+        E(title), E(cfg["tagline"][:155]), r, r, r, extra_head, nav, body, r, r, r, r, r)
 
 
 # ---------------------------------------------------------------- build
@@ -262,7 +263,7 @@ class Site:
     def uid_href(self, uid, depth=1): return "%s%s.html" % ("" if depth == 1 else "u/", uid)
 
     # ---- unit page
-    def unit_page(self, u):
+    def _unit_blocks(self, u):
         uid = u["id"]; g = self.res[uid]; G = g["gates"]; sts = self.st[uid]; dg = ic.digest(u); checks = self.checks(u); o_state, o_text = overall(u, g)
         b = ['<div class="hero"><span class="tag">%s · %s</span><h1>%s</h1><div class="idline">%s</div></div><main id="main">' % (E(self.cfg["book_label"]), E(u["kind"]), E(u["id"].split(".", 2)[-1]), E(uid))]
         b.append('<p class="crumbs"><a href="../index.html">verification</a> / %s / %s</p>' % (E(u["id"].split(".")[1]), E(uid)))
@@ -292,7 +293,7 @@ class Site:
         else:
             sec.append('<div class="note red"><b>Source not bound.</b> %s<br>Cited locator: %s. Authoritative file: %s.</div>' % (E(s.get("why_unresolved", "")), E(str(s.get("locator"))), E(s.get("authoritative_file", "none"))))
             if s.get("authoritative_file", "").endswith(".pdf"): sec.append('<p>The only copy of the text is the published PDF: <a href="%s">%s</a>.</p>' % (E("../" + self.cfg["pdf"]["href"]), E(self.cfg["pdf"]["label"])))
-        sec.append("</div></details>"); b += sec
+        sec.append("</div></details>"); b.append("".join(sec))
         # SLU / PHAT
         b.append('<details class="blk" id="slu" open><summary>SLU translation<span class="sum">%s</span></summary><div class="body"><p>%s</p><p>%s</p></div></details>' % (
             chip(self.st[uid][3]["state"], "review " + ("done" if G["G4"]["status"] == "PASS" else "pending")), E(u["slu"] or "(no SLU sentence)"), E(G["G4"]["detail"])))
@@ -319,7 +320,7 @@ class Site:
             lb.append('<p>To re-run: <code class="inl">sh translation/lean/recompile_pinned.sh</code> (pd, pg) or <code class="inl">sh translation/lean/run_lean.sh</code> (AlgebraicBound); see <a href="../reproduce.html">reproduce</a>.</p>')
         else:
             lb.append('<div class="note red"><b>No Lean declaration.</b> This statement exists only in the book and in the ledger; nothing has been formalized for it.</div>')
-        lb.append("</div></details>"); b += lb
+        lb.append("</div></details>"); b.append("".join(lb))
         # numerics
         v = u["verification"]
         if v.get("run_line") or v.get("calc"):
@@ -348,18 +349,35 @@ class Site:
         dpath = self.put("dossier/%s.json" % uid, jdump(dossier))
         b.append('<details class="blk" id="review"><summary>Independent review dossier<span class="sum">%s</span></summary><div class="body"><p>Everything a separate reviewer needs is on this page; the same content as one machine-readable file: <a href="../%s">%s</a>. A review is bound to the content digest <code class="inl">%s</code>; editing the unit invalidates it.</p><p><b>Reviews recorded for this unit:</b> %s</p><ul>%s</ul><span class="label">Prepare a review entry</span><form class="rev" id="rv-form" data-unit="%s" data-digest="%s"><p><select name="gate"><option>G1</option><option>G4</option><option>G5</option></select> <select name="verdict"><option>PASS</option><option>FAIL</option></select> <input name="reviewer" placeholder="reviewer (not the translating agent)"></p><p><textarea name="evidence" rows="3" cols="60" placeholder="what you checked"></textarea></p><button class="b" type="submit">Generate JSON</button></form><pre id="rv-out" class="wrap">entry appears here; append it to ledger/reviews.json (key reviews). Reviews by the translating agent are ignored.</pre></div></details>' % (
             "none recorded" if not recd else str(len(recd)), E(dpath), E(uid + ".json"), dg, ("none. No independent review has taken place." if not recd else "<br>".join(E("%s %s %s: %s" % (r["gate"], r["verdict"], r["reviewer"], r["evidence"])) for r in recd)), "".join("<li>%s</li>" % E(q) for q in qs), E(uid), dg))
-        b.append("</main>")
-        return shell(self.cfg, "%s · %s" % (uid, self.cfg["title"]), "".join(b), 1, "index")
+        return b, G, sts, dg
+
+    def unit_page(self, u):
+        uid = u["id"]; c = self.cfg; b, G, sts, dg = self._unit_blocks(u); g = self.res[uid]; o_state, o_text = overall(u, g)
+        pick = lambda key: next((x for x in b if ('id="%s"' % key) in x[:120]), "")
+        sub = PR.subject_of(c, u); neg = self.negative(u); n_open = sum(1 for o in u["obligations"] if o["open"])
+        notes = [x for x in b if x.startswith('<div class="note red"')]
+        mid = "".join(pick(k).replace('class="blk" id="%s" open' % k, 'class="blk" id="%s" open' % k) for k in ("source", "slu", "lean", "phat"))
+        extra = "".join(pick(k) for k in ("numerics", "deps", "related"))
+        ev = "".join(pick(k).replace('class="blk" id="%s" open' % k, 'class="blk" id="%s"' % k) for k in ("gates", "obligations", "browser", "review"))
+        nine = next((x for x in b if x.startswith('<h2 class="sec">Verification statuses')), "")
+        assum = next((x for x in b if x.startswith('<div class="note"><b>Not established')), "")
+        views = '<nav class="views" aria-label="Views of this result"><a href="#v-math">Original mathematics</a><a href="#slu">SLU reading</a><a href="#lean">Lean formalization</a><a href="#phat">PHAT record</a><a href="#evidence">Verification evidence</a></nav>'
+        head = ('<div class="hero"><span class="tag">%s · %s</span><h1>%s</h1><p class="idline">%s</p></div><main id="main" class="unit"><p class="crumbs"><a href="../library.html">library</a> / <a href="../s/%s.html">%s</a> / %s</p>'
+                '<div class="statement"><span class="label">In words</span><p class="words big">%s</p><span class="label">In symbols</span><div class="formal big">%s</div>%s</div>%s%s') % (
+            E(c["book_label"]), E(sub["title"]), E(PR.title_of(u, c.get("titles"))), E(uid), E(sub["key"]), E(sub["title"]), E(PR.title_of(u, c.get("titles"))), E(u["slu"] or ""), PR.tex_span(u, "tx"), PR.dots(self, u),
+            "".join(notes), views)
+        body = head + '<h2 class="sec" id="v-math">One result, four views</h2>' + mid + extra + assum + '<h2 class="sec" id="evidence">Verification evidence</h2><p class="muted">Everything below is audit material. Open a panel to inspect it; nothing here is needed to read the mathematics.</p><div class="note %s"><b>Overall: %s.</b> %d open obligations. Content digest <code class="inl">%s</code>.</div><button class="b" id="pa-toggle" type="button">Expand all</button>' % ("red" if o_state == "fail" else "", E(o_text), n_open, dg) + '<details class="blk" id="statuses"><summary>Nine separate statuses<span class="sum">none substitutes for another</span></summary><div class="body">%s</div></details>' % nine.replace('<h2 class="sec">Verification statuses</h2>', "") + ev + "</main>"
+        return shell(c, "%s · %s" % (PR.title_of(u, c.get("titles")), c["title"]), body, 1, "lib")
 
     # ---- index
-    def index_page(self):
+    def evidence_page(self):
         c = self.cfg; sm = self.summary; U = self.units
         n_lean = sum(1 for u in U if u["lean"]["status"] != "NONE"); n_open = sum(1 for u in U for o in u["obligations"] if o["open"])
         n_fail = sum(1 for r in self.res.values() for x in r["gates"].values() if x["status"] == "FAIL")
         n_acc = sum(1 for r in self.res.values() if r["accepted"]); n_g5 = sum(1 for r in self.res.values() if r["gates"]["G5"]["status"] == "PASS")
         n_miss_src = sum(1 for u in U if not (u["source"].get("resolved") and u["source"].get("excerpt_sha256")))
         stat = lambda n, l, bad=False: '<div class="stat%s"><b>%s</b><span>%s</span></div>' % (" bad" if bad else "", n, E(l))
-        b = ['<div class="hero"><span class="tag">%s · PHAT–Lean–SLU</span><h1>%s</h1><p class="sub">%s</p></div><main id="main">' % (E(c["book_label"]), E(c["headline"]), E(c["tagline"]))]
+        b = ['<div class="hero"><span class="tag">%s · evidence</span><h1>Verification evidence</h1><p class="sub">The audit view: every status, gate and hash behind the mathematics. The statuses are computed from the ledger when the pages are generated.</p></div><main id="main">' % E(c["book_label"])]
         b.append('<div class="stats">%s</div>' % "".join([stat(len(U), "ledger units"), stat(n_lean, "with a Lean declaration"), stat(len(U) - n_lean, "without Lean", True), stat(n_acc, "accepted"), stat(n_g5, "independently reviewed"), stat(n_fail, "failed gates", n_fail > 0), stat(n_open, "open obligations"), stat(n_miss_src, "units without a bound source", True)]))
         b.append('<div class="note">These numbers are computed when the pages are generated, from <a href="data/ledger.json">ledger.json</a> and the independent checker run against the pinned evidence. <b>Accepted</b> requires source fidelity, PHAT integrity, a Lean receipt, SLU correspondence and independent review all established, the last three by someone other than the translating agent. No unit is accepted yet because no independent review has been recorded. Compilation is not acceptance.</div>')
         ex = [self.U[i] for i in c["exemplars"] if i in self.U]
@@ -385,17 +403,10 @@ class Site:
         b.append('<h2 class="sec">Evidence and downloads</h2><p>Every file the pages depend on is published with its hash in <a href="data/manifest.json">manifest.json</a>.</p><table class="t resp"><thead><tr><th>File</th><th>Bytes</th><th>sha256</th></tr></thead><tbody>%s</tbody></table>' % "".join(
             '<tr><td data-h="File"><a href="data/%s">%s</a></td><td data-h="Bytes">%d</td><td data-h="sha256" class="mono">%s</td></tr>' % (E(k), E(k), len(v), sha(v)[:16] + "…") for k, v in sorted(self.files.items()) if not k.startswith("dossier/") and not k.startswith("manifest")))
         b.append("</main>")
-        return shell(c, c["title"], "".join(b), 0, "index")
+        return shell(c, "Evidence · " + c["title"], "".join(b), 0, "ev")
 
     def obligations_page(self):
-        by = {}
-        for u in self.units:
-            for o in u["obligations"]:
-                if o["open"]: by.setdefault(o["code"], []).append((u["id"], o["text"]))
-        b = ['<div class="hero"><span class="tag">%s</span><h1>Outstanding obligations</h1><p class="sub">Open mathematical and evidentiary obligations, grouped by kind. An obligation is recorded instead of asserting an equivalence that was not proved.</p></div><main id="main">' % E(self.cfg["book_label"])]
-        for code, items in sorted(by.items(), key=lambda x: -len(x[1])):
-            b.append('<details class="blk"><summary>%s<span class="sum">%d units</span></summary><div class="body"><p>%s</p><p class="dep">%s</p></div></details>' % (E(code), len(items), E(items[0][1]), "".join('<a href="u/%s.html">%s</a>' % (E(i), E(i)) for i, _ in items)))
-        b.append("</main>"); return shell(self.cfg, "Obligations · " + self.cfg["title"], "".join(b), 0, "obl")
+        return shell(self.cfg, "Obligations · " + self.cfg["title"], PR.obligations(self), 0, "ev")
 
     def reproduce_page(self):
         t = open(os.path.join(ROOT, "REPRODUCE.md"), encoding="utf-8").read()
@@ -417,11 +428,15 @@ class Site:
         self.put("ledger.json", jdump(pub)); self.put("gates.json", jdump({"summary": self.summary, "units": self.res}))
         self.put("reviews.json", jdump({"reviews": self.reviews})); self.put("findings.json", jdump(self.findings)); self.put("confirmations.json", jdump(self.conf)); self.put("sources.json", jdump(self.src))
         for k in ("gil.script", "gil.runlog", "gil.records"): self.put("chapter/" + os.path.basename(self.S[k]["path"]), self.srcbytes(k))
-        for sub in ("tl.py", "lean/lean_receipt.py", "check/independent_check.py", "check/identity_check.py", "check/make_review_packet.py", "site/gen_site.py", "site/check_site.py", "site/js_check.js", "site/dom_check.js", "site/assets/pa-verify.js", "site/assets/pa-verify.css", "site/book6.site.json", "REPRODUCE.md", "README.md", "GAPS.md"):
+        for sub in ("tl.py", "lean/lean_receipt.py", "check/independent_check.py", "check/identity_check.py", "check/make_review_packet.py", "site/gen_site.py", "site/present.py", "site/check_site.py", "site/js_check.js", "site/dom_check.js", "site/assets/pa-verify.js", "site/assets/pa-explore.js", "site/assets/pa-verify.css", "site/book6.site.json", "REPRODUCE.md", "README.md", "GAPS.md"):
             self.put("tools/" + sub, open(os.path.join(ROOT, sub), "rb").read())
         for f in sorted(os.listdir(os.path.join(ROOT, "tests"))):
             if f.endswith(".py"): self.put("tools/tests/" + f, open(os.path.join(ROOT, "tests", f), "rb").read())
-        pages = {"index.html": self.index_page(), "obligations.html": self.obligations_page(), "reproduce.html": self.reproduce_page()}
+        c = self.cfg
+        pages = {"index.html": shell(c, c["title"], PR.home(self), 0, "home"), "library.html": shell(c, "Mathematics · " + c["title"], PR.library(self), 0, "lib"),
+                 "experiments.html": shell(c, "Experiments · " + c["title"], PR.experiments(self), 0, "exp"), "formal.html": shell(c, "Formal proofs · " + c["title"], PR.formal(self), 0, "formal"),
+                 "phat.html": shell(c, "PHAT · " + c["title"], PR.phat_page(self), 0, "phat"), "evidence.html": self.evidence_page(), "obligations.html": self.obligations_page(), "reproduce.html": self.reproduce_page()}
+        for s in c["subjects"]: pages["s/%s.html" % s["key"]] = shell(c, s["title"] + " · " + c["title"], PR.subject_page(self, s), 1, "lib")
         assets = {}
         for d, _, fs in os.walk(os.path.join(HERE, "assets")):
             for f in fs:

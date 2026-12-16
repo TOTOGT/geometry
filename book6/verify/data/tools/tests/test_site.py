@@ -33,7 +33,7 @@ class Site(unittest.TestCase):
     def test_structure_and_links(self):
         r = subprocess.run([sys.executable, os.path.join(ROOT, "site", "check_site.py"), self.site], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertIn("117 pages", r.stdout)
+        self.assertIn("126 pages", r.stdout)
 
     def test_pdf_link_and_bytes(self):
         pdf = os.path.join(self.tree, "book6", "Heat-Recovery-v0.5.1.pdf")
@@ -68,7 +68,7 @@ class Site(unittest.TestCase):
         self.assertRegex(h, r"Lean compiled</span><span class=\"chip s-miss\">MISSING")
 
     def test_nothing_is_accepted_without_review(self):
-        idx = open(os.path.join(self.site, "index.html")).read()
+        idx = open(os.path.join(self.site, "evidence.html")).read()
         self.assertNotRegex(idx, r">ACCEPTED<"); self.assertEqual(idx.count(">NOT ACCEPTED<"), 114 + 2)  # 114 rows + 2 exemplar cards
         for f in os.listdir(os.path.join(self.site, "u")):
             h = open(os.path.join(self.site, "u", f)).read()
