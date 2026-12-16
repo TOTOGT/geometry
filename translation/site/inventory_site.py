@@ -20,6 +20,7 @@ def card(c, r, depth):
         E(r["id"]), r["status"], "yes" if r["lean_files_named"] else "no", "yes" if r["status"] in ("FAIL", "TIMEOUT") else "no", E(hay), PR.record_brand(c), pre, E(stem), E(short(r["title"], 90)), E(words), cls, E(txt),
         ('<span class="dot d-part">names %d Lean file%s</span>' % (len(r["lean_files_named"]), "" if len(r["lean_files_named"]) == 1 else "s")) if r["lean_files_named"] else "")
 
+DIAG = {}
 def chapter_page(c, inv, r):
     stem = r["id"][3:]; cls, txt = CHIP[r["status"]]
     b = ['<div class="hero"><span class="tag">%s · chapter</span><h1>%s</h1><p class="idline">%s</p></div><main id="main" class="unit">%s<p class="crumbs"><a href="../library.html">library</a> / %s</p>' % (E(c["book_label"]), E(short(r["title"], 120)), E(r["id"]), PR.record_brand(c), E(stem))]
@@ -28,6 +29,8 @@ def chapter_page(c, inv, r):
     if r["status"] == "FAIL": b.append('<div class="note red"><b>The script fails.</b> Failures of this kind usually mean the page quotes a corpus count or claims that no other chapter says something, and the corpus has grown since. They are findings to correct in the chapter, not to hide here. The failing lines are below.</div>')
     if r["status"] == "TIMEOUT": b.append('<div class="note"><b>The script timed out</b> at the limit of this run. That says nothing about whether it would pass given more time.</div>')
     if r["status"] == "NO_SCRIPT": b.append('<div class="note">Under the Harris directive each chapter teaches its mathematics and carries a script that can fail. This chapter has not been given one yet.</div>')
+    if r.get("note"): b.append('<div class="note"><b>Run note.</b> %s</div>' % E(r["note"]))
+    if r["id"] in DIAG and DIAG[r["id"]]["outcome"].startswith("OPEN"): b.append('<div class="note red"><b>Diagnosis: %s.</b> %s <i>Action:</i> %s</div>' % (E(DIAG[r["id"]]["outcome"]), E(DIAG[r["id"]]["cause"]), E(DIAG[r["id"]]["action"])))
     b.append('<h2 class="sec" id="evidence">Verification evidence</h2><p class="muted">Audit material. Nothing here is needed to read the mathematics.</p>')
     kv = [("status", "%s (%s)" % (r["status"], txt)), ("page", r["page"]), ("page sha256", r["page_sha256"])]
     if r.get("script"): kv += [("script", r["script"]), ("script sha256", r["script_sha256"]), ("exit code", r.get("exit")), ("seconds", r.get("seconds")), ("output sha256", r.get("output_sha256")), ("environment", r.get("environment"))]
@@ -82,11 +85,19 @@ def build(inv, cfg, out):
     for k in ("FAIL", "TIMEOUT"):
         rs = [r for r in recs if r["status"] == k]
         if rs: ev.append('<h2 class="sec">%s <small>%d</small></h2><ul class="plain">%s</ul>' % (E(LABEL[k]), len(rs), "".join('<li><a href="c/%s.html">%s</a>: <span class="mono">%s</span></li>' % (E(r["id"][3:]), E(short(r["title"], 70)), E(short((r["first_failures"] or ["timed out"])[0], 120))) for r in rs)))
+    dg = os.path.join(out, "data", "diagnosis.json")
+    if os.path.exists(dg):
+        D = json.load(open(dg, encoding="utf-8"))
+        ev.append('<h2 class="sec">Diagnosis of the first-run failures <small>%d</small></h2><div class="note">%s</div><ul class="plain">%s</ul>' % (len(D["items"]), E(D["note"]), "".join('<li><a href="c/%s.html">%s</a> · <b>%s</b>. %s <i>Action:</i> %s</li>' % (E(i["id"][3:]), E(i["id"][3:]), E(i["outcome"]), E(i["cause"]), E(i["action"])) for i in D["items"])))
+        ev.append('<ul class="plain">%s</ul>' % "".join("<li><b>%s</b>: %s</li>" % (E(k), E(v)) for k, v in D["classes"].items()))
     ev.append('<h2 class="sec">No script yet <small>%d</small></h2><ul class="plain">%s</ul></main>' % (cn.get("NO_SCRIPT", 0), "".join('<li><a href="c/%s.html">%s</a></li>' % (E(r["id"][3:]), E(short(r["title"], 90))) for r in recs if r["status"] == "NO_SCRIPT")))
     put("evidence.html", G.shell(cfg, "Evidence · " + cfg["title"], "".join(ev), 0, "ev"))
     rp = ['<div class="hero"><span class="tag">%s</span><h1>Reproduce</h1><p class="sub">Run the same scripts yourself.</p></div><main id="main" class="wide"><div class="note">Clone the repository at commit <code class="inl">%s</code> (a real git checkout: several scripts count the corpus with <code class="inl">git grep</code> and fail in a source archive).</div><pre class="wrap">git checkout %s\npython3 -I book7/ch-cantor-verify.py</pre><p>Rebuild this inventory: <code class="inl">python3 translation/book7/inventory.py build --repo . --commit %s --runs RUNS --out book7/verify</code>, then <code class="inl">python3 translation/site/inventory_site.py --inventory book7/verify/data/inventory.json --config translation/site/book7.site.json --out book7/verify</code>.</p></main>' % (E(cfg["book_label"]), E(inv["repo_commit"]), E(inv["repo_commit"]), E(inv["repo_commit"]))]
     put("reproduce.html", G.shell(cfg, "Reproduce · " + cfg["title"], "".join(rp), 0, "rep"))
     extra = 0
+    dgp = os.path.join(out, "data", "diagnosis.json")
+    DIAG.clear()
+    if os.path.exists(dgp): DIAG.update({i["id"]: i for i in json.load(open(dgp, encoding="utf-8"))["items"]})
     ep = os.path.join(out, "data", "euler1747.json")
     if os.path.exists(ep): put("euler.html", euler_page(cfg, json.load(open(ep, encoding="utf-8")))); extra = 1
     for r in recs: put("c/%s.html" % r["id"][3:], chapter_page(cfg, inv, r))

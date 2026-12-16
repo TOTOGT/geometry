@@ -76,3 +76,19 @@ class Euler1747(unittest.TestCase):
         for r in self.rows:
             c = r["computational"]
             if c["status"] == "REPRODUCED": self.assertEqual(self.d["audits"][c["script"]]["exit"], 0, r["id"])
+
+
+DG = os.path.join(REPO, "book7", "verify", "data", "diagnosis.json")
+@unittest.skipUnless(os.path.exists(DG) and os.path.exists(INV), "diagnosis not generated here")
+class Diagnosis(unittest.TestCase):
+    def test_every_failing_script_is_diagnosed_and_resolved_ones_pass(self):
+        inv = {r["id"]: r for r in json.load(open(INV, encoding="utf-8"))["records"]}; items = {i["id"]: i for i in json.load(open(DG, encoding="utf-8"))["items"]}
+        for i, r in inv.items():
+            if r["status"] in ("FAIL", "TIMEOUT"): self.assertIn(i, items, i); self.assertTrue(items[i]["outcome"].startswith("OPEN"), i)
+        for i, it in items.items():
+            self.assertIn(i, inv, i)
+            if it["outcome"].startswith("RESOLVED"): self.assertEqual(inv[i]["status"], "PASS", i)
+            else: self.assertEqual(inv[i]["status"], "FAIL", i)
+
+    def test_scripts_edited_for_the_diagnosis_are_recorded(self):
+        inv = json.load(open(INV, encoding="utf-8")); self.assertEqual(sorted(inv["working_tree_changes_at_run"]), ["book7/ch-boltzmann-verify.py", "book7/ch-peng-verify.py"])

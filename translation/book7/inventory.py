@@ -16,6 +16,9 @@ def build(a):
     repo = a.repo; b7 = os.path.join(repo, "book7"); out = a.out
     os.makedirs(os.path.join(out, "data", "runs"), exist_ok=True)
     pages = sorted(f for f in os.listdir(b7) if f.endswith(".html"))
+    notes = json.load(open(a.notes)) if getattr(a, "notes", None) else {}
+    dirty = subprocess.run(["git", "-C", repo, "status", "--porcelain", "--", "book7"], capture_output=True, text=True).stdout.split("\n")
+    dirty = sorted(l[3:] for l in dirty if l.strip())
     recs = []
     for pg in pages:
         stem = pg[:-5]; script = stem + "-verify.py"; has = os.path.exists(os.path.join(b7, script))
@@ -36,13 +39,15 @@ def build(a):
                          status={0: "PASS", 124: "TIMEOUT"}.get(code, "FAIL"), output_sha256=sha(o.encode()))
                 open(os.path.join(out, "data", "runs", stem + ".out.txt"), "w", encoding="utf-8").write(o)
             else: r["status"] = "NOT_RUN"
+        if "b7." + stem in notes: r["note"] = notes["b7." + stem]
         recs.append(r)
     cnt = {}
     for r in recs: cnt[r["status"]] = cnt.get(r["status"], 0) + 1
-    inv = {"book": "VII", "repo_commit": a.commit, "note": "Script results are author-run records from this inventory run, not independent review. A passing script checks only what its HONESTY block says.", "counts": cnt, "pages": len(recs), "records": recs}
+    inv = {"book": "VII", "repo_commit": a.commit, "note": "Script results are author-run records from this inventory run, not independent review. A passing script checks only what its HONESTY block says.", "counts": cnt, "working_tree_changes_at_run": dirty, "pages": len(recs), "records": recs}
     json.dump(inv, open(os.path.join(out, "data", "inventory.json"), "w"), indent=1, ensure_ascii=False)
+    if getattr(a, "diagnosis", None): shutil.copy(a.diagnosis, os.path.join(out, "data", "diagnosis.json"))
     print(len(recs), cnt)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["build"]); ap.add_argument("--repo", required=True); ap.add_argument("--commit", required=True)
-    ap.add_argument("--runs"); ap.add_argument("--runs2"); ap.add_argument("--out", required=True); build(ap.parse_args())
+    ap.add_argument("--runs"); ap.add_argument("--runs2"); ap.add_argument("--notes"); ap.add_argument("--diagnosis"); ap.add_argument("--out", required=True); build(ap.parse_args())
