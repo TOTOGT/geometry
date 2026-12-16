@@ -46,5 +46,13 @@ class Ingest(unittest.TestCase):
         led = json.load(open(os.path.join(self.d, "ledger", "ledger.json")))["units"] if r.returncode == 0 else []
         self.assertFalse(any(u["lean"]["status"] == "KERNEL_CHECKED" for u in led if u["id"].startswith("b6.il.")))
 
+    def test_tampered_pd_receipt_fails_g3(self):
+        shutil.copytree(os.path.join(ROOT, "receipts"), os.path.join(self.d, "receipts"), dirs_exist_ok=True)
+        p = os.path.join(self.d, "receipts", "PhaseDrift.receipt.json"); r = json.load(open(p))
+        r["axioms"][next(iter(r["axioms"]))] = ["sorryAx"]; open(p, "w").write(json.dumps(r))
+        out = os.path.join(self.t, "g2.json"); self.sh("check/independent_check.py", "--repo", REPO, "--out", out)
+        g = json.load(open(out))["units"]
+        self.assertTrue(any(v["gates"]["G3"]["status"] == "FAIL" for k, v in g.items() if k.startswith("b6.pd.")))
+
 
 if __name__ == "__main__": unittest.main()

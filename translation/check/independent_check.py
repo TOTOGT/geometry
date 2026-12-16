@@ -95,11 +95,47 @@ def qualified(src):
     for line in strip_lean_comments(src).split("\n"):
         m = re.match(r"\s*namespace\s+([\w.']+)", line)
         if m: ns.append(m.group(1)); continue
-        if re.match(r"\s*section\b", line): ns.append(None); continue
+        if re.match(r"\s*(?:noncomputable\s+)?section\b", line): ns.append(None); continue
         if re.match(r"\s*end\b", line) and ns: ns.pop(); continue
         m = re.match(r"\s*(?:private\s+|protected\s+)*(?:theorem|lemma)\s+([\w.']+)", line)
         if m: out.append(".".join([x for x in ns if x] + [m.group(1)]))
     return out
+
+
+def aug_text(src):
+    have = set(re.findall(r"(?m)^\s*#print\s+axioms\s+([\w.']+)", src))
+    add = [n for n in qualified(src) if n not in have]
+    return src + ("\n-- appended by lean_receipt.py (augmented receipt)\n" + "\n".join("#print axioms " + n for n in add) + "\n" if add else "")
+
+
+def v2_table(path, srcb, root):
+    """Independently re-judge a lean-receipt/2 file; return its axiom table or None."""
+    if not os.path.exists(path): return None
+    try:
+        r = json.load(open(path, encoding="utf-8"))
+        body = {k: v for k, v in r.items() if k != "body_sha256"}
+        text = aug_text(srcb.decode()) if r.get("augmented") else srcb.decode()
+        out = r.get("output", "")
+        ok = (r.get("schema") == "lean-receipt/2" and r.get("status") == "OK" and r.get("exit_status") == 0 and r.get("file_sha256") == sha(srcb)
+              and r.get("body_sha256") == sha(json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode())
+              and r.get("output_sha256") == sha(out.encode()) and r.get("lean_version") and r.get("mathlib_rev") and r.get("command")
+              and (not r.get("augmented") or r.get("augmented_sha256") == sha(text.encode()))
+              and not re.search(r"(?m)(^|\s)error(\(|:)", out) and "uses 'sorry'" not in out)
+        names = re.findall(r"'([^']+)' (?:depends on axioms|does not depend)", out)
+        ok = ok and sorted(names) == sorted(qualified(text)) and len(names) == len(set(names))
+        for tok in ("sorry", "admit", "axiom", "native_decide"):
+            if re.search(r"(?<![A-Za-z0-9_])" + tok + r"(?![A-Za-z0-9_])", strip_lean_comments(text)): ok = False
+        tab = axioms(out)
+        allowed = {"propext", "Classical.choice", "Quot.sound"}
+        ok = ok and tab == {k: sorted(v) for k, v in r.get("axioms", {}).items()} and all(set(v) <= allowed for v in tab.values())
+        if ok and root:
+            cfg = {f: sha(open(os.path.join(root, f), "rb").read()) for f in ("lakefile.lean", "lakefile.toml", "lake-manifest.json", "lean-toolchain") if os.path.isfile(os.path.join(root, f))}
+            ok = cfg == r.get("config_sha256")
+            for mod, d in (r.get("local_dependencies") or {}).items():
+                pth = os.path.join(root, d["path"]); ok = ok and os.path.isfile(pth) and sha(open(pth, "rb").read()) == d["sha256"]
+        return tab if ok else "INVALID"
+    except Exception:
+        return "INVALID"
 
 
 def run(ledger, sources, reviews, get, root=None):
@@ -144,6 +180,10 @@ def run(ledger, sources, reviews, get, root=None):
     ax_pd = axioms(raw["pd.axioms"].decode())
     ax_pg = {}
     for c in json.loads(raw["pg.receipt"] or b'{"commands":[]}')["commands"]: ax_pg.update(axioms(c[2]))
+    v2_pd = v2_table(os.path.join(ROOT, "receipts", "PhaseDrift.receipt.json"), raw["pd.lean"], root)
+    v2_pg = v2_table(os.path.join(ROOT, "receipts", "PhaseGeneral.receipt.json"), raw["pg.lean"], root)
+    if isinstance(v2_pd, dict): ax_pd = v2_pd
+    if isinstance(v2_pg, dict): ax_pg = v2_pg
     runlog = raw["gil.runlog"].decode()
     tex = raw["dm3.tex"].decode()
     out = {}
@@ -219,6 +259,7 @@ def run(ledger, sources, reviews, get, root=None):
             else: txt, ax, fkey = pgl, ax_pg, "PhaseGeneral."
             fk = {"pd": "pd.lean", "il": "il.lean"}.get(grp, "pg.lean")
             if fk in pin_bad: p.append("Lean file differs from pin")
+            if (grp == "pd" and v2_pd == "INVALID") or (grp == "pg" and v2_pg == "INVALID"): p.append("a v2 receipt is present but invalid (tampered, stale, or for other source/config)")
             if sha(txt.encode()) != u["lean"]["file_sha256"]: p.append("ledger file hash differs from the pinned file")
             idx = lean_index(txt); n = u["lean"]["decl"]
             if n not in idx: p.append("declaration %s not found" % n)
@@ -237,7 +278,7 @@ def run(ledger, sources, reviews, get, root=None):
             if p == ["__NORECEIPT__"]: g["G3"] = gate("NOT_ESTABLISHED", "declaration and statement agree with the Lean file; no compile receipt yet (run lean/run_lean.sh)")
             elif p: g["G3"] = gate("FAIL", "; ".join(x for x in p if x != "__NORECEIPT__"))
             else:
-                g["G3"] = gate("PASS_BY_RECEIPT", "declaration, statement and axioms %s agree with the receipt; this checker did not compile the file (Lean unavailable)" % a)
+                g["G3"] = gate("PASS_BY_RECEIPT", "declaration, statement and axioms %s agree with the %s; this checker did not compile the file (Lean unavailable)" % (a, "fail-closed v2 receipt" if (grp == "il" or (grp == "pd" and isinstance(v2_pd, dict)) or (grp == "pg" and isinstance(v2_pg, dict))) else "legacy receipt (not re-run under v2)"))
         # ---- G4, G5
         g["G4"] = review_gate(u, "G4", reviews, dg)
         if g["G4"]["status"] == "NOT_ESTABLISHED" and u["correspondence"]["status"] == "SYNTACTIC_MATCH":

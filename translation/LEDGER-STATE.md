@@ -2,7 +2,7 @@
 
 Units: 114. By group: {"gil": 49, "il": 13, "pd": 32, "pg": 20}.
 By role: {"book-claim-unchecked": 4, "book-step-formalised": 6, "computational-record": 39, "extension-lemma": 26, "paper-claim-translated": 26, "supporting-lemma": 7, "verification-control": 6}.
-Lean: 65 units receipt-backed (13 under the fail-closed v2 receipt, 52 on earlier-branch receipts not yet re-run); 49 units without a Lean layer.
+Lean: 65 units receipt-backed (65 under the fail-closed v2 receipt, 0 on earlier-branch receipts not yet re-run); 49 units without a Lean layer.
 Source: 26 units cite a location that exists in the pinned source text (existence only).
 Correspondence: {"CANDIDATE": 0, "DISPUTED": 0, "EQUIVALENCE_PROVED": 0, "SYNTACTIC_MATCH": 32, "UNRESOLVED": 0, "UNREVIEWED": 82}.
 Independent checker gates: {"G1": {"NOT_ESTABLISHED": 114}, "G2": {"PASS": 114}, "G3": {"NOT_ESTABLISHED": 49, "PASS_BY_RECEIPT": 65}, "G4": {"NOT_ESTABLISHED": 114}, "G5": {"NOT_ESTABLISHED": 114}}; accepted units: 0.

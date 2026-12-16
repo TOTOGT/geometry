@@ -57,9 +57,11 @@ class Adversarial(unittest.TestCase):
         r = check({"pd.lean": t.replace(line, new, 1).encode()})
         self.assertEqual(r["b6.pd.delta_rate"]["gates"]["G3"]["status"], "FAIL")
 
-    def test_receipt_with_sorryAx(self):
+    def test_receipt_with_sorryAx(self):  # legacy receipt path (v2 receipts disabled for this case)
+        from unittest import mock
         a = raw("pd.axioms").decode().replace("[propext, Classical.choice, Quot.sound]", "[sorryAx]", 1)
-        r = check({"pd.axioms": a.encode()})
+        with mock.patch.object(ic, "v2_table", lambda *x, **k: None):
+            r = check({"pd.axioms": a.encode()})
         self.assertTrue(any(x["gates"]["G3"]["status"] == "FAIL" for x in r.values()))
 
     def test_ledger_forges_axiom_list(self):

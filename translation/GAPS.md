@@ -9,4 +9,4 @@
 7. 49 gil units are Python-checked or stated; none has a Lean statement.
 8. Receipts are tamper-evident, not unforgeable; a reviewer should re-run `sh translation/lean/run_lean.sh` and `python3 translation/lean/lean_receipt.py verify`.
 9. The first receipt format (v1) and the first failed run are kept as history (`AlgebraicBound.receipt.v1.json`, `failed-receipt-1.txt`, `legacy-*.txt`).
-10. The 52 pd/pg Lean units rest on receipts produced on earlier branches (axioms.log, phasegeneral-results.received.json). `sh translation/lean/recompile_pinned.sh` re-runs them under the fail-closed v2 tool (augmented with `#print axioms` where a file lacks them) and writes translation/receipts/. The independent checker does not yet re-judge those v2 receipts for pd/pg (it does for AlgebraicBound).
+10. All 65 Lean units now rest on fail-closed v2 receipts produced on the founder's machine (AlgebraicBound 13, PhaseDrift 32, PhaseGeneral 20 declarations). The legacy receipts remain as history. Receipts are compilation evidence only.
