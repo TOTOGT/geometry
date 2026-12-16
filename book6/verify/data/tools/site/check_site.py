@@ -53,6 +53,9 @@ def check(site):
             elif u.fragment and target.endswith(".html") and target not in parsed:
                 ext = EXT.get(target)
                 if ext is None:
+                    root = os.path.realpath(os.path.join(site, "..", ".."))
+                    if os.path.commonpath([root, os.path.realpath(target)]) != root:
+                        problems.append("%s: outside site tree %s" % (rel, r)); continue
                     ext = P(); ext.feed(open(target, encoding="utf-8").read()); EXT[target] = ext
                 if u.fragment not in ext.ids: problems.append("%s: missing anchor %s" % (rel, r))
             elif u.fragment and target.endswith(".html") and u.fragment not in parsed.get(target, P()).ids:

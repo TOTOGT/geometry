@@ -129,3 +129,16 @@ class Statuses(unittest.TestCase):
 
 
 if __name__ == "__main__": unittest.main()
+
+
+class CorrectionAnchors(unittest.TestCase):
+    def test_broken_correction_anchor_is_caught(self):
+        sys.path.insert(0, os.path.join(ROOT, "site")); import check_site
+        t = tempfile.mkdtemp(); tree = os.path.join(t, "tree"); os.makedirs(os.path.join(tree, "book6"))
+        shutil.copy(os.path.join(os.path.dirname(ROOT), "vol2-toymodel.html"), os.path.join(tree, "vol2-toymodel.html"))
+        site = os.path.join(tree, "book6", "verify"); shutil.copytree(os.path.join(os.path.dirname(ROOT), "book6", "verify"), site)
+        n, ok = check_site.check(site); self.assertEqual([p for p in ok if "vol2" in p], [])
+        p = os.path.join(tree, "vol2-toymodel.html"); x = open(p, encoding="utf-8").read(); self.assertIn('id="phase-drift"', x)
+        open(p, "w", encoding="utf-8").write(x.replace('id="phase-drift"', 'id="phase-drift-x"')); check_site.EXT.clear()
+        n, bad = check_site.check(site); self.assertTrue([q for q in bad if "missing anchor" in q and "phase-drift" in q])
+        shutil.rmtree(t)
