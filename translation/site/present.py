@@ -108,13 +108,25 @@ def subject_of(cfg, u):
     k = u["id"].split(".")[1]
     return next((s for s in cfg["subjects"] if s["key"] == k), {"key": k, "title": k, "blurb": ""})
 
+def record_brand(cfg):
+    """Permanent record identity, configured per book (config key "record_brand": list of words)."""
+    words = cfg.get("record_brand", [])
+    return '<span class="record-brand" aria-label="PHAT Lean SLU">%s</span>' % E(" ".join(words)) if words else ""
+
+# Editorial rule: every refutation is addressed in the book where the claim appears (config key "corrections":
+# unit id -> '<chapter page>#<anchor>'), linked from every card, subject page and unit page; the correction links back.
+def correction_link(cfg, uid, depth):
+    url = cfg.get("corrections", {}).get(uid)
+    if not url: return ""
+    return '<a class="dot d-fail" href="%s%s">Read the correction in §4</a>' % ("../" * (2 + depth), E(url))
+
 def card(site, u, depth=0):
     c = site.cfg; pre = "u/" if depth == 0 else "../u/"
     neg = site.negative(u)
-    return ('<article class="mcard" data-id="%s" data-subject="%s" data-tier="%d" data-lean="%s" data-neg="%s" data-hay="%s"><h3><a href="%s%s.html">%s</a></h3><p class="words">%s</p><div class="formal">%s</div><div class="foot">%s%s</div></article>') % (
+    return ('<article class="mcard" data-id="%s" data-subject="%s" data-tier="%d" data-lean="%s" data-neg="%s" data-hay="%s">%s<h3><a href="%s%s.html">%s</a></h3><p class="words">%s</p><div class="formal">%s</div><div class="foot">%s%s</div></article>') % (
         E(u["id"]), u["id"].split(".")[1], TIER(u), "yes" if u["lean"]["status"] != "NONE" else "no", "yes" if neg else "no",
-        E((title_of(u, c.get("titles")) + " " + (u["slu"] or "") + " " + (u["math"] or "") + " " + u["id"]).lower()), pre, E(u["id"]), E(title_of(u, c.get("titles"))),
-        E(u["slu"] or ""), tex_span(u), dots(site, u), '<span class="dot d-fail">Refutes a claim in the book</span>' if neg else "")
+        E((title_of(u, c.get("titles")) + " " + (u["slu"] or "") + " " + (u["math"] or "") + " " + u["id"]).lower()), record_brand(c), pre, E(u["id"]), E(title_of(u, c.get("titles"))),
+        E(u["slu"] or ""), tex_span(u), dots(site, u), ('<span class="dot d-fail">Refutes a claim in the book</span>' if neg else "") + correction_link(c, u["id"], depth))
 
 def counts(site):
     U = site.units
@@ -136,7 +148,7 @@ PATHS = [("Read the mathematics", "library.html", "Every result with its stateme
 def home(site):
     c = site.cfg; k = counts(site); depth = 0
     b = ['<div class="hero big"><span class="tag">%s · %s</span><h1>%s</h1><p class="sub">%s</p>' % (E(c["series"]), E(c["book_label"]), E(c["headline"]), E(c["tagline"]))]
-    b.append('<div class="bigstats"><div><b>%d</b><span>Knowledge objects</span></div><div><b>%d</b><span>Formalized in Lean</span></div><div><b>%d</b><span>Independently accepted</span></div></div>' % (k["n"], k["lean"], k["acc"]))
+    b.append('<p class="brand-line">' + E(c["brand"]) + ' · PHAT records · Lean proofs · SLU readings, one object seen three ways</p><div class="bigstats"><div><b>%d</b><span>Knowledge objects</span></div><div><b>%d</b><span>Formalized in Lean</span></div><div><b>%d</b><span>Independently accepted</span></div></div>' % (k["n"], k["lean"], k["acc"]))
     b.append('<p class="cta"><a class="btn" href="library.html">Explore the mathematics</a><a class="btn ghost" href="experiments.html">Try an experiment</a></p></div><main id="main" class="wide">')
     b.append('<h2 class="sec">Explore the mathematics</h2><div class="subjects">')
     for s in c["subjects"]:

@@ -27,3 +27,25 @@ class Present(unittest.TestCase):
         self.assertEqual(src.count('<span class="dot d-fail">Illustration</span>'), 1)  # in the shared ex() template, applied to every experiment
         self.assertIn("Illustrative model", src); self.assertIn("not themselves verified results", src)
 if __name__ == "__main__": unittest.main()
+
+
+class BookCorrections(unittest.TestCase):
+    """Editorial rule: every refutation is addressed in the book where the claim appears; every library card,
+    subject page and unit page links to that correction, and the correction links back to its evidence."""
+    def setUp(self):
+        self.root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); self.repo = os.path.dirname(self.root)
+        self.cfg = json.load(open(os.path.join(self.root, "site", "book6.site.json"), encoding="utf-8"))
+
+    def test_every_refutation_has_a_correction(self):
+        led = json.load(open(os.path.join(self.root, "ledger", "ledger.json"), encoding="utf-8"))["units"]
+        corr = self.cfg.get("corrections", {})
+        neg = [u["id"] for u in led if "\u00ac" in (u.get("lean", {}).get("statement") or "")]
+        self.assertTrue(neg)
+        self.assertEqual([i for i in neg if i not in corr], [])
+
+    def test_correction_anchors_exist_and_link_back(self):
+        for uid, ref in self.cfg.get("corrections", {}).items():
+            page, _, anchor = ref.partition("#")
+            txt = open(os.path.join(self.repo, page), encoding="utf-8").read()
+            self.assertIn('id="%s"' % anchor, txt, "%s: anchor missing" % uid)
+            self.assertIn("book6/verify/u/%s.html" % uid, txt, "%s: no link back to evidence" % uid)

@@ -157,11 +157,13 @@ def shell(cfg, title, body, depth, active="", extra_head=""):
     tabs = [("lib", "library.html", "Mathematics"), ("exp", "experiments.html", "Experiments"), ("formal", "formal.html", "Formal proofs"), ("phat", "phat.html", "PHAT"), ("ev", "evidence.html", "Evidence"), ("rep", "reproduce.html", "Reproduce")]
     nav = '<nav class="pa" aria-label="Principia Orthogona"><a class="brand" href="%s">Principia Orthogona</a><a class="book" href="%sindex.html">%s</a><div class="links">%s</div></nav>' % (
         E(links[0][1]), r, E(cfg["book_label"]), "".join('<a href="%s"%s>%s</a>' % (E(r + p), ' aria-current="page"' if k == active else "", n) for k, p, n in tabs))
+    if cfg.get("record_brand"):
+        nav += '<div class="record-signature"><a href="%s../index.html">%s · Roots</a>%s</div>' % (r, E(cfg["book_label"]), PR.record_brand(cfg))
     return _bust(("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             "<title>%s</title><meta name=\"description\" content=\"%s\">"
             "<link rel=\"stylesheet\" href=\"%sassets/vendor/fonts.css\"><link rel=\"stylesheet\" href=\"%sassets/vendor/katex/katex.min.css\">"
             "<link rel=\"stylesheet\" href=\"%sassets/pa-verify.css\">%s</head><body><a class=\"skip\" href=\"#main\">Skip to content</a>%s%s"
-            "<footer class=\"pa\">Generated from the translation ledger. Statuses come from evidence files published under <a href=\"%sdata/manifest.json\">data/</a>, not from prose on this page.<br>"
+            "<footer class=\"pa\"><b>PHAT LƎ∀N SLU</b> · Generated from the translation ledger. Statuses come from evidence files published under <a href=\"%sdata/manifest.json\">data/</a>, not from prose on this page.<br>"
             "A stored receipt is a record of a compilation that happened elsewhere. It is not a live Lean run.</footer>"
             "<script defer src=\"%sassets/vendor/katex/katex.min.js\"></script>"
             "<script defer src=\"%sassets/vendor/katex/auto-render.min.js\"></script>"
@@ -299,7 +301,8 @@ class Site:
         elif s.get("mirror_excerpt_sha256"):
             gh = self.srcbytes("gil.html").decode().split("\n"); ln = tex_nums(s["mirror_locator"])
             sec.append('<div class="note">The authoritative text is not available to this ledger (%s). The passage below is the chapter HTML mirror, <code class="inl">%s</code> %s. Original locator: %s.</div>' % (E(s.get("why_unresolved", "")), E(s["mirror_file"]), E(s["mirror_locator"]), E(s.get("locator", ""))))
-            sec.append('<pre class="wrap">%s</pre>' % "".join('<span class="ln">%d</span>%s\n' % (i, E(gh[i - 1])) for i in ln))
+            plain = " ".join(html.unescape(re.sub(r"<[^>]+>", "", gh[i - 1])).strip() for i in ln); plain = re.sub(r"\s+", " ", plain)
+            sec.append('<blockquote class="srcq tex">%s</blockquote><details><summary>Raw HTML lines %d to %d of the mirror</summary><pre class="wrap">%s</pre></details>' % (E(plain), min(ln), max(ln), "".join('<span class="ln">%d</span>%s\n' % (i, E(gh[i - 1])) for i in ln)))
         else:
             sec.append('<div class="note red"><b>Source not bound.</b> %s<br>Cited locator: %s. Authoritative file: %s.</div>' % (E(s.get("why_unresolved", "")), E(str(s.get("locator"))), E(s.get("authoritative_file", "none"))))
             if s.get("authoritative_file", "").endswith(".pdf"): sec.append('<p>The only copy of the text is the published PDF: <a href="%s">%s</a>.</p>' % (E("../" + self.cfg["pdf"]["href"]), E(self.cfg["pdf"]["label"])))
@@ -374,9 +377,9 @@ class Site:
         exps = [k for k, v in PR.EXP_UNITS.items() if uid in v]
         views = '<nav class="views" aria-label="Views of this result"><a href="#source">Original mathematics</a><a href="#slu">SLU reading</a><a href="#lean">Lean formalization</a><a href="#phat">PHAT record</a><a href="#evidence">Verification evidence</a>%s%s%s</nav>' % (
             "".join('<a class="x" href="../experiments.html#%s">Try it: %s</a>' % (k, PR.EXP_NAME[k]) for k in exps), ('<a class="x" href="../formal.html#%s">In the formal-proof index</a>' % E(uid)) if u["lean"]["status"] != "NONE" else "", '<a class="x" href="../phat.html#%s">In the PHAT index</a>' % E(uid))
-        head = ('<div class="hero"><span class="tag">%s · %s</span><h1>%s</h1><p class="idline">%s</p></div><main id="main" class="unit"><p class="crumbs"><a href="../library.html">library</a> / <a href="../s/%s.html">%s</a> / %s</p>'
-                '<div class="statement"><span class="label">In words</span><p class="words big">%s</p><span class="label">In symbols</span><div class="formal big">%s</div><p class="tnote">Typeset automatically from the %s below, token for token (checked at generation time). It is a reading aid; the statement itself is the text in the Lean section.</p>%s</div>%s%s') % (
-            E(c["book_label"]), E(sub["title"]), E(PR.title_of(u, c.get("titles"))), E(uid), E(sub["key"]), E(sub["title"]), E(PR.title_of(u, c.get("titles"))), E(u["slu"] or ""), PR.tex_span(u, "tx"), "Lean statement" if u["lean"]["status"] != "NONE" else "ledger statement", PR.dots(self, u),
+        head = ('<div class="hero"><span class="tag">%s · %s</span><h1>%s</h1><p class="idline">%s</p></div><main id="main" class="unit">%s<p class="crumbs"><a href="../library.html">library</a> / <a href="../s/%s.html">%s</a> / %s</p>'
+                '%s<div class="statement"><span class="label">In words</span><p class="words big">%s</p><span class="label">In symbols</span><div class="formal big">%s</div><p class="tnote">Typeset automatically from the %s below, token for token (checked at generation time). It is a reading aid; the statement itself is the text in the Lean section.</p>%s</div>%s%s') % (
+            E(c["book_label"]), E(sub["title"]), E(PR.title_of(u, c.get("titles"))), E(uid), PR.record_brand(c), E(sub["key"]), E(sub["title"]), E(PR.title_of(u, c.get("titles"))), PR.correction_link(c, uid, 1), E(u["slu"] or ""), PR.tex_span(u, "tx"), "Lean statement" if u["lean"]["status"] != "NONE" else "ledger statement", PR.dots(self, u),
             "".join(notes), views)
         body = head + '<h2 class="sec" id="v-math">One result, four views</h2>' + mid + extra + assum + '<h2 class="sec" id="evidence">Verification evidence</h2><p class="muted">Everything below is audit material. Open a panel to inspect it; nothing here is needed to read the mathematics.</p><div class="note %s"><b>Overall: %s.</b> %d open obligations. Content digest <code class="inl">%s</code>.</div><button class="b" id="pa-toggle" type="button">Expand all</button>' % ("red" if o_state == "fail" else "", E(o_text), n_open, dg) + '<details class="blk" id="statuses"><summary>Nine separate statuses<span class="sum">none substitutes for another</span></summary><div class="body">%s</div></details>' % nine.replace('<h2 class="sec">Verification statuses</h2>', "") + ev + "</main>"
         return shell(c, "%s · %s" % (PR.title_of(u, c.get("titles")), c["title"]), body, 1, "lib")

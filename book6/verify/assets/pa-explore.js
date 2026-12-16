@@ -82,7 +82,7 @@
       var k = v("l-k"), th0 = v("l-th") * Math.PI / 180, T = Math.min(8, 6 / k), xs = scale(0, T, P.l, W - P.r), ys = scale(0, Math.PI * 1.02, H - P.b, P.t), pts = [], i;
       for (i = 0; i <= 160; i++) { var t = T * i / 160; pts.push([t, 2 * Math.atan(Math.tan(th0 / 2) * Math.exp(-k * t))]); }
       var s = frame("t", "θ(t)", xs, ys, ticks(0, T, 4), [{ v: 0, t: "0" }, { v: Math.PI / 2, t: "π/2" }, { v: Math.PI, t: "π" }]) + path(pts, xs, ys, "c1") + "</svg>";
-      return { svg: s, out: "<p>Model θ̇ = −k sin θ. Slope at 0: <b>−" + f(k, 3) + "</b>. Slope at π: <b>+" + f(k, 3) + "</b>.</p><p>θ(" + f(T, 3) + ") = <b>" + f(pts[pts.length - 1][1], 5) + "</b> rad; the phase locks at 0 for every starting phase below π.</p>" };
+      return { svg: s, out: "<p>Illustrative model θ̇ = −k sin θ (Lean’s <i>rhsK</i>). Slope at 0: <b>−" + f(k, 3) + "</b>. Slope at π: <b>+" + f(k, 3) + "</b>.</p><p>θ(" + f(T, 3) + ") = <b>" + f(pts[pts.length - 1][1], 5) + "</b> rad; the phase locks at 0 for every starting phase below π.</p>" };
     });
   }
   function antiExp() {

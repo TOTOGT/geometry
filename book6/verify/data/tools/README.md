@@ -30,3 +30,7 @@ Receipt schema `lean-receipt/2` additionally binds: the transitive closure of lo
 
 ## Live verification pages (site/)
 `site/gen_site.py` renders the ledger, the independent checker's gates (recomputed at generation time), the stored receipts, the pinned sources and `ledger/reviews.json` into static HTML: an index of all units, one page per unit (source passage, SLU, PHAT record, Lean declaration and definitions, receipt, dependencies, nine separate statuses, five gates, obligations, review dossier, in-browser hash checks), an obligations page and a reproduce page, plus every evidence file under `data/` with a hash manifest. Book-specific text is in `site/book6.site.json`; the components (`site/assets/`) and the generator take any ledger. `check_site.py`, `js_check.js`, `dom_check.js` and `tests/test_site.py` test the output.
+
+## Directives
+
+Permanent Opus directives are kept verbatim in `directives/` (see `directives/README.md`). The mathematical foundations and exposition directive (Harris references H55A, H55B, H137, H282, HAG) applies to every volume; its reference register is `references/register.json`, which starts with every reference pending.
