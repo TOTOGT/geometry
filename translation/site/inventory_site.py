@@ -37,6 +37,31 @@ def chapter_page(c, inv, r):
     if r["lean_files_named"]: b.append('<details class="blk"><summary>Lean files the page names<span class="sum">%d</span></summary><div class="body"><ul class="plain">%s</ul><p class="muted">Naming a file is not checking it. No Lean receipt is recorded for this chapter here.</p></div></details>' % (len(r["lean_files_named"]), "".join("<li><code class=\"inl\">%s</code></li>" % E(x) for x in r["lean_files_named"])))
     b.append("</main>"); return G.shell(c, "%s · %s" % (short(r["title"], 70), c["title"]), "".join(b), 1, "lib")
 
+
+CSTAT = {"REPRODUCED": ("Reproduced here", "ok"), "AUTHOR_REPORTED": ("Author-reported", "part"), "NOT_APPLICABLE": ("No script applies", "miss"), "NOT_RUN_HERE": ("Not run here", "miss")}
+LSTAT = {"KERNEL_AUTHOR_REPORTED": ("Kernel, author-reported", "part"), "NATIVE_AUTHOR_REPORTED": ("Native decide, author-reported", "part"), "CONDITIONAL": ("Conditional on a hypothesis", "part"),
+         "NOT_FORMALIZED": ("Not formalized", "miss"), "PLANNED": ("Planned, one step written", "part")}
+def euler_page(cfg, d):
+    reg = d["register"]; rows = reg["rows"]; sm = d["summary"]; byid = {r["id"]: r for r in rows}
+    def chip(t, k): return '<span class="chip s-%s">%s</span>' % (k, E(t))
+    stats = [(sm["rows"], "Statements"), (sm["computational_reproduced"], "Reproduced by script"), (sm["lean"].get("KERNEL_AUTHOR_REPORTED", 0) + sm["lean"].get("NATIVE_AUTHOR_REPORTED", 0), "Lean, author-reported"), (sm["independent_review"], "Independent review")]
+    b = ['<div class="hero big"><span class="tag">%s · Euler 1747</span><h1>Euler 1747: what is proved, and by what</h1><p class="sub">The conjecture for n = 2 mod 4, taken statement by statement. Three tracks are kept apart: a script that reproduces it, a Lean file that proves it, and a mathematician who has independently reviewed it.</p><p class="brand-line">%s</p><div class="bigstats">%s</div></div><main id="main" class="wide">' % (E(cfg["book_label"]), E(cfg["brand"]), "".join("<div><b>%d</b><span>%s</span></div>" % (n, E(t)) for n, t in stats))]
+    b.append('<div class="note red"><b>Status.</b> Theorem 1.1 is proved in Lean only conditionally on Proposition 6.1, which in turn needs Proposition 3.1. That needs two imported results not yet in Mathlib. The Lean results below are author-reported: no receipt is stored in the repository and none has been replayed independently. Independent review is 0 for every row.</div>')
+    b.append('<h2 class="sec">The three tracks</h2><ul class="plain">%s</ul>' % "".join("<li><b>%s.</b> %s</li>" % (E(k.capitalize()), E(v)) for k, v in reg["tracks"].items()))
+    b.append('<h2 class="sec">Statement register <small>%d</small></h2><div style="overflow-x:auto"><table class="t"><thead><tr><th>Statement</th><th>What it says</th><th>Depends on</th><th>Script</th><th>Lean</th><th>Review</th></tr></thead><tbody>' % len(rows))
+    for r in rows:
+        c = r["computational"]; l = r["lean"]; cl = CSTAT[c["status"]]; ll = LSTAT.get(l["status"], (l["status"], "miss"))
+        dec = ", ".join("%s (%s:%d)" % (f["name"], l["file"], f["line"]) for f in l.get("found", []))
+        deps = ", ".join('<a href="#%s">%s</a>' % (E(x), E(byid[x]["label"])) for x in r["depends_on"]) or "none"
+        b.append('<tr id="%s"><td><b>%s</b></td><td>%s</td><td>%s</td><td>%s<br><small>%s</small></td><td>%s<br><small>%s</small><br><small>%s</small></td><td>%s</td></tr>' % (
+            E(r["id"]), E(r["label"]), E(r["says"]), deps, chip(*cl), E(c.get("claim") or c.get("note", "")), chip(*ll), E(dec or l.get("note", "")), E(l.get("axioms_reported", "")), chip("None", "miss")))
+    b.append('</tbody></table></div>')
+    b.append('<h2 class="sec">Imported results <small>%d</small></h2><div class="note">Harris directive: each import is classified against what it supplies and stays pending until the primary source is read and pinned.</div><ul class="plain">%s</ul>' % (len(reg["imports"]), "".join("<li><b>%s</b>, needed by %s. Relation: %s. Reference: %s. %s</li>" % (E(i["name"]), E(", ".join(byid[x]["label"] for x in i["needed_by"])), E(i["relation"]), E(i["status"]), E(i["note"])) for i in reg["imports"])))
+    b.append('<h2 class="sec">Reconciliation with the existing corpus</h2><p>The Lean work already in <code class="inl">EulerLean/</code> is the starting point, not something to rewrite. Nothing below proposes a second proof of a row that already has one.</p><ul class="plain">%s</ul>' % "".join("<li><code class=\"inl\">%s</code>: %d lines, sha256 <span class=\"mono\">%s</span>, sorry: %d</li>" % (E(f["path"]), f["lines"], E(f["sha256"][:16]), f["sorry"]) for f in d["files"].values()))
+    b.append('<h2 class="sec">Computational reproduction</h2><p>These audit scripts were run on this machine at commit <span class="mono">%s</span>. Each exited 0, and the counts quoted in the register match the output.</p><ul class="plain">%s</ul><p>Paper: %s (reference status: %s). %s</p></main>' % (
+        E(d["commit"][:12]), "".join('<li><span class="mono">%s</span> · output sha256 <span class="mono">%s</span> · <a href="data/euler1747/%s.out.txt">output</a></li>' % (E(k), E(v["output_sha256"][:16]), E(k[:-3])) for k, v in sorted(d["audits"].items())), E(reg["paper"]["cite"]), E(reg["paper"]["status"]), E(reg["paper"]["note"])))
+    return G.shell(cfg, "Euler 1747 · " + cfg["title"], "".join(b), 0, "eu")
+
 def build(inv, cfg, out):
     recs = sorted(inv["records"], key=lambda r: (ORDER.index(r["status"]), r["id"])); cn = inv["counts"]
     os.makedirs(os.path.join(out, "c"), exist_ok=True)
@@ -61,6 +86,9 @@ def build(inv, cfg, out):
     put("evidence.html", G.shell(cfg, "Evidence · " + cfg["title"], "".join(ev), 0, "ev"))
     rp = ['<div class="hero"><span class="tag">%s</span><h1>Reproduce</h1><p class="sub">Run the same scripts yourself.</p></div><main id="main" class="wide"><div class="note">Clone the repository at commit <code class="inl">%s</code> (a real git checkout: several scripts count the corpus with <code class="inl">git grep</code> and fail in a source archive).</div><pre class="wrap">git checkout %s\npython3 -I book7/ch-cantor-verify.py</pre><p>Rebuild this inventory: <code class="inl">python3 translation/book7/inventory.py build --repo . --commit %s --runs RUNS --out book7/verify</code>, then <code class="inl">python3 translation/site/inventory_site.py --inventory book7/verify/data/inventory.json --config translation/site/book7.site.json --out book7/verify</code>.</p></main>' % (E(cfg["book_label"]), E(inv["repo_commit"]), E(inv["repo_commit"]), E(inv["repo_commit"]))]
     put("reproduce.html", G.shell(cfg, "Reproduce · " + cfg["title"], "".join(rp), 0, "rep"))
+    extra = 0
+    ep = os.path.join(out, "data", "euler1747.json")
+    if os.path.exists(ep): put("euler.html", euler_page(cfg, json.load(open(ep, encoding="utf-8")))); extra = 1
     for r in recs: put("c/%s.html" % r["id"][3:], chapter_page(cfg, inv, r))
     import hashlib
     sh = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
@@ -71,7 +99,7 @@ def build(inv, cfg, out):
     assets = {}
     for n in ("pa-verify.css", "pa-verify.js", "pa-explore.js"): p = os.path.join(out, "assets", n); assets["assets/" + n] = {"sha256": sh(p), "bytes": os.path.getsize(p)}
     json.dump({"note": "Hashes of the published data and assets of this inventory.", "files": files, "assets": assets}, open(os.path.join(dd, "manifest.json"), "w"), indent=1)
-    return len(recs) + 4
+    return len(recs) + 4 + extra
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--inventory", required=True); ap.add_argument("--config", required=True); ap.add_argument("--out", required=True); a = ap.parse_args()

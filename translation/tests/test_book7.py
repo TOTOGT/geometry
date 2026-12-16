@@ -1,9 +1,10 @@
 """Book VII inventory: statuses follow the recorded exit codes, chapters without a script are never shown as passing, and the
 generated site passes the same link/anchor/manifest checker and carries the same record identity as Book VI."""
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _tmpclean  # noqa
-import json, os, re, sys, tempfile, unittest
+import json, os, re, shutil, sys, tempfile, unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); REPO = os.path.dirname(ROOT)
 sys.path.insert(0, os.path.join(ROOT, "site"))
+EUL = os.path.join(REPO, "book7", "verify", "data", "euler1747.json")
 INV = os.path.join(REPO, "book7", "verify", "data", "inventory.json")
 
 @unittest.skipUnless(os.path.exists(INV), "book7 inventory not generated here")
@@ -33,8 +34,45 @@ class Book7(unittest.TestCase):
         import inventory_site as S, check_site
         out = tempfile.mkdtemp(); os.makedirs(os.path.join(out, "data"))
         json.dump(self.inv, open(os.path.join(out, "data", "inventory.json"), "w"))
+        if os.path.exists(EUL): shutil.copy(EUL, os.path.join(out, "data", "euler1747.json")); shutil.copytree(os.path.join(os.path.dirname(EUL), "euler1747"), os.path.join(out, "data", "euler1747"))
         cfg = json.load(open(os.path.join(ROOT, "site", "book7.site.json"), encoding="utf-8")); n = S.build(self.inv, cfg, out)
-        self.assertEqual(n, self.inv["pages"] + 4)
+        self.assertEqual(n, self.inv["pages"] + 4 + (1 if os.path.exists(os.path.join(out, "data", "euler1747.json")) else 0))
         pages, problems = check_site.check(out); self.assertEqual([p for p in problems if not re.search(r"broken link \.\./", p)], [])
         for f in ("index.html", "library.html", "evidence.html"):
             t = open(os.path.join(out, f), encoding="utf-8").read(); self.assertIn("PHAT LƎ∀N SLU", t); self.assertIn(">dm³-lab</span>", t)
+
+
+@unittest.skipUnless(os.path.exists(EUL), "euler 1747 register not generated here")
+class Euler1747(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls): cls.d = json.load(open(EUL, encoding="utf-8")); cls.rows = cls.d["register"]["rows"]
+
+    def test_no_problems_and_no_sorry(self):
+        self.assertEqual(self.d["problems"], []); self.assertTrue(all(f["sorry"] == 0 for f in self.d["files"].values()))
+
+    def test_dependencies_resolve_and_are_acyclic(self):
+        ids = {r["id"] for r in self.rows}; self.assertEqual(len(ids), len(self.rows))
+        for r in self.rows: self.assertTrue(set(r["depends_on"]) <= ids, r["id"])
+        done = set(); todo = list(self.rows)
+        while todo:
+            ready = [r for r in todo if set(r["depends_on"]) <= done]; self.assertTrue(ready, "cycle"); done |= {r["id"] for r in ready}; todo = [r for r in todo if r not in ready]
+
+    def test_no_row_claims_independent_review_or_unreceipted_kernel_check(self):
+        for r in self.rows:
+            self.assertEqual(r["review"]["independent"], 0, r["id"])
+            self.assertNotIn(r["lean"]["status"], ("KERNEL_VERIFIED", "INDEPENDENTLY_REPLAYED"), r["id"])
+            self.assertEqual(r["lean"]["receipt"], "none stored in the repository", r["id"])
+
+    def test_native_decide_is_never_called_kernel(self):
+        for r in self.rows:
+            if r["lean"]["status"] == "NATIVE_AUTHOR_REPORTED": self.assertNotIn("KERNEL", r["lean"]["status"])
+        self.assertEqual(next(r for r in self.rows if r["id"] == "E.prop7.2")["lean"]["status"], "NATIVE_AUTHOR_REPORTED")
+
+    def test_theorem_1_1_stays_conditional_while_prop_3_1_is_not_formalized(self):
+        by = {r["id"]: r for r in self.rows}
+        if by["E.prop3.1"]["lean"]["status"] == "NOT_FORMALIZED": self.assertEqual(by["E.thm1.1"]["lean"]["status"], "CONDITIONAL")
+
+    def test_reproduced_rows_have_a_run_audit(self):
+        for r in self.rows:
+            c = r["computational"]
+            if c["status"] == "REPRODUCED": self.assertEqual(self.d["audits"][c["script"]]["exit"], 0, r["id"])

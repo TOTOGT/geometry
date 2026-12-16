@@ -1,0 +1,629 @@
+{
+ "commit": "9678d09370142c8d0dfdbf34bb868c7c21440302",
+ "register": {
+  "title": "Euler 1747 (n = 2 mod 4): theorem-level register",
+  "paper": {
+   "cite": "Howe, Huffman, Kohlmeyer, Kruer, \"Euler's 1747 conjecture\"",
+   "id": "hexagon:2611.00370v1",
+   "status": "pending",
+   "note": "Exact theorem numbers below are those used by the corpus ledger (EulerLean/LEMMA_LEDGER.md). The bytes of the paper are not in the repository, so no section, page number or hash is claimed. Reference status stays pending until they are pinned."
+  },
+  "source_ledger": "EulerLean/LEMMA_LEDGER.md",
+  "tracks": {
+   "computational": "A script reproduces the statement on finite instances. This is evidence, not proof.",
+   "kernel": "A Lean file states and proves it. Recorded here as author-reported until a receipt is stored in the repository and replayed independently. native_decide trusts the compiler (Lean.ofReduceBool) and is not a pure kernel check.",
+   "review": "Independent mathematical review by someone other than the author and the author's agents. None has happened for any row."
+  },
+  "rows": [
+   {
+    "id": "E.thm1.1",
+    "label": "Theorem 1.1",
+    "says": "Every n = 2 mod 4 is a sum a + b with a, b in the set A of the paper.",
+    "depends_on": [
+     "E.lem2.1",
+     "E.prop6.1",
+     "E.prop7.2"
+    ],
+    "computational": {
+     "status": "NOT_APPLICABLE",
+     "note": "Follows from the rows it depends on; the finite range is covered by E.prop7.2."
+    },
+    "lean": {
+     "status": "CONDITIONAL",
+     "file": "Euler1747.lean",
+     "decls": [
+      "euler_1747_of_analytic_range"
+     ],
+     "axioms_reported": "standard + Lean.ofReduceBool (through euler_finite)",
+     "note": "Proved with E.prop6.1 as the hypothesis AnalyticRange. Unconditional only after E.prop3.1 is formalized.",
+     "found": [
+      {
+       "name": "euler_1747_of_analytic_range",
+       "line": 129,
+       "kind": "theorem"
+      }
+     ],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.lem2.1",
+    "label": "Lemma 2.1",
+    "says": "Reduction to n = 2m with m odd and every prime factor of m congruent to 3 mod 4.",
+    "depends_on": [],
+    "computational": {
+     "status": "NOT_APPLICABLE",
+     "note": "Structural reduction."
+    },
+    "lean": {
+     "status": "KERNEL_AUTHOR_REPORTED",
+     "file": "Euler1747.lean",
+     "decls": [
+      "good_mul",
+      "good_of_mul_left",
+      "good_of_mul_right",
+      "good_mod_four",
+      "euler_1747_of_analytic_range"
+     ],
+     "axioms_reported": "standard axioms; plus Lean.ofReduceBool only because the final theorem also uses the finite part",
+     "note": "Strong induction on m, inside the conditional assembly.",
+     "found": [
+      {
+       "name": "good_mul",
+       "line": 57,
+       "kind": "theorem"
+      },
+      {
+       "name": "good_of_mul_left",
+       "line": 63,
+       "kind": "theorem"
+      },
+      {
+       "name": "good_of_mul_right",
+       "line": 67,
+       "kind": "theorem"
+      },
+      {
+       "name": "good_mod_four",
+       "line": 72,
+       "kind": "theorem"
+      },
+      {
+       "name": "euler_1747_of_analytic_range",
+       "line": 129,
+       "kind": "theorem"
+      }
+     ],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.eq2.1",
+    "label": "Identity (2.1)",
+    "says": "R(n) = 24 sigma(m) for n = 2m, m odd (Jacobi's four-square count).",
+    "depends_on": [],
+    "computational": {
+     "status": "REPRODUCED",
+     "script": "audit_prop31.py",
+     "claim": "asserts the identity for every tested m with n < 6000"
+    },
+    "lean": {
+     "status": "PLANNED",
+     "file": "HurwitzStepA.lean",
+     "decls": [
+      "odd_sq_mod_eight",
+      "no_all_odd",
+      "even_norm_all_even",
+      "hurwitz_eq_image",
+      "hurwitz_ncard_eq_lipschitz"
+     ],
+     "axioms_reported": "not stored",
+     "note": "Only Step A of JACOBI_PLAN.md exists: for even n the Hurwitz and Lipschitz counts agree. Steps B and C (Euclidean property, unique factorization, the count itself) are not written.",
+     "found": [
+      {
+       "name": "odd_sq_mod_eight",
+       "line": 31,
+       "kind": "theorem"
+      },
+      {
+       "name": "no_all_odd",
+       "line": 39,
+       "kind": "theorem"
+      },
+      {
+       "name": "even_norm_all_even",
+       "line": 48,
+       "kind": "theorem"
+      },
+      {
+       "name": "hurwitz_eq_image",
+       "line": 55,
+       "kind": "theorem"
+      },
+      {
+       "name": "hurwitz_ncard_eq_lipschitz",
+       "line": 85,
+       "kind": "theorem"
+      }
+     ],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.eq2.2",
+    "label": "Identity (2.2)",
+    "says": "The mixed-type representations number two thirds of all of them when n = 2 mod 4.",
+    "depends_on": [],
+    "computational": {
+     "status": "REPRODUCED",
+     "script": "audit_prop31.py",
+     "claim": "asserted together with (2.1)"
+    },
+    "lean": {
+     "status": "KERNEL_AUTHOR_REPORTED",
+     "file": "FourSquaresMixed.lean",
+     "decls": [
+      "sq_mod_four",
+      "pointwise",
+      "comp_mem_R",
+      "comp_involution",
+      "card_filter_eq",
+      "mixed_count"
+     ],
+     "axioms_reported": "propext, Classical.choice, Quot.sound",
+     "note": "Does not prove the four-square formula (2.1).",
+     "found": [
+      {
+       "name": "sq_mod_four",
+       "line": 45,
+       "kind": "theorem"
+      },
+      {
+       "name": "pointwise",
+       "line": 55,
+       "kind": "theorem"
+      },
+      {
+       "name": "comp_mem_R",
+       "line": 67,
+       "kind": "theorem"
+      },
+      {
+       "name": "comp_involution",
+       "line": 75,
+       "kind": "theorem"
+      },
+      {
+       "name": "card_filter_eq",
+       "line": 80,
+       "kind": "theorem"
+      },
+      {
+       "name": "mixed_count",
+       "line": 97,
+       "kind": "theorem"
+      }
+     ],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.eq2.3",
+    "label": "Sufficiency criterion (2.3)",
+    "says": "If the sum over p of b_p is below two thirds of R then a representation exists.",
+    "depends_on": [
+     "E.eq2.1",
+     "E.eq2.2"
+    ],
+    "computational": {
+     "status": "NOT_APPLICABLE",
+     "note": "Argument read by hand; not run."
+    },
+    "lean": {
+     "status": "NOT_FORMALIZED",
+     "note": "Ledger: feasible, a few hundred lines.",
+     "found": [],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.prop3.1",
+    "label": "Proposition 3.1",
+    "says": "Bound on b_p / R in terms of p, tau(m), sqrt(m) and sigma(m).",
+    "depends_on": [
+     "E.eq2.1",
+     "E.eq2.2",
+     "E.lem3.2"
+    ],
+    "computational": {
+     "status": "REPRODUCED",
+     "script": "audit_prop31.py",
+     "claim": "3,059 (m, p) cases, 0 violations, one equality case (m = 7, p = 3)"
+    },
+    "lean": {
+     "status": "NOT_FORMALIZED",
+     "note": "Needs the Hurwitz order, a finite quotient and E.lem3.2.",
+     "found": [],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.lem3.2",
+    "label": "Lemma 3.2",
+    "says": "Operator norm bound for the Hecke operator T_m on the complement of {1, chi}.",
+    "depends_on": [],
+    "computational": {
+     "status": "REPRODUCED",
+     "script": "audit_lemma32.py",
+     "claim": "22 instances (p = 7, 11, 19), 0 violations, worst ratio 0.957"
+    },
+    "lean": {
+     "status": "NOT_FORMALIZED",
+     "note": "Imports Jacquet-Langlands and Deligne's bound. Neither is in Mathlib; this is the real boundary of the formalization.",
+     "found": [],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.lem4.1",
+    "label": "Lemma 4.1",
+    "says": "Counting bound Nmix(t) <= 2(t + 1).",
+    "depends_on": [],
+    "computational": {
+     "status": "REPRODUCED",
+     "script": "audit_lemma4.py",
+     "claim": "integer t in [0, 4000], 0 violations, maximum ratio 1.0"
+    },
+    "lean": {
+     "status": "NOT_FORMALIZED",
+     "note": "Ledger: feasible, elementary lattice count.",
+     "found": [],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.lem4.2",
+    "label": "Lemma 4.2",
+    "says": "Bound on the tail sum of b_p over p > P.",
+    "depends_on": [
+     "E.lem4.1"
+    ],
+    "computational": {
+     "status": "REPRODUCED",
+     "script": "audit_lemma4.py",
+     "claim": "1,164 tests, 0 violations, worst ratio 0.442"
+    },
+    "lean": {
+     "status": "NOT_FORMALIZED",
+     "note": "Ledger: feasible once the two-square count is available.",
+     "found": [],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.lem5.1",
+    "label": "Lemma 5.1",
+    "says": "Explicit constants for tau(m)/sigma(m) and M(n).",
+    "depends_on": [],
+    "computational": {
+     "status": "REPRODUCED",
+     "script": "audit_numbers.py",
+     "claim": "the constants agree exactly with the paper's fractions"
+    },
+    "lean": {
+     "status": "NOT_FORMALIZED",
+     "note": "Ledger: feasible, finite check plus a monotonicity lemma.",
+     "found": [],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.lem5.2",
+    "label": "Lemma 5.2",
+    "says": "Count of the admissible primes up to t.",
+    "depends_on": [],
+    "computational": {
+     "status": "REPRODUCED",
+     "script": "audit_numbers.py",
+     "claim": "checked up to 3e6"
+    },
+    "lean": {
+     "status": "NOT_FORMALIZED",
+     "note": "Ledger: feasible, periodicity mod 60.",
+     "found": [],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.eq5.3",
+    "label": "Inequality (5.3)",
+    "says": "Tail bound for the sum of 1/p^2.",
+    "depends_on": [
+     "E.lem5.2"
+    ],
+    "computational": {
+     "status": "REPRODUCED",
+     "script": "audit_numbers.py",
+     "claim": "no violation"
+    },
+    "lean": {
+     "status": "NOT_FORMALIZED",
+     "note": "Ledger: feasible, partial summation.",
+     "found": [],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.eq5.4",
+    "label": "Inequality (5.4)",
+    "says": "Numerical bound on the sum of 1/(p(p - 1)).",
+    "depends_on": [
+     "E.lem5.2"
+    ],
+    "computational": {
+     "status": "REPRODUCED",
+     "script": "audit_numbers.py",
+     "claim": "partial sum 0.41707 below 21/50"
+    },
+    "lean": {
+     "status": "NOT_FORMALIZED",
+     "note": "Ledger: feasible, same technique as (5.3).",
+     "found": [],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.prop6.1",
+    "label": "Proposition 6.1",
+    "says": "Every n = 2m >= 64^4, m odd, is a sum of two elements of A.",
+    "depends_on": [
+     "E.eq2.3",
+     "E.prop3.1",
+     "E.lem4.2",
+     "E.lem5.1",
+     "E.lem5.2",
+     "E.eq5.3",
+     "E.eq5.4"
+    ],
+    "computational": {
+     "status": "REPRODUCED",
+     "script": "audit_numbers.py",
+     "claim": "the two partial bounds sum to 21235493/33177600, below 2/3; real-valued bound 0.6337 at X = 64, decreasing"
+    },
+    "lean": {
+     "status": "NOT_FORMALIZED",
+     "note": "Appears only as the hypothesis AnalyticRange in E.thm1.1. Replacing it needs E.prop3.1.",
+     "found": [],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.lem7.1",
+    "label": "Lemma 7.1",
+    "says": "Membership of 4j + 1 in A, decided by an explicit sieve.",
+    "depends_on": [],
+    "computational": {
+     "status": "AUTHOR_REPORTED",
+     "script": "independent sieve described in the ledger",
+     "claim": "43 candidates, the last being 313; not re-run in this inventory"
+    },
+    "lean": {
+     "status": "NATIVE_AUTHOR_REPORTED",
+     "file": "Euler1747.lean",
+     "decls": [
+      "goodB_iff",
+      "cands"
+     ],
+     "axioms_reported": "not stored",
+     "note": "Equivalent statement exists; the list is computed.",
+     "found": [
+      {
+       "name": "goodB_iff",
+       "line": 41,
+       "kind": "theorem"
+      },
+      {
+       "name": "cands",
+       "line": 86,
+       "kind": "def"
+      }
+     ],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   },
+   {
+    "id": "E.prop7.2",
+    "label": "Proposition 7.2",
+    "says": "Every n = 2 mod 4 below 64^4 is a + b with the smaller part at most 313.",
+    "depends_on": [
+     "E.lem7.1"
+    ],
+    "computational": {
+     "status": "NOT_RUN_HERE",
+     "note": "Four million cases; run by the author in Lean."
+    },
+    "lean": {
+     "status": "NATIVE_AUTHOR_REPORTED",
+     "file": "Euler1747.lean",
+     "decls": [
+      "allOk_true",
+      "euler_finite"
+     ],
+     "axioms_reported": "includes Lean.ofReduceBool (native_decide); ledger reports a GitHub run of 10m49s and a Mac run",
+     "note": "A kernel-only version needs a faster certified checker.",
+     "found": [
+      {
+       "name": "allOk_true",
+       "line": 99,
+       "kind": "theorem"
+      },
+      {
+       "name": "euler_finite",
+       "line": 101,
+       "kind": "theorem"
+      }
+     ],
+     "receipt": "none stored in the repository"
+    },
+    "review": {
+     "independent": 0,
+     "status": "none"
+    }
+   }
+  ],
+  "imports": [
+   {
+    "name": "Jacquet-Langlands correspondence",
+    "needed_by": [
+     "E.lem3.2"
+    ],
+    "relation": "unresolved",
+    "status": "pending",
+    "note": "Not in Mathlib. No reading of a primary source has been done for this register."
+   },
+   {
+    "name": "Deligne, Ramanujan-Petersson bound for weight 2 forms",
+    "needed_by": [
+     "E.lem3.2"
+    ],
+    "relation": "unresolved",
+    "status": "pending",
+    "note": "Not in Mathlib."
+   },
+   {
+    "name": "Jacobi four-square theorem",
+    "needed_by": [
+     "E.eq2.1"
+    ],
+    "relation": "unresolved",
+    "status": "pending",
+    "note": "Mathlib has Lagrange's existence theorem, not the count."
+   }
+  ]
+ },
+ "files": {
+  "Euler1747.lean": {
+   "path": "EulerLean/Euler1747.lean",
+   "sha256": "c48df2af73e19ce413305469cfc1408be0341a5f3806beef98e085f1c3bb04f5",
+   "lines": 161,
+   "sorry": 0
+  },
+  "HurwitzStepA.lean": {
+   "path": "EulerLean/HurwitzStepA.lean",
+   "sha256": "ef1cb0edfb5e3432e042b63d4c5aaec0203416f5dc5f584897cfbf26bf2d3832",
+   "lines": 95,
+   "sorry": 0
+  },
+  "FourSquaresMixed.lean": {
+   "path": "EulerLean/FourSquaresMixed.lean",
+   "sha256": "b1c7919f96ad29470d685298d54bf299206858bbe67844aabaf8f11d8180923a",
+   "lines": 128,
+   "sorry": 0
+  }
+ },
+ "audits": {
+  "audit_branches.py": {
+   "script_sha256": "76ec3ccfbcfd1a5b59d6165270fda3c769a878fdfe10e72ad6f6538412b90259",
+   "output_sha256": "d123e61d4d68ed274b2bf25bbb7cc62ddfecc046c9534c24998eb989b0075a80",
+   "exit": 0,
+   "lines": 5
+  },
+  "audit_lemma32.py": {
+   "script_sha256": "5837a197952344890b8bc2d4936c8dde26d9f0ba2a8b500eeba8b3c04e2f4f76",
+   "output_sha256": "9815474633f454ede91a91480b4be907339614c915fe792fd84d559a8759d0c2",
+   "exit": 0,
+   "lines": 23
+  },
+  "audit_lemma4.py": {
+   "script_sha256": "f7dd1595141ecf51b9c15706206b8cc25408d8cdee2a73980d2ed00c1a9a56c6",
+   "output_sha256": "fb1eee8b6eae2535f64784f3a2273b54728f23797cc2c797c09ca48d3a333ef1",
+   "exit": 0,
+   "lines": 2
+  },
+  "audit_numbers.py": {
+   "script_sha256": "5ee2666e8e833ccc4218360f062e382ab4393270aab1d3e52566f298fb24d621",
+   "output_sha256": "abc7b578be1fc018d53655b3cb8f0dd82a3a4cd2f16629243aad064752de2153",
+   "exit": 0,
+   "lines": 16
+  },
+  "audit_prop31.py": {
+   "script_sha256": "a2a5107012f073038a34da74fbf5092fde5a230e3e0006dc1e36fb5f8bf763bb",
+   "output_sha256": "3e9b5dfa570a2783ef91e9305f72c78487af50d14083cc0dfeb827b2f715a3a7",
+   "exit": 0,
+   "lines": 3
+  }
+ },
+ "summary": {
+  "rows": 16,
+  "computational_reproduced": 11,
+  "lean": {
+   "CONDITIONAL": 1,
+   "KERNEL_AUTHOR_REPORTED": 2,
+   "NATIVE_AUTHOR_REPORTED": 2,
+   "NOT_FORMALIZED": 10,
+   "PLANNED": 1
+  },
+  "independent_review": 0
+ },
+ "problems": []
+}
