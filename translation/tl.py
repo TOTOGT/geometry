@@ -38,6 +38,9 @@ _cache = {}
 
 
 def blob(repo, commit, path):
+    if commit == "LOCAL":  # files that live in this translation/ directory itself
+        with open(os.path.join(HERE, path), "rb") as f:
+            return f.read()
     k = (commit, path)
     if k not in _cache:
         _cache[k] = git(repo, "show", "%s:%s" % (commit, path))
@@ -254,6 +257,61 @@ def build_pg(repo, S):
     return units
 
 
+IL_SLU = {
+ "identity": "For all real A, B, s, x and eta, with d equal to A plus B times s squared, d times the quantity A x squared plus B eta squared, minus the square of A x minus B s eta, equals A times B times the square of s x plus eta.",
+ "identity_nonneg": "If A and B are nonnegative, d times the quantity A x squared plus B eta squared, minus the square of A x minus B s eta, is nonnegative.",
+ "decoder_error": "If d is not zero, the decoder output B s times s x plus eta, over d, minus x, equals B s eta minus A x, over d.",
+ "err_sq_le": "If A and B are nonnegative and d is positive, the squared decoder error is at most A x squared plus B eta squared, divided by d.",
+ "err_sq_le_of_one_le": "If A and B are nonnegative and d is at least one, the squared decoder error is at most A x squared plus B eta squared.",
+ "dual_tail": "If the weights on unobserved modes are zero, the first coefficients are nondecreasing beyond K plus one, alpha is nonnegative, and the dual constraint holds at K plus one, then it holds at every later mode.",
+ "tail_mass_a": "Moving the mass of modes beyond K to mode K plus one does not increase the first budget: a at K plus one times the total mass is at most the weighted sum of a over the modes.",
+ "tail_mass_b": "If the weights on unobserved modes are zero, the second budget receives no contribution from modes beyond K, so moving their mass leaves it unchanged.",
+ "antipodal_lower_bound": "For any point d and any x in a normed space, the norm of x is at most the larger of the distances from d to x and from d to minus x."}
+IL_DEPS = {"identity_nonneg": ["identity"], "err_sq_le": ["decoder_error"], "err_sq_le_of_one_le": ["err_sq_le"]}
+
+
+def build_il(repo, S):
+    lean = fetch_source(repo, S["il.lean"]).decode()
+    recs = json.loads(fetch_source(repo, S["il.records"]))["records"]
+    html = fetch_source(repo, S["gil.html"]).decode().split("\n")
+    ex = "\n".join(html[264:268])
+    decls = lean_decls(lean)
+    rc = os.path.join(HERE, "lean", "AlgebraicBound.receipt.txt")
+    ax, rc_sha = {}, None
+    if os.path.exists(rc):
+        t = open(rc, encoding="utf-8").read()
+        m = re.match(r"# sha256 (\w+)", t)
+        if m and m.group(1) == S["il.lean"]["sha256"] and "# exit 0" in t:
+            ax = parse_axioms(t); rc_sha = sha(t.encode())
+    units = []
+    for r in recs:
+        n = r["id"][3:]
+        u = mk("b6.il." + n, work="Heat-Recovery v0.5.1 (via chapter mirror)", kind="theorem")
+        u["math"], u["slu"], u["assumptions"] = r["math"], r["slu"], r["not_established"]
+        u["source"] = {"work": "Heat-Recovery v0.5.1", "authoritative_file": S["heat.pdf"]["path"], "authoritative_sha256": S["heat.pdf"]["sha256"],
+                       "locator": "chapter 'The best possible decoder'; Heat.tex l.697 (unchecked)", "locator_kind": "tex-line", "resolved": False,
+                       "why_unresolved": "authoritative text absent; only the chapter HTML mirror (l.265-268) was compared",
+                       "mirror_file": S["gil.html"]["path"], "mirror_locator": "l.265-268", "mirror_excerpt_sha256": sha(ex.encode())}
+        d = decls.get(n)
+        a = ax.get("InfoLoss." + n)
+        u["lean"] = {"status": "KERNEL_CHECKED" if a is not None else "WRITTEN_NOT_COMPILED", "file": S["il.lean"]["path"], "file_sha256": S["il.lean"]["sha256"],
+                     "decl": n, "line": d["line"] if d else None, "statement": d["statement"] if d else "", "axioms": a,
+                     "receipt": "lean/AlgebraicBound.receipt.txt" if a is not None else None}
+        u["phat"] = {"object_id": r["id"], "record_file": S["il.records"]["path"], "record_sha256": r["sha256"]}
+        u["verification"] = {"tier": r["tier"], "status": "KERNEL-CHECKED" if a is not None else "NOT COMPILED",
+                             "symbolic": "check/identity_check.py: polynomial identity and 20000 exact-rational samples agree (evidence only, not the Lean proof)"}
+        u["depends"] = ["b6.il." + x for x in IL_DEPS.get(n, [])]
+        u["obligations"] = [ob("SOURCE_UNRESOLVED", u["source"]["why_unresolved"]),
+                            ob("FIDELITY_UNREVIEWED", "Variable mapping (A=alpha a_j, B=beta/eps^2, s=sigma_j) is the translator's reconstruction; the chapter does not define A, B, s, d, eta."),
+                            ob("NOT_ESTABLISHED", r["not_established"])]
+        if a is None:
+            u["obligations"].append(ob("LEAN_NOT_COMPILED", "Run translation/lean/run_lean.sh in the Lean environment; the receipt must carry the file sha256."))
+        if d and u["math"].strip() not in d["statement"] and True:
+            pass
+        units.append(u)
+    return units
+
+
 def build_findings(repo, S):
     s = S["phat.report"]
     rep = fetch_source(repo, s).decode()
@@ -274,7 +332,7 @@ def build_findings(repo, S):
 
 def cmd_build(a):
     S = src_table()
-    units = build_gil(a.repo, S) + build_pd(a.repo, S) + build_pg(a.repo, S)
+    units = build_gil(a.repo, S) + build_pd(a.repo, S) + build_pg(a.repo, S) + build_il(a.repo, S)
     old = load(LEDGER, {"units": []})
     prev = {u["id"]: u for u in old["units"]}
     for u in units:  # keep human-set correspondence and closed obligations across rebuilds
@@ -332,6 +390,8 @@ def validate(led, repo=None):
             errs.append("R3 %s claims EQUIVALENCE_PROVED without a lean-equivalence-proof evidence entry (decl + receipt)" % i)
         if c["status"] == "SYNTACTIC_MATCH" and not c["evidence"]:
             errs.append("R3 %s SYNTACTIC_MATCH without evidence" % i)
+        if l["status"] == "WRITTEN_NOT_COMPILED" and not any(o["code"] == "LEAN_NOT_COMPILED" and o["open"] for o in u["obligations"]):
+            errs.append("R12 %s uncompiled Lean without open LEAN_NOT_COMPILED obligation" % i)
         if l["status"] == "KERNEL_CHECKED":
             if l.get("axioms") is None:
                 errs.append("R4 %s KERNEL_CHECKED without axiom receipt" % i)
@@ -441,7 +501,7 @@ def stats(led):
     U = led["units"]
     g = lambda f: sum(1 for u in U if f(u))
     return {"units": len(U),
-            "by_group": {k: g(lambda u, k=k: u["id"].startswith("b6." + k + ".")) for k in ("gil", "pd", "pg")},
+            "by_group": {k: g(lambda u, k=k: u["id"].startswith("b6." + k + ".")) for k in ("gil", "pd", "pg", "il")},
             "lean_kernel_checked": g(lambda u: u["lean"]["status"] == "KERNEL_CHECKED"),
             "lean_none": g(lambda u: u["lean"]["status"] == "NONE"),
             "source_resolved": g(lambda u: u["source"]["resolved"]),
