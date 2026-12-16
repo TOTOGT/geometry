@@ -108,13 +108,22 @@ def subject_of(cfg, u):
     k = u["id"].split(".")[1]
     return next((s for s in cfg["subjects"] if s["key"] == k), {"key": k, "title": k, "blurb": ""})
 
+# unit id -> '<chapter page>#<anchor>' in the book; filled from the site config key "corrections".
+# Editorial rule: every refutation is addressed in the book where the claim appears, and linked from every card, subject page and unit page.
+BOOK_CORRECTIONS = {}
+
+def correction_link(uid, depth):
+    if uid not in BOOK_CORRECTIONS:
+        return ""
+    return '<a class="dot d-fail" href="%s%s">Read the correction in §4</a>' % ("../" * (2 + depth), BOOK_CORRECTIONS[uid])
+
 def card(site, u, depth=0):
     c = site.cfg; pre = "u/" if depth == 0 else "../u/"
     neg = site.negative(u)
-    return ('<article class="mcard" data-id="%s" data-subject="%s" data-tier="%d" data-lean="%s" data-neg="%s" data-hay="%s"><h3><a href="%s%s.html">%s</a></h3><p class="words">%s</p><div class="formal">%s</div><div class="foot">%s%s</div></article>') % (
+    return ('<article class="mcard" data-id="%s" data-subject="%s" data-tier="%d" data-lean="%s" data-neg="%s" data-hay="%s"><div class="record-brand" aria-label="PHAT Lean SLU">PHAT LƎ∀N SLU</div><h3><a href="%s%s.html">%s</a></h3><p class="words">%s</p><div class="formal">%s</div><div class="foot">%s%s</div></article>') % (
         E(u["id"]), u["id"].split(".")[1], TIER(u), "yes" if u["lean"]["status"] != "NONE" else "no", "yes" if neg else "no",
         E((title_of(u, c.get("titles")) + " " + (u["slu"] or "") + " " + (u["math"] or "") + " " + u["id"]).lower()), pre, E(u["id"]), E(title_of(u, c.get("titles"))),
-        E(u["slu"] or ""), tex_span(u), dots(site, u), '<span class="dot d-fail">Refutes a claim in the book</span>' if neg else "")
+        E(u["slu"] or ""), tex_span(u), dots(site, u), ('<span class="dot d-fail">Refutes a claim in the book</span>' if neg else "") + correction_link(u["id"], depth))
 
 def counts(site):
     U = site.units

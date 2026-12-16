@@ -26,6 +26,7 @@ class Site(unittest.TestCase):
     def setUpClass(cls):
         cls.t = tempfile.mkdtemp(); cls.tree = os.path.join(cls.t, "tree"); os.makedirs(os.path.join(cls.tree, "book6"))
         subprocess.run("git -C %s archive book6-translation-ledger book6/index.html book6/ch-geometry-of-information-loss.html book6/Heat-Recovery-v0.5.1.pdf impa-portal.html | tar -x -C %s" % (REPO, cls.tree), shell=True, check=True)
+        shutil.copy(os.path.join(os.path.dirname(ROOT), "vol2-toymodel.html"), os.path.join(cls.tree, "vol2-toymodel.html"))  # corrected chapter: anchors and return links are checked
         cls.site = os.path.join(cls.tree, "book6", "verify"); gen(ROOT, cls.site, cls.tree)
 
     def page(self, uid): return text(os.path.join(self.site, "u", uid + ".html"))

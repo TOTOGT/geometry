@@ -22,6 +22,9 @@ class P(HTMLParser):
         if t in s.stack:
             while s.stack and s.stack.pop() != t: pass
 
+EXT = {}
+
+
 def check(site):
     problems = []; pages = []
     for d, _, fs in os.walk(site):
@@ -47,6 +50,11 @@ def check(site):
             if not os.path.exists(target):
                 if not os.path.abspath(target).startswith(os.path.abspath(site) + os.sep) and LENIENT: continue
                 problems.append("%s: broken link %s" % (rel, r))
+            elif u.fragment and target.endswith(".html") and target not in parsed:
+                ext = EXT.get(target)
+                if ext is None:
+                    ext = P(); ext.feed(open(target, encoding="utf-8").read()); EXT[target] = ext
+                if u.fragment not in ext.ids: problems.append("%s: missing anchor %s" % (rel, r))
             elif u.fragment and target.endswith(".html") and u.fragment not in parsed.get(target, P()).ids:
                 problems.append("%s: missing anchor %s" % (rel, r))
     man = json.load(open(os.path.join(site, "data", "manifest.json")))
