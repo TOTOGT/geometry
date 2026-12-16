@@ -99,7 +99,10 @@ class Diagnosis(unittest.TestCase):
     def test_every_failing_script_is_diagnosed_and_resolved_ones_pass(self):
         inv = {r["id"]: r for r in json.load(open(INV, encoding="utf-8"))["records"]}; items = {i["id"]: i for i in json.load(open(DG, encoding="utf-8"))["items"]}
         for i, r in inv.items():
-            if r["status"] in ("FAIL", "TIMEOUT"): self.assertIn(i, items, i); self.assertTrue(items[i]["outcome"].startswith("OPEN"), i)
+            if r["status"] in ("FAIL", "TIMEOUT"):
+                self.assertIn(i, items, i); o = items[i]["outcome"]
+                # still open, or annotated (the script keeps failing by design), or corrected with a recorded re-run that exits 0
+                self.assertTrue(o.startswith("OPEN") or o == "PAGE_ANNOTATED" or (o == "RESOLVED_PAGE_CORRECTED" and r.get("rerun_after_edit", {}).get("exit") == 0), i)
         for i, it in items.items():
             self.assertIn(i, inv, i)
             if it["outcome"].startswith("RESOLVED"): self.assertEqual(inv[i]["status"], "PASS", i)
