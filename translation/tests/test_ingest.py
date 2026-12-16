@@ -29,7 +29,7 @@ class Ingest(unittest.TestCase):
 
     def test_valid_receipt_is_ingested(self):
         self.assertEqual(self.code, 0)
-        u = self.units(); self.assertEqual(len(u), 11)
+        u = self.units(); self.assertEqual(len(u), self.n)
         self.assertTrue(all(x["lean"]["status"] == "KERNEL_CHECKED" for x in u.values()))
         r = self.sh("check/independent_check.py", "--repo", REPO, "--out", os.path.join(self.t, "g.json"))
         g = json.load(open(os.path.join(self.t, "g.json")))["units"]
