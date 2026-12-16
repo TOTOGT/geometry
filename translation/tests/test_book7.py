@@ -92,3 +92,38 @@ class Diagnosis(unittest.TestCase):
 
     def test_scripts_edited_for_the_diagnosis_are_recorded(self):
         inv = json.load(open(INV, encoding="utf-8")); self.assertEqual(sorted(inv["working_tree_changes_at_run"]), ["book7/ch-boltzmann-verify.py", "book7/ch-peng-verify.py"])
+
+
+class Structure(unittest.TestCase):
+    @unittest.skipUnless(os.path.exists(INV), "inventory not generated here")
+    def test_structural_pass_never_counts_as_a_script_pass(self):
+        recs = json.load(open(INV, encoding="utf-8"))["records"]; n = 0
+        for r in recs:
+            if r.get("structure"):
+                n += 1; self.assertEqual(r["status"], "NO_SCRIPT", r["id"]); self.assertIsNone(r["script"], r["id"])
+                self.assertEqual(r["structure"]["status"] == "FAIL", bool(r["structure"]["issues"]), r["id"])
+        self.assertEqual(n, sum(1 for r in recs if r["status"] == "NO_SCRIPT"))
+
+    def test_checker_flags_a_named_lean_file_that_is_missing_and_accepts_one_declared_absent(self):
+        import subprocess, tempfile
+        t = tempfile.mkdtemp(); os.makedirs(os.path.join(t, "book7")); subprocess.run(["git", "init", "-q", t], check=True)
+        page = '<!DOCTYPE html><html><head><title>t</title></head><body><h1>x</h1><p>%s</p></body></html>'
+        open(os.path.join(t, "book7", "a.html"), "w").write(page % "The proof is in Ghost.lean and is verified.")
+        open(os.path.join(t, "book7", "b.html"), "w").write(page % "Ghost.lean does not exist; the citation was withdrawn.")
+        open(os.path.join(t, "book7", "c.html"), "w").write(page % "See <a href='nowhere.html'>x</a> and $$ a = b.")
+        subprocess.run(["git", "-C", t, "add", "-A"], check=True); out = tempfile.mkdtemp()
+        subprocess.run([sys.executable, os.path.join(ROOT, "book7", "structure_check.py"), "--repo", t, "--out", out], check=True, capture_output=True)
+        res = json.load(open(os.path.join(out, "data", "structure.json")))["results"]
+        self.assertEqual(res["a"]["status"], "FAIL"); self.assertEqual(res["b"]["status"], "PASS")
+        self.assertEqual(res["c"]["status"], "FAIL"); self.assertTrue(any("broken link" in i for i in res["c"]["issues"])); self.assertTrue(any("$$" in i for i in res["c"]["issues"]))
+
+
+class IndexPatch(unittest.TestCase):
+    @unittest.skipUnless(os.path.exists(INV), "inventory not generated here")
+    def test_patch_inserts_once_and_is_idempotent(self):
+        import subprocess, tempfile
+        d = tempfile.mkdtemp(); src = os.path.join(d, "i.html"); open(src, "w", encoding="utf-8").write('<body>\n<div class="page">\n<p>x</p></div></body>')
+        run = lambda i, o: subprocess.run([sys.executable, os.path.join(ROOT, "book7", "patch_index.py"), "--index", i, "--inventory", INV, "--out", o], check=True)
+        a, b = os.path.join(d, "a.html"), os.path.join(d, "b.html"); run(src, a); run(a, b)
+        ta = open(a, encoding="utf-8").read(); self.assertEqual(ta.count("<!--pa-verify-7:begin-->"), 1); self.assertEqual(ta, open(b, encoding="utf-8").read())
+        self.assertIn("PHAT LƎ∀N SLU", ta); self.assertIn("verify/euler.html", ta); self.assertIn("No chapter has been independently reviewed", ta)

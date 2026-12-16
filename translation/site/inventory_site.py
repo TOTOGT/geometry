@@ -28,6 +28,10 @@ def chapter_page(c, inv, r):
         E(os.path.basename(r["page"])), E(("%d checks passed and %d failed when the script was run on %s (%s). " % (r["pass_lines"], r["fail_lines"], E(inv["repo_commit"][:8]), r["environment"])) if "pass_lines" in r else "This chapter has no verify script in the repository, so nothing about it is checked by this site.")))
     if r["status"] == "FAIL": b.append('<div class="note red"><b>The script fails.</b> Failures of this kind usually mean the page quotes a corpus count or claims that no other chapter says something, and the corpus has grown since. They are findings to correct in the chapter, not to hide here. The failing lines are below.</div>')
     if r["status"] == "TIMEOUT": b.append('<div class="note"><b>The script timed out</b> at the limit of this run. That says nothing about whether it would pass given more time.</div>')
+    if r.get("structure"):
+        st = r["structure"]; info = st["info"]
+        b.append('<div class="note%s"><b>Structural check: %s.</b> This shared check looks at markup, links, math delimiters and the Lean files the page names. It does not check any mathematics.%s</div>' % (" red" if st["status"] == "FAIL" else "", E(st["status"]), (" Findings: " + E("; ".join(st["issues"])) + ".") if st["issues"] else ""))
+        if info.get("verification_sentences_without_hedge"): b.append('<details class="blk"><summary>Sentences that use verification vocabulary without a limit<span class="sum">%d</span></summary><div class="body"><p class="muted">For a person to compare with the evidence. Not a finding.</p><ul class="plain">%s</ul></div></details>' % (info["verification_sentences_without_hedge"], "".join("<li>%s</li>" % E(x) for x in info["sample"])))
     if r["status"] == "NO_SCRIPT": b.append('<div class="note">Under the Harris directive each chapter teaches its mathematics and carries a script that can fail. This chapter has not been given one yet.</div>')
     if r.get("note"): b.append('<div class="note"><b>Run note.</b> %s</div>' % E(r["note"]))
     if r["id"] in DIAG and DIAG[r["id"]]["outcome"].startswith("OPEN"): b.append('<div class="note red"><b>Diagnosis: %s.</b> %s <i>Action:</i> %s</div>' % (E(DIAG[r["id"]]["outcome"]), E(DIAG[r["id"]]["cause"]), E(DIAG[r["id"]]["action"])))
@@ -85,6 +89,10 @@ def build(inv, cfg, out):
     for k in ("FAIL", "TIMEOUT"):
         rs = [r for r in recs if r["status"] == k]
         if rs: ev.append('<h2 class="sec">%s <small>%d</small></h2><ul class="plain">%s</ul>' % (E(LABEL[k]), len(rs), "".join('<li><a href="c/%s.html">%s</a>: <span class="mono">%s</span></li>' % (E(r["id"][3:]), E(short(r["title"], 70)), E(short((r["first_failures"] or ["timed out"])[0], 120))) for r in rs)))
+    sr = [r for r in recs if r.get("structure")]
+    if sr:
+        bad = [r for r in sr if r["structure"]["status"] == "FAIL"]
+        ev.append('<h2 class="sec">Structural check of the chapters without a script <small>%d</small></h2><div class="note">%d of %d pass the shared structural check, which looks at markup, links, math delimiters and named Lean files. It checks no mathematics. A pass means the page is intact.</div><ul class="plain">%s</ul>' % (len(sr), len(sr) - len(bad), len(sr), "".join('<li><a href="c/%s.html">%s</a>: %s</li>' % (E(r["id"][3:]), E(r["id"][3:]), E("; ".join(r["structure"]["issues"]))) for r in bad)))
     dg = os.path.join(out, "data", "diagnosis.json")
     if os.path.exists(dg):
         D = json.load(open(dg, encoding="utf-8"))
