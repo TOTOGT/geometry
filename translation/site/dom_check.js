@@ -14,7 +14,7 @@ function open(rel) {
 }
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 (async () => {
-  let d = open("index.html"), doc = d.window.document; await sleep(50);
+  let d = open("evidence.html"), doc = d.window.document; await sleep(50);
   const vis = () => [...doc.querySelectorAll("tr[data-id]")].filter(r => r.style.display !== "none").length;
   ok(vis() === 114, "index lists all 114 units");
   const set = (id, v, ev) => { const e = doc.getElementById(id); e.value = v; e.dispatchEvent(new d.window.Event(ev || "change")); };
