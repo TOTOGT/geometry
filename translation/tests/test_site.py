@@ -5,7 +5,8 @@ import json, os, re, shutil, subprocess, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "check"))
 import independent_check as ic
-REPO = os.environ.get("GEOMETRY_REPO", os.path.expanduser("~/mnt/Desktop--geometry"))
+REPO = os.environ.get("GEOMETRY_REPO") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the checkout this file is in, unless overridden
+REF = os.environ.get("GEOMETRY_REF", "HEAD")  # the revision whose book6 pages are tested; the branch tip when run on the branch
 JSDOM = os.environ.get("PA_JSDOM", "/tmp/jsd/node_modules")
 
 
@@ -25,7 +26,7 @@ class Site(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.t = tempfile.mkdtemp(); cls.tree = os.path.join(cls.t, "tree"); os.makedirs(os.path.join(cls.tree, "book6"))
-        subprocess.run("git -C %s archive book6-translation-ledger book6/index.html book6/ch-geometry-of-information-loss.html book6/Heat-Recovery-v0.5.1.pdf impa-portal.html | tar -x -C %s" % (REPO, cls.tree), shell=True, check=True)
+        subprocess.run("git -C %s archive %s book6/index.html book6/ch-geometry-of-information-loss.html book6/Heat-Recovery-v0.5.1.pdf impa-portal.html | tar -x -C %s" % (REPO, REF, cls.tree), shell=True, check=True)
         shutil.copy(os.path.join(os.path.dirname(ROOT), "vol2-toymodel.html"), os.path.join(cls.tree, "vol2-toymodel.html"))  # corrected chapter: anchors and return links are checked
         cls.site = os.path.join(cls.tree, "book6", "verify"); gen(ROOT, cls.site, cls.tree)
 

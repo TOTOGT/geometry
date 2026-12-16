@@ -22,12 +22,20 @@ permissions:
 jobs:
   ledger:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      GEOMETRY_REPO: ${{ github.workspace }}
+      GEOMETRY_REF: HEAD
+      PA_JSDOM: /tmp/jsd/node_modules
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # tests read pinned historical commits with git show
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Install jsdom (the site tests recompute hashes in a browser-like page)
+        run: npm install --prefix /tmp/jsd jsdom
       - name: Unit tests
         working-directory: translation
         run: |
@@ -40,10 +48,12 @@ jobs:
           done
           exit $fail
       - name: Site integrity (Book VI and Book VII)
+        if: always()
         run: |
           python3 translation/site/check_site.py book6/verify
           python3 translation/site/check_site.py book7/verify
       - name: VERIFIED claims regression rule
+        if: always()
         run: |
           python3 translation/book7/verified_claims.py --repo . \
             --dm3-facts book7/verify/data/dm3-facts.json \

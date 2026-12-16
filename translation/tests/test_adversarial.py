@@ -7,7 +7,7 @@ sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "check"))
 import independent_check as ic
 import tl
 
-REPO = os.environ.get("GEOMETRY_REPO", os.path.expanduser("~/mnt/Desktop--geometry"))
+REPO = os.environ.get("GEOMETRY_REPO") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the checkout this file is in, unless overridden
 LED = json.load(open(ROOT + "/ledger/ledger.json")); SRC = json.load(open(ROOT + "/sources.json"))
 BASE = ic.git_getter(REPO)
 

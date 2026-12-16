@@ -5,7 +5,7 @@ import contextlib, io, json, os, shutil, subprocess, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "lean"))
 import lean_receipt as lr
-REPO = os.environ.get("GEOMETRY_REPO", os.path.expanduser("~/mnt/Desktop--geometry"))
+REPO = os.environ.get("GEOMETRY_REPO") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the checkout this file is in, unless overridden
 
 
 class Ingest(unittest.TestCase):
