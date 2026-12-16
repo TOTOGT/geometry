@@ -5,6 +5,7 @@ import tl
 
 def unit(i, deps=()):
     u = tl.mk(i)
+    u["role"] = "supporting-lemma"
     u["source"] = {"resolved": True}
     u["lean"] = {"status": "NONE"}
     u["obligations"] = [tl.ob("LEAN_ABSENT", "x")]
