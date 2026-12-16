@@ -19,3 +19,4 @@ Known gaps (resume here)
 
 8. il units (9): Lean written in lean/AlgebraicBound.lean, NOT compiled (LEAN_NOT_COMPILED open). Receipt flow: `sh translation/lean/run_lean.sh` then `tl.py build`.
 9. Independent checker (check/independent_check.py): G2 passes for all units; G3 is PASS_BY_RECEIPT for 52, NOT_ESTABLISHED for 58 (49 no Lean, 9 uncompiled); G1, G4, G5 NOT_ESTABLISHED everywhere (no independent review yet); 0 accepted.
+10. Receipt integrity: lean/lean_receipt.py is fail-closed (15 regression tests). The il units become KERNEL_CHECKED only after a valid AlgebraicBound.receipt.json is present; the first successful compile predates the tool and its text receipt is ignored.

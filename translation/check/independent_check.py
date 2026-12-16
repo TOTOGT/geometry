@@ -106,10 +106,20 @@ def run(ledger, sources, reviews, get):
         for r in json.loads(raw[k] or b'{"records":[]}')["records"]: recs[(k.split(".")[0], r["id"])] = r
     ill = raw["il.lean"].decode()
     ax_il = {}
-    rcp = os.path.join(ROOT, "lean", "AlgebraicBound.receipt.txt")
-    if os.path.exists(rcp):
-        t = open(rcp, encoding="utf-8").read(); m = re.match(r"# sha256 (\w+)", t)
-        if m and m.group(1) == sha(raw["il.lean"]) and "# exit 0" in t: ax_il = axioms(t)
+    rcp = os.path.join(ROOT, "lean", "AlgebraicBound.receipt.json")
+    if os.path.exists(rcp):  # independent re-judgement of the receipt: no reliance on the translator's tooling
+        try:
+            r = json.load(open(rcp, encoding="utf-8")); b = raw["il.lean"]
+            body = {k: v for k, v in r.items() if k != "body_sha256"}
+            ok = (r.get("status") == "OK" and r.get("exit_status") == 0 and r.get("file_sha256") == sha(b)
+                  and r.get("body_sha256") == sha(json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode())
+                  and r.get("output_sha256") == sha(r.get("output", "").encode()) and r.get("lean_version") and r.get("mathlib_rev") and r.get("command")
+                  and not re.search(r"(?m)(^|\s)error(\(|:)", r.get("output", "")) and "uses 'sorry'" not in r.get("output", ""))
+            tab = axioms(r.get("output", ""))
+            allowed = {"propext", "Classical.choice", "Quot.sound"}
+            if ok and tab == {k: sorted(v) for k, v in r.get("axioms", {}).items()} and all(set(v) <= allowed for v in tab.values()): ax_il = tab
+        except Exception:
+            ax_il = {}
     pdl = raw["pd.lean"].decode(); pgl = raw["pg.lean"].decode()
     pg_store = {r["name"]: r for r in json.loads(raw["pg.store"] or b'{"records":[]}')["records"]}
     ax_pd = axioms(raw["pd.axioms"].decode())

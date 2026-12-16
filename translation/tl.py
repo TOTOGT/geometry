@@ -276,13 +276,19 @@ def build_il(repo, S):
     html = fetch_source(repo, S["gil.html"]).decode().split("\n")
     ex = "\n".join(html[264:268])
     decls = lean_decls(lean)
-    rc = os.path.join(HERE, "lean", "AlgebraicBound.receipt.txt")
-    ax, rc_sha = {}, None
+    rc = os.path.join(HERE, "lean", "AlgebraicBound.receipt.json")
+    ax, rcp = {}, None
     if os.path.exists(rc):
-        t = open(rc, encoding="utf-8").read()
-        m = re.match(r"# sha256 (\w+)", t)
-        if m and m.group(1) == S["il.lean"]["sha256"] and "# exit 0" in t:
-            ax = parse_axioms(t); rc_sha = sha(t.encode())
+        sys.path.insert(0, os.path.join(HERE, "lean"))
+        import lean_receipt
+        with open(rc, encoding="utf-8") as f:
+            rj = json.load(f)
+        probs = lean_receipt.verify_receipt(rj, fetch_source(repo, S["il.lean"]))
+        if probs:
+            print("WARNING: receipt rejected:", "; ".join(probs))
+        else:
+            ax = rj["axioms"]; rcp = {"file": "lean/AlgebraicBound.receipt.json", "sha256": sha(open(rc, "rb").read()), "lean_version": rj["lean_version"],
+                                      "mathlib_rev": rj["mathlib_rev"], "command": rj["command"], "exit_status": rj["exit_status"]}
     units = []
     for r in recs:
         n = r["id"][3:]
@@ -296,7 +302,7 @@ def build_il(repo, S):
         a = ax.get("InfoLoss." + n)
         u["lean"] = {"status": "KERNEL_CHECKED" if a is not None else "WRITTEN_NOT_COMPILED", "file": S["il.lean"]["path"], "file_sha256": S["il.lean"]["sha256"],
                      "decl": n, "line": d["line"] if d else None, "statement": d["statement"] if d else "", "axioms": a,
-                     "receipt": "lean/AlgebraicBound.receipt.txt" if a is not None else None}
+                     "receipt": rcp}
         u["phat"] = {"object_id": r["id"], "record_file": S["il.records"]["path"], "record_sha256": r["sha256"]}
         u["verification"] = {"tier": r["tier"], "status": "KERNEL-CHECKED" if a is not None else "NOT COMPILED",
                              "symbolic": "check/identity_check.py: polynomial identity and 20000 exact-rational samples agree (evidence only, not the Lean proof)"}
@@ -305,7 +311,7 @@ def build_il(repo, S):
                             ob("FIDELITY_UNREVIEWED", "Variable mapping (A=alpha a_j, B=beta/eps^2, s=sigma_j) is the translator's reconstruction; the chapter does not define A, B, s, d, eta."),
                             ob("NOT_ESTABLISHED", r["not_established"])]
         if a is None:
-            u["obligations"].append(ob("LEAN_NOT_COMPILED", "Run translation/lean/run_lean.sh in the Lean environment; the receipt must carry the file sha256."))
+            u["obligations"].append(ob("LEAN_NOT_COMPILED", "Run sh translation/lean/run_lean.sh in the Lean environment; a valid JSON receipt (lean/lean_receipt.py) is required."))
         if d and u["math"].strip() not in d["statement"] and True:
             pass
         units.append(u)
