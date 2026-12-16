@@ -5,7 +5,7 @@ import hashlib, json, os, re, sys
 from html.parser import HTMLParser
 from urllib.parse import urlparse, unquote
 VOID = {"meta", "link", "br", "hr", "img", "input", "source", "wbr", "col", "area", "base"}
-ALLOW = ("fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net", "zenodo.org", "doi.org")
+ALLOW = ()   # no external resources: everything is served from this site
 
 class P(HTMLParser):
     def __init__(s):
@@ -54,6 +54,14 @@ def check(site):
         fp = os.path.join(site, "data", k)
         if not os.path.exists(fp): problems.append("manifest lists missing file " + k)
         elif hashlib.sha256(open(fp, "rb").read()).hexdigest() != v["sha256"]: problems.append("manifest hash mismatch " + k)
+    for k, v in man.get("assets", {}).items():
+        fp = os.path.join(site, k)
+        if not os.path.exists(fp) or hashlib.sha256(open(fp, "rb").read()).hexdigest() != v["sha256"]: problems.append("asset missing or changed: " + k)
+    css = [os.path.join(d, f) for d, _, fs in os.walk(site) for f in fs if f.endswith(".css")]
+    for cp in css:
+        for u in re.findall(r"url\(['\"]?([^)'\"]+)", open(cp, encoding="utf-8").read()):
+            if u.startswith(("http", "data:")): problems.append("%s: external css url %s" % (os.path.relpath(cp, site), u))
+            elif not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(cp), u.split("#")[0]))): problems.append("%s: missing %s" % (os.path.relpath(cp, site), u))
     return len(pages), problems
 
 LENIENT = False

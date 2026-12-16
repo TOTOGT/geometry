@@ -133,15 +133,14 @@ def shell(cfg, title, body, depth, active="", extra_head=""):
                 [("index", "index.html", "Verification"), ("obl", "obligations.html", "Obligations"), ("rep", "reproduce.html", "Reproduce")]))
     return ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             "<title>%s</title><meta name=\"description\" content=\"%s\">"
-            "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link href=\"https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap\" rel=\"stylesheet\">"
-            "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/katex@%s/dist/katex.min.css\">"
+            "<link rel=\"stylesheet\" href=\"%sassets/vendor/fonts.css\"><link rel=\"stylesheet\" href=\"%sassets/vendor/katex/katex.min.css\">"
             "<link rel=\"stylesheet\" href=\"%sassets/pa-verify.css\">%s</head><body><a class=\"skip\" href=\"#main\">Skip to content</a>%s%s"
             "<footer class=\"pa\">Generated from the translation ledger. Statuses come from evidence files published under <a href=\"%sdata/manifest.json\">data/</a>, not from prose on this page.<br>"
             "A stored receipt is a record of a compilation that happened elsewhere. It is not a live Lean run.</footer>"
-            "<script defer src=\"https://cdn.jsdelivr.net/npm/katex@%s/dist/katex.min.js\"></script>"
-            "<script defer src=\"https://cdn.jsdelivr.net/npm/katex@%s/dist/contrib/auto-render.min.js\"></script>"
+            "<script defer src=\"%sassets/vendor/katex/katex.min.js\"></script>"
+            "<script defer src=\"%sassets/vendor/katex/auto-render.min.js\"></script>"
             "<script defer src=\"%sassets/pa-verify.js\"></script></body></html>\n") % (
-        E(title), E(cfg["tagline"][:155]), kv, r, extra_head, nav, body, r, kv, kv, r)
+        E(title), E(cfg["tagline"][:155]), r, r, r, extra_head, nav, body, r, r, r, r)
 
 
 # ---------------------------------------------------------------- build
@@ -392,13 +391,20 @@ class Site:
         for f in sorted(os.listdir(os.path.join(ROOT, "tests"))):
             if f.endswith(".py"): self.put("tools/tests/" + f, open(os.path.join(ROOT, "tests", f), "rb").read())
         pages = {"index.html": self.index_page(), "obligations.html": self.obligations_page(), "reproduce.html": self.reproduce_page()}
-        man = {"schema": "verify-manifest/1", "ledger_sha256": sha(jdump(self.led).encode()), "files": {k: {"sha256": sha(v), "bytes": len(v)} for k, v in sorted(self.files.items())}}
+        assets = {}
+        for d, _, fs in os.walk(os.path.join(HERE, "assets")):
+            for f in fs:
+                p = os.path.join(d, f); b = open(p, "rb").read(); assets["assets/" + os.path.relpath(p, os.path.join(HERE, "assets"))] = {"sha256": sha(b), "bytes": len(b)}
+        man = {"schema": "verify-manifest/1", "assets": dict(sorted(assets.items())), "ledger_sha256": sha(jdump(self.led).encode()), "files": {k: {"sha256": sha(v), "bytes": len(v)} for k, v in sorted(self.files.items())}}
         self.put("manifest.json", jdump(man))
         if os.path.isdir(out): shutil.rmtree(out)
         for p, h in pages.items(): self.write(p, h)
         for i, h in up.items(): self.write("u/%s.html" % i, h)
         for k, v in self.files.items(): self.write("data/" + k, v)
-        for a in ("pa-verify.css", "pa-verify.js"): self.write("assets/" + a, open(os.path.join(HERE, "assets", a), "rb").read())
+        for d, _, fs in os.walk(os.path.join(HERE, "assets")):
+            for f in sorted(fs):
+                p = os.path.join(d, f); rel = os.path.relpath(p, os.path.join(HERE, "assets")); b = open(p, "rb").read()
+                self.write("assets/" + rel, b)
         return len(pages) + len(up), len(self.files)
     def write(self, rel, data):
         p = os.path.join(self.out, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
