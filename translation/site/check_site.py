@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Structural checks on the generated site: well-formed HTML, unique ids, every relative link and anchor resolves,
+every external reference is on an allow-list, every published data file matches the manifest."""
+import hashlib, json, os, re, sys
+from html.parser import HTMLParser
+from urllib.parse import urlparse, unquote
+VOID = {"meta", "link", "br", "hr", "img", "input", "source", "wbr", "col", "area", "base"}
+ALLOW = ("fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net", "zenodo.org", "doi.org")
+
+class P(HTMLParser):
+    def __init__(s):
+        super().__init__(); s.stack = []; s.ids = []; s.refs = []; s.errors = []
+    def handle_starttag(s, t, a):
+        a = dict(a)
+        if "id" in a: s.ids.append(a["id"])
+        for k in ("href", "src"):
+            if k in a and a[k]: s.refs.append(a[k])
+        if t not in VOID: s.stack.append(t)
+    def handle_endtag(s, t):
+        if t in VOID: return
+        if not s.stack or s.stack[-1] != t: s.errors.append("unbalanced </%s> (open: %s)" % (t, s.stack[-3:])); 
+        if t in s.stack:
+            while s.stack and s.stack.pop() != t: pass
+
+def check(site):
+    problems = []; pages = []
+    for d, _, fs in os.walk(site):
+        for f in fs:
+            if f.endswith(".html"): pages.append(os.path.join(d, f))
+    parsed = {}
+    for p in pages:
+        px = P(); px.feed(open(p, encoding="utf-8").read()); parsed[p] = px
+        rel = os.path.relpath(p, site)
+        if px.stack: problems.append("%s: unclosed %s" % (rel, px.stack))
+        problems += ["%s: %s" % (rel, e) for e in px.errors]
+        dup = {i for i in px.ids if px.ids.count(i) > 1}
+        if dup: problems.append("%s: duplicate ids %s" % (rel, sorted(dup)))
+    for p, px in parsed.items():
+        rel = os.path.relpath(p, site)
+        for r in px.refs:
+            u = urlparse(r)
+            if u.scheme in ("http", "https"):
+                if not any(u.netloc.endswith(a) for a in ALLOW): problems.append("%s: external %s not on allow-list" % (rel, r))
+                continue
+            if u.scheme or r.startswith("mailto:"): continue
+            target = p if not u.path else os.path.normpath(os.path.join(os.path.dirname(p), unquote(u.path)))
+            if not os.path.exists(target):
+                if not os.path.abspath(target).startswith(os.path.abspath(site) + os.sep) and LENIENT: continue
+                problems.append("%s: broken link %s" % (rel, r))
+            elif u.fragment and target.endswith(".html") and u.fragment not in parsed.get(target, P()).ids:
+                problems.append("%s: missing anchor %s" % (rel, r))
+    man = json.load(open(os.path.join(site, "data", "manifest.json")))
+    for k, v in man["files"].items():
+        fp = os.path.join(site, "data", k)
+        if not os.path.exists(fp): problems.append("manifest lists missing file " + k)
+        elif hashlib.sha256(open(fp, "rb").read()).hexdigest() != v["sha256"]: problems.append("manifest hash mismatch " + k)
+    return len(pages), problems
+
+LENIENT = False
+if __name__ == "__main__":
+    site = sys.argv[1]
+    LENIENT = "--lenient" in sys.argv
+    n, pr = check(site)
+    print("%d pages checked, %d problems" % (n, len(pr)))
+    for x in pr[:40]: print(" ", x)
+    sys.exit(1 if pr else 0)

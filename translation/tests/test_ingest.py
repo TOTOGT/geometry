@@ -1,5 +1,6 @@
 """End-to-end: a well-formed receipt (produced by lean_receipt.py with a stand-in compiler) is ingested by tl.py and the
 independent checker; any tampering is not."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _tmpclean  # noqa
 import contextlib, io, json, os, shutil, subprocess, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "lean"))

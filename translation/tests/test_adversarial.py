@@ -1,5 +1,6 @@
 """Adversarial suite: each case corrupts one thing and requires the independent checker (or tl.validate) to notice.
 Pins are re-computed after a source mutation, so these test the checks themselves, not just the pin hashes."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _tmpclean  # noqa
 import copy, json, os, subprocess, sys, unittest, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "check"))

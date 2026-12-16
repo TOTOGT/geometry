@@ -1,4 +1,5 @@
 """Regression tests for the Lean receipt tool: no failure mode may leave or produce a success receipt."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _tmpclean  # noqa
 import json, os, stat, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "lean"))

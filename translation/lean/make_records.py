@@ -26,10 +26,13 @@ NE = {"dual_tail": "Abstract tail lemma only; the full dual feasibility for the 
       "minimax_optimal": "Abstract theorem. Instantiating S, R, D0 and the witness for the heat-equation setting, and proving hup from decoder_upper_bound, is open (GPT items A11, C).",
       "antipodal_lower_bound": "Normed-space core of the lower bound only; the construction of the witness x* from the LP optimum and its consistency with the zero record are not formalised."}
 recs = []
+_rp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "AlgebraicBound.receipt.json")
+_ax = json.load(open(_rp)).get("axioms", {}) if os.path.exists(_rp) and json.load(open(_rp)).get("schema") == "lean-receipt/2" else {}
 for n, sl in tl.IL_SLU.items():
-    r = {"id": "il-" + n, "tier": "written-not-compiled", "slu": sl, "math": M[n],
+    _k = "InfoLoss." + n in _ax
+    r = {"id": "il-" + n, "tier": "kernel-checked" if _k else "written-not-compiled", "slu": sl, "math": M[n],
          "provenance": "Heat-Recovery v0.5.1, 'The best possible decoder' (chapter HTML l.265-268; Heat.tex l.697 as cited by gil-S4, unchecked)" if n not in NE else "translator-authored lemma supporting the chapter's tail/lower-bound arguments (GPT review items A7, A8, A11); no source passage",
-         "depends": ["il-" + x for x in tl.IL_DEPS.get(n, [])], "calc": "lean/run_lean.sh (not yet run); check/identity_check.py for the identity", "run_line": "", "status": "NOT COMPILED",
+         "depends": ["il-" + x for x in tl.IL_DEPS.get(n, [])], "calc": ("lean/run_lean.sh; receipt lean/AlgebraicBound.receipt.json; " if _k else "lean/run_lean.sh (not yet run); ") + "check/identity_check.py for the identity", "run_line": "", "status": "KERNEL-CHECKED" if _k else "NOT COMPILED",
          "not_established": NE.get(n, "Variable mapping to the chapter's alpha, beta, epsilon, sigma_j is a reconstruction; summation over modes and the budget constraints are not formalised here.")}
     r["sha256"] = hashlib.sha256(json.dumps(r, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
     recs.append(r)

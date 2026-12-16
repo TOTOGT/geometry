@@ -1,4 +1,5 @@
 """Receipt tests against REAL Lean output (captured from the founder's machine on 2026-12-15) and structural attacks."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _tmpclean  # noqa
 import json, os, sys, tempfile, unittest, contextlib, io
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "lean")); sys.path.insert(0, HERE)

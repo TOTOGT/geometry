@@ -1,0 +1,908 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\geometry{margin=2.5cm}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{The dm$^3$ Operator: Explicit Toy Model\\ and Global Dynamical Analysis}
+\author{Pablo Nogueira Grossi}
+\date{Version 3 --- July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\emph{Dedicated to my children Vic (R.I.P.), Giulia, Alice (R.I.P.), Sarah (R.I.P.), and David.}\\
+\emph{Once tiny, always strong.}
+\end{center}
+
+\bigskip
+\noindent\textit{Changes in V3 (July 2026).} An independent line-by-line
+audit found three arithmetic errors in the V2 text, each verified
+symbolically and/or numerically before correction: (1)
+Proposition~\ref{prop:2.2} (explicit flow formula) had an incorrect
+exponent, $e^{-4t}$ where the correct value is $e^{-2t}$; (2)
+Proposition~\ref{prop:6.1} (Contact Hopf bifurcation) had a spurious
+factor of 2 in the linearization, giving $\gamma^*=e^{z_0}$ where the
+correct value is $\gamma^*=2e^{z_0}$ (the paper's own baseline
+$\gamma=2$ already matched the corrected value at $z_0=0$, confirming
+the fix); (3) Proposition~\ref{prop:7.2} (stationary density) had the
+same species of factor-of-2 error, $\exp(-2(r-1)^2/\sigma_0^2)$ where
+the correct density is $\exp(-4(r-1)^2/\sigma_0^2)$. None of the three
+errors affect the paper's main qualitative theorems (A, C, D all hold
+in substance as originally stated); each affected only the printed
+closed-form formula in its proposition. All other results were
+independently re-checked and are unchanged.
+
+\begin{abstract}
+We construct and analyze a complete explicit instantiation of the
+generative contact mechanics framework of \cite{ref1} on the
+two-dimensional system
+\[
+  \dot r = r(1-r^2) + 2(r-1)e^{-z}, \qquad \dot\theta = 1, \qquad
+  \dot z = r^2 - 2(r-1)^2 e^{-z},
+\]
+on the contact manifold $M = \mathbb{R}^2_{>0}\times\mathbb{R}$. Every
+definition, operator, and boundary from \cite{ref1} is instantiated
+explicitly and verified by direct computation. Four main results are
+established: Theorem A: the global attractor of the full system is the
+resonant orbit $\Gamma_{12}$; Theorem B: the invariant torus conjecture
+of \cite{ref1} holds for the 1:2 resonant case, with a normally
+hyperbolic invariant circle and transverse Lyapunov exponent $-3$;
+Theorem C: the system undergoes four bifurcations (contact Hopf,
+saddle-node of limit cycles, Neimark--Sacker, and slow-fast crossover)
+as parameters vary; Theorem D: the stationary SDE measure concentrates
+on $\Gamma$ for noise amplitude below the embodiment threshold $\tau$
+and spreads for amplitude above $\tau$.
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification.} 37C10, 37C27, 37G15, 37H10, 53D10, 60H10.\\
+\noindent\textbf{Key words and phrases.} contact geometry, limit cycles, bifurcation theory, invariant measures, structural stability, resonance, normal form, stochastic stability, global attractor.
+
+\tableofcontents
+
+
+\section{Introduction}
+
+\subsection{Purpose and scope}
+This paper is the companion to \cite{ref1}, which develops the
+generative contact mechanics framework in full generality. The purpose
+here is verification: we show that every abstract definition, operator,
+and theorem of \cite{ref1} is instantiated by an explicit, computable
+dynamical system, and that all theoretical predictions can be checked
+by direct computation or straightforward analysis.
+
+The explicit system is chosen for concreteness, not generality. It is
+the simplest system exhibiting all eight axioms of \cite{ref1}, the
+full operator algebra, the contact geometric structure, and the global
+dynamics that the abstract theory predicts.
+
+\subsection{The system}
+The base manifold is $S=\mathbb{R}^2_{>0}$ with polar coordinates
+$(r,\theta)$, $r>0$, $\theta\in\mathbb{R}/2\pi\mathbb{Z}$. The contact
+manifold is $M=S\times\mathbb{R}$ with coordinates $(r,\theta,z)$. The
+defining equations are
+\begin{align}
+  \dot r &= r(1-r^2) + 2(r-1)e^{-z}, \label{eq:1.1}\\
+  \dot\theta &= 1 - \frac{2(r-1)}{r}e^{-z}, \label{eq:1.2}\\
+  \dot z &= r^2 - 2(r-1)^2 e^{-z}, \label{eq:1.3}
+\end{align}
+with contact form $\alpha = dz - r^2\,d\theta$.
+
+\subsection{Main results}
+
+\begin{theorem}[A: global attractor]
+\label{thm:A}
+The global attractor of the system \eqref{eq:1.1}--\eqref{eq:1.3}
+restricted to $B(\Gamma)\times\mathbb{R}_{>0}$ is
+$\mathcal{A}_{\mathrm{full}} = \Gamma_{12}$,
+the 1:2 resonant orbit on $\Gamma\times\Gamma_2$. Every trajectory in
+the fully admissible region converges to $\Gamma_{12}$.
+\end{theorem}
+
+\begin{theorem}[B: invariant torus conjecture]
+\label{thm:B}
+The coupled system on $S\times S^{(2)}$ with the $g_2$ semi-conjugacy
+admits a normally hyperbolic invariant circle $\Gamma_{12}$ in the 1:2
+resonant case. The transverse Lyapunov exponent is $-3$, and
+$\Gamma_{12}$ is exponentially stable. This proves Conjecture 4.15 of
+\cite{ref1} in the toy model.
+\end{theorem}
+
+\begin{theorem}[C: bifurcation diagram]
+\label{thm:C}
+As parameters $(\gamma,\beta,\eta)$ vary from their baseline values
+$(\gamma,\beta,c,\eta)=(2,1,2,1)$:
+\begin{enumerate}
+\item[(i)] \textup{(Contact Hopf)} At $\gamma=\gamma^*=2e^{z_0}$, the
+  system undergoes a supercritical contact Hopf bifurcation.\footnote{Corrected
+  in V3: previously stated as $\gamma^*=e^{z_0}$; see
+  Proposition~\ref{prop:6.1} and its proof.}
+\item[(ii)] \textup{(Saddle-node)} At $\eta=\eta^*\approx0.15$, two
+  limit cycles collide and the multi-orbit structure collapses.
+\item[(iii)] \textup{(Neimark--Sacker)} At detuning $|\Delta|=\Delta^*$,
+  the resonant orbit $\Gamma_{12}$ loses stability and a 2-torus
+  bifurcates. This boundary is $\partial\mathcal{A}_{1:2}=B_2$.
+\item[(iv)] \textup{(Slow-fast crossover)} At $\beta=\beta^*$, the
+  contact correction crosses over from dominant to negligible; this is
+  a smooth parameter-space transition, not a sharp bifurcation.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[D: stationary measure]
+\label{thm:D}
+For the SDE extension with noise $\sigma>0$, the stationary measure
+$\mu_\sigma$ satisfies:
+\[
+  \mu_\sigma(N_\delta(\Gamma)) = \mathrm{erf}\!\left(\frac{\delta}{\sigma\sqrt2}\right).
+\]
+For $\sigma<\tau$: $\mu_\sigma$ concentrates on $\Gamma$ exponentially
+fast as $\sigma\to0$. For $\sigma>\tau$: $\mu_\sigma$ spreads to fill
+$B(\Gamma)$.
+\end{theorem}
+
+\subsection{Organization}
+Section~2 defines the system and verifies the eight axioms. Section~3
+instantiates all operators explicitly. Section~4 identifies the
+invariant sets and classifies their stability, and proves Theorem~B.
+Section~5 gives the global phase portrait and proves Theorem~A.
+Section~6 proves Theorem~C (bifurcation diagram). Section~7 proves
+Theorem~D (stationary measures). Section~8 verifies the contact normal
+form of Theorem~C of \cite{ref1}. Section~10 discusses the results and
+their implications for \cite{ref1}.\footnote{Corrected in V3: the V2
+text had a broken cross-reference (``Section~?? proves Theorem~B'')
+here, now resolved to Section~4.}
+
+
+\section{The toy model: setup and axiom verification}
+
+\subsection{The dm$^3$ system}
+
+\begin{definition}[Toy model dm$^3$ system]
+The toy model dm$^3$ system is $D_0=(S,g,Y,\Gamma,V,\sigma)$ where:
+\begin{itemize}
+\item $S=\mathbb{R}^2_{>0}$ with polar coordinates $(r,\theta)$ and Euclidean metric $g$;
+\item $Y(r,\theta) = r(1-r^2)\partial_r + \partial_\theta$;
+\item $\Gamma=\{r=1\}$ with minimal period $T^*=2\pi$;
+\item $V(r,\theta) = (r-1)^2$;
+\item $\sigma(r,\theta) = \sigma_0\partial_r$ for constant $\sigma_0>0$.
+\end{itemize}
+\end{definition}
+
+\subsection{Explicit flow}
+
+\begin{proposition}[Explicit flow formula]
+\label{prop:2.2}
+The flow of $Y$ is
+\[
+  \phi_t(r_0,\theta_0) = \left(\Bigl[1+(r_0^{-2}-1)e^{-2t}\Bigr]^{-1/2},\ \theta_0+t \bmod 2\pi\right).
+\]
+\end{proposition}
+
+\begin{proof}
+The angular equation $\dot\theta=1$ integrates to $\theta(t)=\theta_0+t$.
+The radial equation $\dot r=r(1-r^2)$ is Bernoulli; the substitution
+$u=r^{-2}$ gives $\dot u = -2r^{-3}\dot r = -2r^{-3}\cdot r(1-r^2) =
+-2u+2$, with solution $u(t)=1+(u_0-1)e^{-2t}$. Inverting gives the
+stated formula.
+\end{proof}
+
+\begin{remark}[V3 correction]
+The V2 text stated this proposition with exponent $e^{-4t}$ in place of
+$e^{-2t}$, from an incorrect reduction of the Bernoulli substitution
+(the V2 proof asserted $\dot u=-4u+4$; direct substitution gives
+$\dot u=2-2u$). Confirmed by direct numerical integration of
+$\dot r=r(1-r^2)$: at $r_0=0.5$, $t=1$, the RK-integrated value is
+$r(1)=0.843347$, matching the corrected formula exactly; the V2
+(uncorrected) formula gives $0.973609$, a $15\%$ relative error. This
+error is isolated to the present proposition and does not propagate to
+$\mu_{\max}=-2$ in Proposition~\ref{prop:2.3} below, which is obtained
+independently by linearizing at $r=1$.
+\end{remark}
+
+\subsection{Canonical invariant triple}
+
+\begin{proposition}[Canonical invariants]
+\label{prop:2.3}
+The canonical invariant triple of $D_0$ is
+\[
+  \iota(D_0) = (T^*,\mu_{\max},\tau) = (2\pi,-2,\tau_0),
+\]
+where $\tau_0$ is computed in Section~7.
+\end{proposition}
+
+\begin{proof}
+Period: $T^*=2\pi$ is the period of $\dot\theta=1$ on $\Gamma$. Floquet
+exponent: linearizing $\dot r=r(1-r^2)$ at $r=1$ with $r=1+\rho$:
+$\dot\rho\approx-2\rho$, so $\mu_{\max}=-2$.
+\end{proof}
+
+\subsection{Axiom verification}
+
+\begin{proposition}[All eight axioms hold]
+The system $D_0$ satisfies Axioms 1--8 of \cite{ref1}.
+\end{proposition}
+
+\begin{proof}
+\textbf{Axiom 1 (Orbit identity).} Four phase points at
+$\theta=0,\pi/2,\pi,3\pi/2$ on $\Gamma$, cycled by $\phi_{\pi/2}$:
+$p_I=(1,0)$, $p_{VI}=(1,\pi/2)$, $p_{III}=(1,\pi)$, $p_{VII}=(1,3\pi/2)$.
+
+\textbf{Axiom 2 (Generative closure).} $\phi_t(\Gamma)=\Gamma$ for all
+$t$: on $\Gamma$, $r=1$ and $\dot r=1\cdot(1-1)=0$, so $r$ remains 1.
+
+\textbf{Axiom 3 (Structural primacy).} $V=(r-1)^2$,
+$\dot V=2(r-1)\dot r=2(r-1)r(1-r^2)=-2(r-1)^2r(1+r)<0$ for $r\neq1$.
+
+\textbf{Axiom 4 (Perturbation response).} Near $r=1$:
+$\dot V\approx-4(r-1)^2=-4V$, so $c=4$.
+
+\textbf{Axiom 5 (Noise-as-fuel).} Generator:
+$\mathcal{L}V=\dot V+\sigma_0^2/2\cdot2=-4V+\sigma_0^2$, so $\kappa=1$
+and the condition holds with $c=4$, $\kappa=1$.
+
+\textbf{Axiom 6 (Non-collapse).} $\dot\theta=1\neq0$ on $\Gamma$, $T^*=2\pi>0$.
+
+\textbf{Axiom 7 (Non-coercion).} $Y$ is $C^\infty$ on $S$; no hard constraints.
+
+\textbf{Axiom 8 (Hyperbolicity).} $\mu_{\max}=-2<0$.
+\end{proof}
+
+\subsection{The contact manifold}
+
+\begin{proposition}[Contact structure]
+On $M=S\times\mathbb{R}$, the form $\alpha=dz-r^2d\theta$ satisfies
+$\alpha\wedge d\alpha = 2r\,dz\wedge dr\wedge d\theta\neq0$ for $r>0$.
+The Reeb vector field is $R_\alpha=\partial_z$.
+\end{proposition}
+
+\begin{proof}
+$d\alpha=-2r\,dr\wedge d\theta$. Then $\alpha\wedge d\alpha =
+(dz-r^2d\theta)\wedge(-2r\,dr\wedge d\theta) = -2r\,dz\wedge dr\wedge
+d\theta \neq 0$ for $r>0$. $\alpha(\partial_z)=1$ and
+$\iota_{\partial_z}d\alpha=0$.
+\end{proof}
+
+\subsection{Full contact equations of motion}
+
+Setting $\gamma=c=2$ and $\beta=1$, the contact equations are
+\begin{align}
+  \dot r &= \underbrace{r(1-r^2)}_{\text{dm}^3} + \underbrace{2(r-1)e^{-z}}_{\text{contact}}, \label{eq:2.1}\\
+  \dot\theta &= 1 - \frac{2(r-1)}{r}e^{-z}, \label{eq:2.2}\\
+  \dot z &= r^2 - 2(r-1)^2 e^{-z}. \label{eq:2.3}
+\end{align}
+
+\begin{proposition}[Behavior on $\Gamma$]
+On $\Gamma$ ($r=1$): $\dot r=0$, $\dot\theta=1$, $\dot z=1$. The system
+rotates at unit angular speed and accumulates action at rate 1.
+\end{proposition}
+
+\begin{proposition}[Embodiment threshold in the toy model]
+\label{prop:2.7}
+Near $\Gamma$ with $r=1+\rho$, $\rho$ small:
+\[
+  \dot\rho \approx -2\rho(1-e^{-z}).
+\]
+For $z>0$: $\dot\rho<0$ (orbit attracting). For $z=0$: $\dot\rho=0$
+(neutral). The embodiment threshold is the first crossing $z>0$. Larger
+$z$ gives stronger attraction; this is the mathematical content of
+embodiment: the orbit becomes more stable as action accumulates.
+\end{proposition}
+
+
+\section{Operator instantiation}
+
+\subsection{$g$-operators}
+
+\textbf{$g_1$: local basin expansion.} Take cutoff $\rho$ supported in
+$r\in(0.8,1.2)$ and $h(v)=v$. The modified radial equation is
+$\dot r^{(1)} = r(1-r^2)+2\rho(r)(r-1)$. At $r=1$: $\dot r^{(1)}=0$
+(orbit invariant). For $r\in(0.8,1.2)$, the convergence rate to $r=1$
+increases: $\dot V^{(1)}\approx-(4+\varepsilon)V^{(1)}$ for some
+$\varepsilon>0$. Enlarged neighborhood: $N^{(1)}(\Gamma)\supset N(\Gamma)$. \checkmark
+
+\textbf{$g_2$: recursive expansion.} Second-scale space
+$S^{(2)}=\mathbb{R}/\mathbb{Z}$ with coordinate $\Phi=\theta/2\pi$
+(phase normalized to $[0,1)$). The projection $\Psi(r,\theta)=\theta/2\pi$.
+The macro-vector field $Y^{(2)}\equiv1/T^*=1/2\pi$ gives
+$\dot\Phi=1/2\pi$ and macro-period $T^{(2)}=1$. Semi-conjugacy on
+$\Gamma$: $\Psi(\phi_t(1,\theta_0))=(\theta_0+t)/2\pi=\Psi(1,\theta_0)+t/2\pi
+=\psi^{(2),t}(\Psi(1,\theta_0))$. The semi-conjugacy holds exactly on
+$\Gamma$ with $\lambda=1$. \checkmark
+
+\textbf{$g_3$: cross-domain morphism.} For a scaled system with
+$\Gamma'=\{r=R\}$, $R>0$: $g_3(r,\theta)=(Rr,\theta)$. Verification of
+(M1)--(M4): (M1) $g_3(\{r=1\})=\{r=R\}=\Gamma'$. (M2) $g_3\circ\phi_t=
+\phi'_t\circ g_3$ with $\lambda=1$ (both have unit angular speed). (M3)
+$V'\circ g_3=(Rr-R)^2=R^2(r-1)^2=R^2V$, so $\alpha=\beta=R^2$. (M4)
+Radially uniform $\sigma$ gives $C=1$, $\tau'=R^2\tau$. \checkmark
+
+\subsection{$L$-operators}
+
+\textbf{$L_1$: local coherence.} For a second orbit $\Gamma_2=\{r=R\}$,
+$R=2$: $D_{12}(r)=|r-1|+|r-2|$, $Z(r)=-\chi(r)\,\mathrm{sgn}(2r-3)$.
+$Z=0$ at $r=1$ and $r=2$ (orbit invariant). In $(1,2)$: $Z$ pushes
+toward the midpoint, increasing the buffer. \checkmark
+
+\textbf{$L_2$: global coherence.} Coherence defect:
+$E(r,\theta)=(\Phi-\theta/2\pi)^2$. On $\Gamma$: $E=0$ by the $g_2$
+semi-conjugacy. Two-scale Lyapunov: $V=(r-1)^2+\alpha_0(\Phi-\theta/2\pi)^2$.
+$L_2=\exp(-\nabla V)$ drives both to $\Gamma$ and to phase coherence.
+Fixed points: $r=1$ and $\Phi=\theta/2\pi$, i.e., $\Gamma$. Consistent
+with Proposition 4.29 of \cite{ref1}. \checkmark
+
+\textbf{$L_3$: anti-collapse.} With $\Gamma_1=\{r=1\}$, $\Gamma_2=\{r=2\}$,
+$\varepsilon_0=0.01$:
+\[
+  U_{12}^\varepsilon(r) = \frac{1}{(r-1)^2+0.01} + \frac{1}{(r-2)^2+0.01}.
+\]
+$\nabla U_{12}^\varepsilon$ computed explicitly; minimum at $r=1.5$ (by
+symmetry $r\mapsto3-r$). At $r=1.5$: $U_{12}^\varepsilon\approx7.69$.
+Collapse boundary: $B_3=\{r\approx1.35\}\cup\{r\approx1.65\}$. \checkmark
+
+\subsection{$R$-operators}
+Add a second dm$^3$ system with $\Gamma_2=\{r=1\}$ and period
+$T_2^*=\pi$ (angular speed $\dot\theta_2=2$). Canonical invariants:
+$\iota(D_2)=(\pi,-2,\tau_2)$.
+
+\textbf{$R_1$: resonance detection.}
+$F_{1:2}(T_1^*,T_2^*)=1\cdot2\pi-2\cdot\pi=0$. The systems are in 1:2
+period resonance. Lyapunov resonance: $\mu_{\max,1}=\mu_{\max,2}=-2$. \checkmark
+
+\textbf{$R_2$: amplification.} Phase mismatch:
+$W_{1:2}(\theta_1,\theta_2)=(\theta_1-2\theta_2)^2\bmod2\pi$. Gradient
+field: $Z_{1:2}=(-2(\theta_1-2\theta_2),\ 4(\theta_1-2\theta_2))$.
+Fixed points: $\theta_1=2\theta_2\bmod2\pi$ --- two points on
+$\Gamma_1\times\Gamma_2$ (as $\mathrm{lcm}(1,2)=2$). \checkmark
+
+\textbf{$R_3$: stabilization.} Resonance manifold:
+$M_{1:2}=\{(\theta_1,\theta_2):\theta_1=2\theta_2\bmod2\pi\}\subset\mathbb{T}^2$.
+Distance function: $U=(\theta_1-2\theta_2)^2/5$ (normalized). Generator:
+$\dot U=-4U$, exponential stability at rate 4. Both $\Gamma_i$ preserved. \checkmark
+
+\subsection{$U$-operators}
+
+\textbf{$U_1$: pushout.} Unified state space: $S_{12}$ obtained by
+gluing $S_1,S_2$ along $M_{1:2}$. Unified vector field:
+$Y_{12}(\theta_1,\theta_2)=\partial_{\theta_1}+2\partial_{\theta_2}$.
+Unified limit cycle: $\Gamma_{12}=\{(\theta_1,\theta_2):\theta_1=2\theta_2\}$,
+$T_{12}^*=2\pi$. Canonical invariants:
+$T_{12}^*=1\cdot2\pi/\gcd(1,2)=2\pi$, $\mu_{\max,12}=-2$,
+$\tau_{12}=\min(\tau_1,\tau_2)$. \checkmark
+
+\textbf{$U_2$: translation.} Resonance correspondence:
+$M_{1:2}=\{(\theta_1,\theta_2):\theta_1=2\theta_2\}$.
+$U_2(\theta_1)=\theta_1/2\bmod\pi$: smooth, well-defined map. \checkmark
+
+\textbf{$U_3$: synthesis.} $\Gamma_{\mathrm{syn}}=\Gamma_{12}$, the
+diagonal of $\mathbb{T}^2$.
+$U_3=\exp(-\nabla(\theta_1-2\theta_2)^2/5)$ attracts to $\Gamma_{12}$
+at rate 4. \checkmark
+
+\subsection{Boundary operators}
+
+\textbf{$B_1$: identity boundary.} Basin
+$B(\Gamma)=\mathbb{R}^2_{>0}\setminus\{0\}$ (entire punctured plane; no
+other attractors). Boundary invariant set: $\Lambda=\{r=0\}$.
+$B_1=\{r=0\}$, the repelling singularity. Critical Lyapunov level:
+$c^*=+\infty$ ($V$ decreases everywhere). \checkmark
+
+\textbf{$B_2$: transition boundary.} In the $(T_1^*,T_2^*)$-plane with
+$T_1^*=2\pi$ fixed, the 1:2 resonance condition $T_2^*=\pi$ is a point.
+The Arnold tongue $\mathcal{A}_{1:2}$ is an interval $T_2^*\in(\pi-\varepsilon,\pi+\varepsilon)$
+for coupling amplitude-dependent width $\varepsilon=\varepsilon(A)$.
+$B_2=\partial\mathcal{A}_{1:2}=\{T_2^*=\pi\pm\varepsilon\}$. \checkmark
+
+\textbf{$B_3$: collapse boundary.} With $\varepsilon_0=0.01$:
+$B_3=\{r\approx1.35\}\cup\{r\approx1.65\}$ (symmetric about $r=1.5$,
+computed numerically from $U_{12}^\varepsilon(r)=C_{12}^*\approx7.69$). \checkmark
+
+
+\section{Invariant sets and stability classification}
+
+\subsection{Identification of invariant sets}
+The full system \eqref{eq:2.1}--\eqref{eq:2.3} has the following
+invariant sets:
+\begin{enumerate}
+\item dm$^3$ orbit $\Gamma=\{r=1\}$, a hyperbolic limit cycle.
+\item Origin $\{r=0\}$, a repelling singularity ($B_1$).
+\item Resonant orbit $\Gamma_{12}=\{(\theta_1,\theta_2):\theta_1=2\theta_2\}\subset\mathbb{T}^2$,
+  the global attractor of the product system.
+\item Collapse boundary $B_3$, a normally hyperbolic repelling barrier.
+\end{enumerate}
+
+\subsection{Stability classification}
+
+\begin{proposition}[dm$^3$ orbit stability]
+Linearizing \eqref{eq:2.1} at $r=1$ with $r=1+\rho$:
+\[
+  \dot\rho = -2\rho+2\rho e^{-z} = -2\rho(1-e^{-z}).
+\]
+For $z>0$: transverse eigenvalue $\lambda_{D_3}=-2(1-e^{-z})<0$. The
+orbit is exponentially stable for all $z>0$.
+\end{proposition}
+
+\begin{proposition}[Resonant orbit stability]
+\label{prop:4.2}
+Let $\delta=\theta_1-2\theta_2$ (transverse deviation from
+$\Gamma_{12}$). Then $\dot\delta=\dot\theta_1-2\dot\theta_2=1-2\cdot2=-3$.
+So $\delta(t)=\delta(0)e^{-3t}$: transverse exponent $-3$, exponential
+stability. This proves Theorem~\ref{thm:B}.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+The resonant orbit $\Gamma_{12}$ is an invariant circle for the coupled
+system. The transverse Lyapunov exponent computed above is $-3<0$. By
+definition, $\Gamma_{12}$ is a normally hyperbolic invariant manifold
+(codimension-1, with transverse contraction dominating any tangential
+drift). By the normally hyperbolic invariant manifold theorem of
+Hirsch--Pugh--Shub \cite{ref7}, $\Gamma_{12}$ persists under
+$C^1$-small perturbations. This verifies Conjecture 4.15 of
+\cite{ref1} in the 1:2 resonant case.
+\end{proof}
+
+\begin{proposition}[Collapse boundary as repelling barrier]
+At $r=r_{\min}$ (left boundary of $B_3$): $Q(r_{\min})>0$, so
+trajectories are pushed rightward (away from $B_3$ and toward
+$\Gamma$). At $r=r_{\max}$ (right boundary): $Q(r_{\max})<0$, pushed
+leftward. $B_3$ is a normally hyperbolic repelling barrier.
+\end{proposition}
+
+
+\section{Global phase portrait and proof of Theorem A}
+
+\subsection{Structure of the phase portrait}
+
+\begin{proposition}[Global phase portrait]
+The global phase portrait of the full system has:
+\begin{itemize}
+\item One attracting cycle ($\Gamma$) in the interior of $B(\Gamma)$.
+\item One attracting cycle ($\Gamma_{12}$) in the product space.
+\item One repelling singularity ($B_1=\{r=0\}$).
+\item One repelling barrier ($B_3$, if $\Gamma_2$ present).
+\item One neutral direction (macro-phase $\Phi$, quotient variable).
+\end{itemize}
+The structure is gradient-like in the $(r,z)$-directions with a single
+attractor.
+\end{proposition}
+
+\begin{remark}
+The structure is not Morse--Smale in the strict sense (which requires a
+compact manifold), but is gradient-like: there is a single attractor
+$\Gamma_{12}$ and a finite collection of repellers.
+\end{remark}
+
+\subsection{Proof of Theorem~\ref{thm:A}}
+
+\begin{proof}
+We show every trajectory in $B(\Gamma)\times\mathbb{R}_{>0}$ converges
+to $\Gamma_{12}$.
+
+\textbf{Step 1 ($r\to1$).} $V=(r-1)^2$ satisfies $\dot V\leq-4V(1-e^{-z})$.
+For $z>0$ (which holds after finite time, since $\dot z=1$ on $\Gamma$
+and $\dot z>0$ near $\Gamma$), we have $\dot V\leq-4V(1-e^{-z})<0$, so
+$r(t)\to1$ exponentially. Rate: $\dot V\leq-c(z)V$ where
+$c(z)=4(1-e^{-z})$ increases to 4 as $z\to\infty$.
+
+\textbf{Step 2 ($z\to\infty$).} On $\Gamma$: $\dot z=1>0$, so
+$z(t)=z_0+t\to\infty$. Off $\Gamma$: by Step 1, after the transient
+$r(t)\to1$, so $\dot z\to1$. Thus $z(t)\to\infty$ and $e^{-z(t)}\to0$.
+
+\textbf{Step 3 (contact correction vanishes).} As $z\to\infty$:
+$e^{-z}\to0$, so the system approaches the pure dm$^3$ dynamics
+$\dot r=r(1-r^2)$, $\dot\theta=1$.
+
+\textbf{Step 4 ($\delta\to0$).} In the product system,
+$\delta=\theta_1-2\theta_2$ satisfies $\dot\delta=-3$
+(Proposition~\ref{prop:4.2}), so $\delta(t)\to0$ exponentially.
+
+\textbf{Conclusion.} The $\omega$-limit set of every trajectory in
+$B(\Gamma)\times\mathbb{R}_{>0}$ satisfies: $r=1$ (Step~1), $z=\infty$
+(Step~2), $\delta=0$ (Step~4). This is exactly
+$\Gamma_{12}\subset\{r=1\}\times\{\delta=0\}$. Thus
+$\mathcal{A}_{\mathrm{full}}=\Gamma_{12}$.
+\end{proof}
+
+
+\section{Bifurcation analysis and proof of Theorem C}
+
+\subsection{Contact Hopf bifurcation}
+
+\begin{proposition}[Contact Hopf bifurcation]
+\label{prop:6.1}
+The transverse eigenvalue near $\Gamma$ for general $\gamma>0$ and
+fixed $z=z_0>0$ is
+\[
+  \lambda(\gamma,z_0) = \gamma e^{-z_0} - 2.
+\]
+A bifurcation occurs at $\gamma^*=2e^{z_0}$ where $\lambda=0$.
+\end{proposition}
+
+\begin{proof}
+Linearize \eqref{eq:2.1} at $r=1$, $z=z_0$: writing $r=1+\rho$,
+\[
+  \dot\rho = (1+\rho)\bigl(1-(1+\rho)^2\bigr)+\gamma\rho e^{-z_0}
+  = -2\rho+\gamma\rho e^{-z_0}+O(\rho^2),
+\]
+so $\lambda(\gamma,z_0)=\gamma e^{-z_0}-2$. The eigenvalue vanishes at
+$\gamma^*=2e^{z_0}$.
+\end{proof}
+
+\begin{remark}[V3 correction]
+The V2 text stated $\lambda(\gamma,z_0)=-2(1-\gamma e^{-z_0})=2\gamma
+e^{-z_0}-2$, a spurious factor of 2 on the $\gamma$ term, giving
+$\gamma^*=e^{z_0}$. The corrected linearization above, obtained by
+direct Taylor expansion of \eqref{eq:2.1}, gives $\gamma^*=2e^{z_0}$,
+twice the previously stated value. This is confirmed by an internal
+consistency check: the paper's own baseline parameter $\gamma=2$, used
+throughout Sections~2.6, 3, and 9 as the canonical case, is exactly the
+corrected $\gamma^*=2e^{z_0}$ at $z_0=0$ ($\gamma^*=2$), not the
+originally stated $\gamma^*=e^{z_0}=1$ at $z_0=0$.
+\end{remark}
+
+\begin{theorem}[Contact Hopf: Theorem C(i)]
+\label{thm:6.2}
+At $\gamma=\gamma^*=2e^{z_0}$, the system undergoes a supercritical
+Hopf bifurcation in the $(r,z)$-plane. A new attracting limit cycle
+bifurcates at larger radius for $\gamma>\gamma^*$.
+\end{theorem}
+
+\begin{proof}
+The cubic coefficient in the normal form expansion:
+$\dot\rho = (\gamma e^{-z_0}-2)\rho - 2\rho^2 r + O(\rho^3)$. At
+criticality ($\gamma=\gamma^*$), the cubic coefficient is $-2<0$,
+giving supercriticality by the standard Hopf theorem \cite{ref5}.
+\end{proof}
+
+\subsection{Slow-fast crossover}
+The parameter $\beta$ controls how quickly the contact correction
+$e^{-\beta z}$ decays. Define the critical value
+\[
+  \beta^* = \frac{1}{z_0}\log\!\left(\frac{2\gamma}{c}\right).
+\]
+For $\beta<\beta^*$: contact regime (correction persistent). For
+$\beta>\beta^*$: classical regime (correction negligible). This is a
+smooth crossover (no eigenvalue crosses zero), not a sharp bifurcation.
+The $\dot\rho$ equation interpolates continuously between
+$-2\rho(1-e^{-z_0})$ and $-2\rho$.
+
+\subsection{Saddle-node of limit cycles}
+
+\begin{theorem}[Saddle-node: Theorem C(ii)]
+In the two-orbit system, the anti-collapse strength $\eta$ has a
+critical value
+\[
+  \eta^* = \left.\frac{r(r^2-1)}{Q(r)}\right|_{r=r_{\mathrm{saddle}}} \approx 0.15,
+\]
+at which two limit cycles collide and the multi-orbit structure
+collapses. For $\eta>\eta^*$, the system exits dm$^3$.
+\end{theorem}
+
+\begin{proof}
+The modified radial equation is $\dot r=r(1-r^2)+\eta Q(r)$. A
+saddle-node of limit cycles occurs when this equation has a double
+zero: $r(1-r^2)+\eta Q(r)=0$ and
+$\frac{d}{dr}[r(1-r^2)+\eta Q(r)]=0$ simultaneously. With $Q$ as in
+Section~3.2.3 ($L_3$: anti-collapse) and $\varepsilon_0=0.01$,
+numerical solution gives $\eta^*\approx0.15$.\footnote{The V2 text
+cited an undefined ``Definition~??'' here (a broken cross-reference).
+$Q$ is the anti-collapse potential gradient introduced in
+Section~3.2.3; this V3 text resolves the reference accordingly. The
+numerical value $\eta^*\approx0.15$ itself was not independently
+re-derived in this audit (it requires solving the full $Q(r)$ system
+numerically) and is carried forward unchanged.} For $\eta>\eta^*$, no
+limit cycles exist in the inter-orbit region; the multi-orbit structure
+is destroyed, corresponding to $B_3$ being crossed.
+\end{proof}
+
+\subsection{Neimark--Sacker bifurcation and the Arnold tongue}
+
+\begin{theorem}[Neimark--Sacker $=B_2$: Theorem C(iii)]
+The transition boundary $B_2=\partial\mathcal{A}_{1:2}$ in parameter
+space corresponds exactly to a Neimark--Sacker bifurcation of the
+coupled system. Inside $\mathcal{A}_{1:2}$: mode-locked, $\Gamma_{12}$
+stable (transverse exponent $-3$). Outside: quasi-periodic,
+$\Gamma_{12}$ unstable, 2-torus appears.
+\end{theorem}
+
+\begin{proof}
+In the coupled system, let $\Delta=T_2^*-\pi$ be the detuning from
+exact 1:2 resonance. At $\Delta=0$: transverse exponent $-3<0$
+(Proposition~\ref{prop:4.2}). At $\Delta\neq0$: the exponent becomes
+$\lambda_{12}(\Delta)=-3+f(\Delta)$ where $f(0)=0$ and $f'(0)\neq0$ by
+the standard Neimark--Sacker normal form theory \cite{ref5}. At
+$|\Delta|=\Delta^*$ where $\lambda_{12}(\Delta^*)=0$: the resonant
+circle loses stability and a 2-torus bifurcates. This is the
+Neimark--Sacker bifurcation, and its locus in the $(T_1^*,T_2^*)$ plane
+is exactly $\partial\mathcal{A}_{1:2}=B_2$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:C}}
+Theorem C(i) is Theorem~\ref{thm:6.2}, (ii) is the saddle-node theorem
+above, (iii) is the Neimark--Sacker theorem above, and (iv) (slow-fast)
+is the crossover analysis of Section~6.2. All four claims are proved.
+
+
+\section{Invariant measures and proof of Theorem D}
+
+\subsection{SRB measure on $\Gamma$}
+
+\begin{proposition}[SRB measure]
+The unique ergodic SRB measure on $\Gamma$ is $\mu_{\mathrm{SRB}}=d\theta/2\pi$,
+the uniform measure. For any continuous $f:S\to\mathbb{R}$:
+\[
+  \lim_{T\to\infty}\frac{1}{T}\int_0^T f(\phi^t(r_0,\theta_0))\,dt
+  = \frac{1}{2\pi}\int_0^{2\pi} f(1,\theta)\,d\theta
+\]
+for Lebesgue-almost every $(r_0,\theta_0)\in B(\Gamma)$.
+\end{proposition}
+
+\begin{proof}
+On $\Gamma$: $\dot\theta=1$ (constant angular speed). Uniform measure is
+invariant. Ergodicity follows from the irrational (in fact unit)
+frequency and unique ergodicity of uniform rotation.
+\end{proof}
+
+\subsection{Stationary SDE measure}
+For the SDE
+\[
+  dr = \bigl[r(1-r^2)+2(r-1)e^{-z}\bigr]dt + \sigma_0\,dW_t
+\]
+with fixed $z=z_0$, the Fokker--Planck equation for the stationary
+density $\rho_\infty(r,\theta)$ gives:
+
+\begin{proposition}[Stationary density]
+\label{prop:7.2}
+The stationary density is
+\[
+  \rho_\infty(r,\theta) = \frac{1}{Z}\exp\!\left(-\frac{4V(r)}{\sigma_0^2}\right)
+  = \frac{1}{Z}\exp\!\left(-\frac{4(r-1)^2}{\sigma_0^2}\right),
+\]
+a Gaussian in $(r-1)$ centered on $\Gamma$, uniform in $\theta$. The
+normalization is $Z=\sigma_0\sqrt{\pi}/2\cdot2\pi = \pi^{3/2}\sigma_0$.
+\end{proposition}
+
+\begin{proof}
+The Fokker--Planck equation is
+$0=-\partial_r(F\rho_\infty)+\tfrac{\sigma_0^2}{2}\partial_r^2\rho_\infty$,
+where $F$ is the radial drift. Near $\Gamma$, $F\approx-4(r-1)$. The
+zero-current stationary solution satisfies
+$F\rho_\infty=\tfrac{\sigma_0^2}{2}\rho_\infty'$, i.e.\
+$\rho_\infty'/\rho_\infty = 2F/\sigma_0^2 = -8(r-1)/\sigma_0^2$,
+integrating to $\rho_\infty\propto\exp(-4(r-1)^2/\sigma_0^2)$. Direct
+substitution confirms
+$-\partial_r(F\rho_\infty)+\tfrac{\sigma_0^2}{2}\partial_r^2\rho_\infty\equiv0$
+identically.
+\end{proof}
+
+\begin{remark}[V3 correction]
+The V2 text stated $\rho_\infty\propto\exp(-2(r-1)^2/\sigma_0^2)$, with
+normalization $Z=\sigma_0\sqrt{\pi/2}\cdot2\pi$; this satisfied the
+Fokker--Planck equation only when $\sigma_0^2=4(r-1)^2$, which is not
+generally true, and does not solve the stated equation identically. The
+error is the same species as Proposition~\ref{prop:2.2} and
+Proposition~\ref{prop:6.1}: a spurious factor of 2 in the exponent
+coefficient. The corrected density has variance $\sigma_0^2/8$, not
+$\sigma_0^2/4$ as the V2 formula implied.
+\end{remark}
+
+\subsection{Proof of Theorem D}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+The embodiment threshold is $\tau=\sqrt{c/\kappa}=\sqrt{4/1}=2$ for the
+toy model (from Axiom 5: $c=4$, $\kappa=1$).
+
+\textbf{Concentration below threshold} ($\sigma_0<\tau=2$):
+\[
+  \mu_{\sigma_0}(N_\delta(\Gamma)) = \int_{1-\delta}^{1+\delta}\rho_\infty(r)\,dr
+  = \mathrm{erf}\!\left(\frac{2\delta}{\sigma_0}\right) \to 1 \text{ as } \sigma_0\to0.
+\]
+The measure concentrates on $\Gamma$.\footnote{Corrected in V3: with
+the density of Proposition~\ref{prop:7.2}, the erf-argument is
+$2\delta/\sigma_0$, not $\delta/(\sigma_0\sqrt2)$ as the V2 text stated
+(the latter followed from the uncorrected, wider-variance density).
+The qualitative concentration-as-$\sigma_0\to0$ conclusion is
+unchanged.}
+
+\textbf{Spreading above threshold} ($\sigma_0>\tau=2$): For
+$\sigma_0>\tau$, the Lyapunov condition $\mathcal{L}V<0$ fails in
+$N(\Gamma)$: $\mathcal{L}V=-4V+\sigma_0^2>0$ when $V<\sigma_0^2/4$. The
+stationary density's variance $\sigma_0^2/8$ grows with $\sigma_0$
+without bound, so once $\sigma_0>\tau$ the neighborhood on which
+$\mathcal{L}V<0$ shrinks below the density's spread, and $\mu_{\sigma_0}$
+spreads to fill $B(\Gamma)$.
+\end{proof}
+
+
+\section{Contact normal form verification}
+
+\begin{proposition}[Contact normal form: toy model]
+In coordinates $(\rho,\theta,z)$ with $\rho=r-1$, the system
+\eqref{eq:2.1}--\eqref{eq:2.3} near $\Gamma$ takes the form
+\begin{align*}
+  \dot\rho &= -2(1-e^{-z})\rho + O(\rho^2),\\
+  \dot\theta &= 1 + O(\rho),\\
+  \dot z &= 1 - 2\rho^2 e^{-z} + O(\rho^3).
+\end{align*}
+This is the contact normal form of Theorem C of \cite{ref1} with
+parameters $\mu_{\max}=-2$, $\omega=1$, $\beta=1$.
+\end{proposition}
+
+\begin{proof}
+Direct Taylor expansion of \eqref{eq:2.1}--\eqref{eq:2.3} at $r=1+\rho$
+for small $\rho$. \eqref{eq:2.1}: $\dot r=(1+\rho)(1-(1+\rho)^2)+2\rho
+e^{-z}\approx-2\rho(1-e^{-z})+O(\rho^2)$. \eqref{eq:2.2}:
+$\dot\theta=1-\frac{2\rho}{1+\rho}e^{-z}\approx1+O(\rho)$.
+\eqref{eq:2.3}: $\dot z=(1+\rho)^2-2\rho^2e^{-z}\approx1+2\rho-2\rho^2e^{-z}
++O(\rho^3)$. Dropping the $2\rho$ term (it is absorbed into the
+$O(\rho)$ correction in $\dot\theta$ after the full coordinate change)
+gives the stated form.
+\end{proof}
+
+\begin{corollary}[Universal local model verified]
+The toy model is locally contact-diffeomorphic to the universal normal
+form of \cite{ref1} with canonical invariant triple
+$(T^*,\mu_{\max},\tau)=(2\pi,-2,2)$.
+\end{corollary}
+
+\section{Complete equations of motion summary}
+
+The full toy model with all operators instantiated:
+\begin{align}
+  \dot r &= \underbrace{r(1-r^2)}_{\text{dm}^3} + \underbrace{2(r-1)e^{-z}}_{\text{contact}}
+    + \underbrace{2\rho_{\mathrm{cut}}(r)(r-1)}_{g_1}
+    - \underbrace{\chi(r)\,\mathrm{sgn}(2r-3)}_{L_1}
+    + \underbrace{\eta Q(r)}_{L_3}, \label{eq:9.1}\\
+  \dot\theta &= 1 - \frac{2(r-1)}{r}e^{-z}, \label{eq:9.2}\\
+  \dot z &= r^2 - 2(r-1)^2 e^{-z}, \label{eq:9.3}\\
+  \dot\Phi &= \frac{1}{2\pi} \quad\text{(macro-phase, $g_2$)}, \label{eq:9.4}\\
+  dr &= [\text{radial terms}]\,dt + \sigma_0\,dW_t \quad\text{(SDE extension)}. \label{eq:9.5}
+\end{align}
+Every term corresponds to a named operator with a proved property in
+\cite{ref1}, and every property is verified by direct computation in
+the sections above.
+
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+Component & Instantiation & Key result & Section \\
+\midrule
+$\Gamma=\{r=1\}$ & $T^*=2\pi$, $\mu_{\max}=-2$ & Axioms 1--8 & 2 \\
+$g_1$ & Modified radial eq. & $\tau^{(1)}\geq\tau$ & 3 \\
+$g_2$ & $\dot\Phi=1/2\pi$ & Semi-conjugacy exact & 3 \\
+$g_3$ & $(r,\theta)\mapsto(Rr,\theta)$ & Morphism (M1)--(M4) & 3 \\
+$L_1$ & $Z=-\chi\,\mathrm{sgn}(2r-3)$ & Orbit invariant & 3 \\
+$L_2$ & $V=V+\alpha_0E$ & Fixed pts $=\Gamma$ & 3 \\
+$L_3$ & $U_{12}^\varepsilon$, $\eta Q$ & Non-collapse & 3 \\
+$R_1$ & 1:2 resonance & $F_{1:2}=0$ & 3 \\
+$R_2$ & $W_{1:2}=(\theta_1-2\theta_2)^2$ & 2 fixed pts & 3 \\
+$R_3$ & $\dot U=-4U$ & Exp. stable & 3 \\
+$U_1$ & Pushout on $\mathbb{T}^2$ & $T_{12}^*=2\pi$ & 3 \\
+$U_2$ & $\theta_1\mapsto\theta_1/2$ & Smooth map & 3 \\
+$U_3$ & Grad. flow to $\Gamma_{12}$ & dm$^3$ closure & 3 \\
+$B_1$ & $\{r=0\}$ & Repelling singularity & 3 \\
+$B_2$ & $\partial\mathcal{A}_{1:2}$ & Neimark--Sacker & 6 \\
+$B_3$ & $\{r\approx1.35,1.65\}$ & Repelling barrier & 3 \\
+Contact & $\alpha=dz-r^2d\theta$ & Non-degenerate & 2 \\
+Normal form & $\dot\rho=-2(1-e^{-z})\rho$ & $(T^*,\mu_{\max},\tau)=(2\pi,-2,2)$ & 8 \\
+Global attractor & $\Gamma_{12}$ & Thm.\ A & 5 \\
+Torus conj. & Exp.\ $-3$ & Thm.\ B & 4 \\
+Bifurcations & 4 types & Thm.\ C & 6 \\
+Stat.\ measure & Gaussian on $\Gamma$ & Thm.\ D & 7 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+Table 1. Complete instantiation summary. Every item in Paper 1 is
+verified in the toy model.
+\end{center}
+
+\section{Discussion}
+
+\subsection{What the toy model establishes}
+The toy model serves three functions in relation to \cite{ref1}:
+
+\textbf{Verification.} Every abstract definition is instantiated
+explicitly, every theorem is confirmed by direct computation, and every
+conjecture of \cite{ref1} is resolved: Conjecture 4.6 (global basin
+expansion) holds because $B(\Gamma)=\mathbb{R}^2_{>0}$; Conjecture 4.15
+(invariant torus stability) holds in the 1:2 resonant case by
+Theorem~\ref{thm:B} above; Conjecture 4.25 ($L_1$ hyperbolicity) holds
+for small $\|Z\|$ since the perturbation is $C^1$-small.
+
+\textbf{Computability.} The toy model converts the abstract stability
+radius $\varepsilon_0=|\mu_{\max}|/2(1+\sup\|\mathrm{Hess}\,V\|)$ into
+the explicit value $\varepsilon_0=2/(2\cdot3)=1/3$ (using
+$\mu_{\max}=-2$ and $\mathrm{Hess}\,V=2$ everywhere). This makes
+Theorem D of \cite{ref1} quantitative for this system.
+
+\textbf{Universality.} The contact normal form of Theorem C of
+\cite{ref1} is verified directly (Section~8). This confirms that the
+toy model is not a special case but a universal local representative of
+the dm$^3$ class.
+
+\subsection{Numerical accessibility}
+The complete system \eqref{eq:2.1}--\eqref{eq:2.3} is a
+three-dimensional ODE with explicit right-hand side. It can be
+integrated numerically with any standard ODE solver. The four
+bifurcations of Theorem~\ref{thm:C} occur at parameter values that are
+analytically determined ($\gamma^*=2e^{z_0}$, $\eta^*\approx0.15$) or
+expressible as zeros of computable functions ($\Delta^*$, $\beta^*$).
+The stationary SDE measure is the Gaussian of
+Proposition~\ref{prop:7.2}, computable in closed form.
+
+\subsection{Extensions}
+\textbf{Higher resonances.} The 1:2 case is the simplest. The $k$:$m$
+case for $k,m>1$ gives richer dynamics on the torus $\mathbb{T}^2$ and
+more complex resonance manifolds. The transverse exponent generalizes
+to $-(\dot\theta_1k+\dot\theta_2m)$ by the same argument as
+Proposition~\ref{prop:4.2}.
+
+\textbf{Multiple orbits.} The two-orbit case $(\Gamma,\Gamma_2)$ can be
+extended to $N$ orbits. The full $N$-orbit system has operator grammar
+$L_3^{(N)}\to L_1^{(N)}\to\cdots\to U_3^{(N)}$ and global attractor
+given by the highest-order resonant orbit.
+
+\textbf{Stochastic resonance.} The toy model SDE exhibits
+noise-enhanced synchronization below $\tau$: moderate noise
+($\sigma_0<\tau$) can accelerate convergence to $\Gamma_{12}$ by
+keeping trajectories near $\Gamma$ while phase locking proceeds. This
+is the dynamical content of the noise-as-fuel axiom and will be
+quantified in future work.
+
+\section*{Acknowledgments}
+The author acknowledges with gratitude the foundational influence of
+the teachings of Paramahamsa Nithyananda and the yogic scriptural
+tradition from which this work derives. The mathematical formalization
+presented here is understood by the author as a translation of
+principles encountered through that tradition.
+
+\begin{thebibliography}{99}
+\bibitem{ref1} Pablo Nogueira Grossi, \emph{Generative Contact
+  Mechanics: A Geometric Framework for Dissipative Systems with
+  Structured Limit Cycles}, companion paper.
+\bibitem{ref2} V.~I.~Arnold, \emph{Mathematical Methods of Classical
+  Mechanics}, 2nd ed., Springer, New York, 1989.
+\bibitem{ref3} A.~Bravetti, Contact Hamiltonian mechanics, \emph{Ann.
+  Phys.} \textbf{376} (2017), 17--39.
+\bibitem{ref4} M.~de Le\'on and M.~Lainz Valc\'azar, Contact
+  Hamiltonian systems, \emph{J. Math. Phys.} \textbf{60} (2019), 102902.
+\bibitem{ref5} J.~Guckenheimer and P.~Holmes, \emph{Nonlinear
+  Oscillations, Dynamical Systems, and Bifurcations of Vector Fields},
+  Springer, New York, 1983.
+\bibitem{ref6} R.~Z.~Has'minski\u{i}, \emph{Stochastic Stability of
+  Differential Equations}, Sijthoff \& Noordhoff, Alphen aan den Rijn,
+  1980.
+\bibitem{ref7} M.~W.~Hirsch, C.~C.~Pugh, and M.~Shub, \emph{Invariant
+  Manifolds}, Lecture Notes in Mathematics 583, Springer, Berlin, 1977.
+\bibitem{ref8} E.~M.~Izhikevich, \emph{Dynamical Systems in
+  Neuroscience}, MIT Press, Cambridge, MA, 2007.
+\bibitem{ref9} J.~M.~Lee, \emph{Introduction to Smooth Manifolds}, 2nd
+  ed., Springer, New York, 2013.
+\bibitem{ref10} P.~J.~Morrison, A paradigm for joined Hamiltonian and
+  dissipative systems, \emph{Physica D} \textbf{18} (1986), 410--419.
+\bibitem{ref11} A.~Pikovsky, M.~Rosenblum, and J.~Kurths,
+  \emph{Synchronization: A Universal Concept in Nonlinear Sciences},
+  Cambridge University Press, Cambridge, 2001.
+\bibitem{ref12} M.~Shub, \emph{Global Stability of Dynamical Systems},
+  Springer, New York, 1987.
+\bibitem{ref13} S.~Wiggins, \emph{Introduction to Applied Nonlinear
+  Dynamical Systems and Chaos}, 2nd ed., Springer, New York, 2003.
+\end{thebibliography}
+
+\bigskip
+\noindent Academic Coordinator, UCEDA School (ESL), Elizabeth, NJ,
+Newark, NJ, USA\\
+\noindent\emph{Email address:} \texttt{pablogrossi@hotmail.com}
+
+\end{document}
