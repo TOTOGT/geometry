@@ -250,3 +250,43 @@ class GrodzinsLeanReceipt(unittest.TestCase):
         self.assertIn("Not an independent replay", self.lr["not"]); self.assertIn("Independent review: 0", self.r["note"])
         t = open(os.path.join(REPO, "book7/verify/c/ch-grodzins.html"), encoding="utf-8").read()
         self.assertIn("independent replay pending", t); self.assertNotRegex(t, r"(?i)independently (verified|replayed|reviewed)")
+
+
+class VerifiedCorrections(unittest.TestCase):
+    """The 2026-12-16 corrections: baseline entries were cleared by correcting pages, never by deleting the entry alone."""
+    def setUp(self):
+        self.reg = json.load(open(os.path.join(REPO, "translation/book7/verified-corrections-2026-12-16.json"), encoding="utf-8"))
+        self.base = json.load(open(os.path.join(REPO, "translation/book7/verified-claims-baseline.json"), encoding="utf-8"))["keys"]
+
+    def test_every_cleared_entry_has_a_corrected_page_with_a_dated_note(self):
+        import hashlib
+        self.assertEqual(len(self.reg["pages"]), 12)
+        for x in self.reg["pages"]:
+            raw = open(os.path.join(REPO, x["page"]), "rb").read()
+            self.assertIn(b'id="correction-2026-12-16"', raw, x["page"])
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), x["sha256_after"], x["page"])
+            self.assertNotEqual(x["sha256_before"], x["sha256_after"])
+            self.assertTrue(x["cleared_baseline_keys"], x["page"])
+            self.assertFalse([k for k in self.base if k.split("|")[0] == x["page"]], x["page"])
+
+    def test_missing_evidence_is_kept_apart_from_a_mathematical_defect(self):
+        kinds = {x["page"]: x["kind"] for x in self.reg["pages"]}
+        self.assertEqual(kinds["chKappa-darkmatter.html"], "mathematical_defect_withdrawn")
+        self.assertEqual(sum(1 for k in kinds.values() if k == "missing_evidence_relabelled"), 11)
+        note = open(os.path.join(REPO, "chKappa-darkmatter.html"), encoding="utf-8").read()
+        self.assertIn("5 <code>sorry</code>", note); self.assertIn("withdrawn", note)
+        miss = open(os.path.join(REPO, "book1/vol1-mathematics.html"), encoding="utf-8").read()
+        self.assertIn("not a mathematical refutation", miss)
+
+    def test_the_one_remaining_entry_is_still_pending_and_nothing_was_added(self):
+        self.assertEqual(self.reg["remaining"], self.base)
+        self.assertEqual(self.base, ["book8/ch1-darkmatter.html|lean_file_missing|TribonacciMeasure.lean"])
+
+    def test_dirac_inventory_record_follows_the_edit_and_its_status_is_unchanged(self):
+        inv = json.load(open(os.path.join(REPO, "book7/verify/data/inventory.json"), encoding="utf-8"))
+        rec = next(x for x in inv["records"] if x["id"] == "b7.ch-dirac")
+        self.assertEqual(rec["status"], "NO_SCRIPT"); self.assertIn("page_sha256_supplied", rec); self.assertIn("edited_after_inventory", rec)
+
+    def test_ci_receipt_is_marked_relayed_and_not_independent(self):
+        r = json.load(open(os.path.join(REPO, "book6/lean-receipts/ci-axioms-run-49962562659.json"), encoding="utf-8"))
+        self.assertTrue(r["evidence_status"].startswith("RELAYED_NOT_RETRIEVED")); self.assertEqual(r["independent_review"], 0)
