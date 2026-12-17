@@ -1,0 +1,88 @@
+# Declaration-level axiom check for the Lean files that the translation ledger records.
+#
+# Covered: book7/Grodzins.lean (3 theorems, core Lean, no Mathlib) and book6/HeatLoss.lean and book6/HeatLimit.lean
+# (6 theorems, Mathlib). Each file prints `#print axioms` for its own declarations, so the compiler output IS the report; the
+# single gate tools/axiom_gate.py decides, and it fails on sorryAx, Lean.ofReduceBool or any axiom that is not propext,
+# Classical.choice or Quot.sound, and on a wrong theorem count. The expected counts (3, 5, 1) are checked against the
+# `#print axioms` lines in the sources by translation/tests/test_translation_axioms.py, so they cannot drift quietly.
+#
+# What this does NOT show: that a theorem says what its name says (a person reads the statement), that the
+# Lean statements match the page, or anything about independent review. Those stay as the ledger records them. It
+# does not run leanchecker. The stored receipts in the repository are author-side replays; the uploaded artifact
+# of this job is the first receipt produced by the repository's own CI for these files.
+#
+# Run: Actions > "Lean translation axioms" > Run workflow. It also runs when these files or the gate change, and weekly,
+# because a toolchain or Mathlib can move under a claim that nobody is touching.
+name: Lean translation axioms
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'book6/HeatLoss.lean'
+      - 'book6/HeatLimit.lean'
+      - 'book7/Grodzins.lean'
+      - 'tools/axiom_gate.py'
+      - 'lakefile.lean'
+      - 'lean-toolchain'
+      - '.github/workflows/lean-translation-axioms.yml'
+  schedule:
+    - cron: '41 6 * * 2'   # Tuesdays 06:41 UTC
+permissions:
+  contents: read
+jobs:
+  axioms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan (Lean version manager)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- --default-toolchain none -y
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Report toolchain actually in use
+        run: |
+          set -eu
+          echo "lean-toolchain pins: $(cat lean-toolchain)"
+          lean --version
+      - name: Grodzins (core Lean)
+        run: |
+          set -u
+          mkdir -p /tmp/ax
+          lean book7/Grodzins.lean > /tmp/ax/grodzins.txt 2>&1 || { cat /tmp/ax/grodzins.txt; echo "::error::Grodzins.lean did not compile"; exit 1; }
+          cat /tmp/ax/grodzins.txt
+          python3 tools/axiom_gate.py /tmp/ax/grodzins.txt 3
+      - name: Cache Mathlib build
+        uses: actions/cache@v4
+        with:
+          path: |
+            .lake
+          key: geometry-lake-${{ hashFiles('lakefile.lean', 'lean-toolchain') }}
+      - name: Fetch Mathlib build
+        run: |
+          set -eux
+          lake update
+          lake exe cache get || echo "::warning::lake exe cache get failed; the Heat imports may not resolve"
+      - name: Heat (Mathlib)
+        run: |
+          set -u
+          mkdir -p /tmp/heat
+          lake env lean -o /tmp/heat/HeatLoss.olean book6/HeatLoss.lean > /tmp/ax/heatloss.txt 2>&1 || { cat /tmp/ax/heatloss.txt; echo "::error::HeatLoss.lean did not compile"; exit 1; }
+          cat /tmp/ax/heatloss.txt
+          python3 tools/axiom_gate.py /tmp/ax/heatloss.txt 5
+          LP="$(lake env printenv LEAN_PATH):/tmp/heat"
+          LEAN_PATH="$LP" lake env lean -o /tmp/heat/HeatLimit.olean book6/HeatLimit.lean > /tmp/ax/heatlimit.txt 2>&1 || { cat /tmp/ax/heatlimit.txt; echo "::error::HeatLimit.lean did not compile"; exit 1; }
+          cat /tmp/ax/heatlimit.txt
+          python3 tools/axiom_gate.py /tmp/ax/heatlimit.txt 1
+      - name: Receipt
+        if: always()
+        run: |
+          set -u
+          mkdir -p /tmp/receipt
+          cp /tmp/ax/*.txt /tmp/receipt/ 2>/dev/null || true
+          { echo "commit: $GITHUB_SHA"; echo "run: $GITHUB_RUN_ID"; echo "toolchain pin: $(cat lean-toolchain)"; lean --version; sha256sum book7/Grodzins.lean book6/HeatLoss.lean book6/HeatLimit.lean tools/axiom_gate.py; } > /tmp/receipt/MANIFEST.txt
+          cat /tmp/receipt/MANIFEST.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: translation-lean-axioms
+          path: /tmp/receipt
