@@ -1,7 +1,7 @@
 """Book VII inventory: statuses follow the recorded exit codes, chapters without a script are never shown as passing, and the
 generated site passes the same link/anchor/manifest checker and carries the same record identity as Book VI."""
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _tmpclean  # noqa
-import json, os, re, shutil, sys, tempfile, unittest
+import json, os, re, shutil, subprocess, sys, tempfile, unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); REPO = os.path.dirname(ROOT)
 sys.path.insert(0, os.path.join(ROOT, "site"))
 EUL = os.path.join(REPO, "book7", "verify", "data", "euler1747.json")
@@ -181,3 +181,44 @@ class VerifiedClaims(unittest.TestCase):
         t = open(os.path.join(REPO, "book7/wp59-dark-matter-lensing.html"), encoding="utf-8").read()
         self.assertNotRegex(t, r"\[VERIFIED[^\]]*(?:Lean|DarkMatter_MachineVerified|integral_mono)")
         self.assertIn("correction-2026-12-16", t)
+
+
+class Grodzins(unittest.TestCase):
+    """Supplied chapter: originals preserved, the model re-derived independently, Lean never called compiled."""
+    B7 = os.path.join(REPO, "book7")
+    def test_supplied_files_are_unmodified_originals(self):
+        import hashlib
+        r = next(x for x in json.load(open(INV, encoding="utf-8"))["records"] if x["id"] == "b7.ch-grodzins")
+        for n, h in r["package"]["files_sha256"].items(): self.assertEqual(hashlib.sha256(open(os.path.join(self.B7, n), "rb").read()).hexdigest(), h, n)
+        d = json.load(open(os.path.join(self.B7, "ch-grodzins.records.json"), encoding="utf-8"))
+        self.assertEqual(d["html_sha256"], r["package"]["files_sha256"]["ch-grodzins.html"]); self.assertEqual(d["lean_sha256"], r["package"]["files_sha256"]["Grodzins.lean"])
+
+    def test_model_rederived_without_the_supplied_script(self):
+        from itertools import product
+        def final(plan):
+            stay, ret = [35] * 20, [60] * 20
+            for k in plan: ret = [x + 1 for x in ret[4:]]; stay = [x + 1 for x in stay] + [30] * k + [50] * (4 - k)
+            a = stay + ret; return len(a), sum(a), sum(x < 32 for x in a)
+        n = 0
+        for s in product(range(5), repeat=5):
+            size, tot, u = final(s); H = sum(s); n += 1
+            self.assertEqual((size, tot + 20 * H, u), (40, 1840, sum(s[-2:])))
+        self.assertEqual(n, 3125); self.assertEqual(final([4, 0, 0, 0, 0])[1:], (1760, 0)); self.assertEqual(final([0, 0, 0, 0, 4])[1:], (1760, 4))
+        self.assertEqual([final([k] * 5)[1] / 40 for k in range(5)], [46, 43.5, 41, 38.5, 36])
+
+    def test_lean_is_never_called_compiled_or_verified_and_nothing_claims_review(self):
+        d = json.load(open(os.path.join(self.B7, "ch-grodzins.records.json"), encoding="utf-8")); self.assertEqual(len(d["records"]), 13)
+        for r in d["records"]:
+            self.assertIn(r["lean_status"], ("not formalized", "draft, not compiled"), r["id"])
+            if r["lean"]: self.assertEqual(r["lean_status"], "draft, not compiled")
+        t = open(os.path.join(self.B7, "ch-grodzins.html"), encoding="utf-8").read()
+        self.assertNotRegex(t, r"VERIFIED|kernel-verified|machine-verified"); self.assertIn("No Lean compilation or production PHAT encoding is claimed", t)
+        self.assertNotRegex(open(os.path.join(self.B7, "Grodzins.lean"), encoding="utf-8").read(), r"\bsorry\b|\badmit\b|^axiom\b")
+
+    def test_page_readouts_match_the_model_in_a_dom(self):
+        jsdom = os.environ.get("PA_JSDOM", "/tmp/jsd/node_modules")
+        if not os.path.isdir(jsdom) or not shutil.which("node"): self.skipTest("jsdom not installed")
+        js = ("const {JSDOM}=require(%r);const fs=require('fs');const w=new JSDOM(fs.readFileSync(%r,'utf8'),{runScripts:'dangerously'}).window,d=w.document;const o=[];"
+              "for(let k=0;k<=4;k++){const h=d.getElementById('hire');h.value=k;h.dispatchEvent(new w.Event('input'));o.push(d.getElementById('read').textContent);}console.log(JSON.stringify(o));") % (os.path.join(jsdom, "jsdom"), os.path.join(self.B7, "ch-grodzins.html"))
+        out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(out, ["Mean age %s years · %d hired at 30 · %d now under 32" % (m, 5 * k, 2 * k) for k, m in enumerate(["46", "43.5", "41", "38.5", "36"])])
