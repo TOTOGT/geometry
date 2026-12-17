@@ -252,6 +252,20 @@ class GrodzinsLeanReceipt(unittest.TestCase):
         self.assertIn("independent replay pending", t); self.assertNotRegex(t, r"(?i)independently (verified|replayed|reviewed)")
 
 
+
+REG_ORDER = ["verified-corrections-2026-12-16.json", "verified-corrections-book8-2026-12-16.json", "verified-corrections-book8-profile-2026-12-16.json", "verified-corrections-book8-t2-2026-12-16.json"]
+
+def assert_chain(tc, page):
+    """The registers form a chain per page: each round starts from the previous round's result, and the file is the last result."""
+    import hashlib
+    entries = []
+    for n in REG_ORDER:
+        d = json.load(open(os.path.join(REPO, "translation/book7", n), encoding="utf-8"))
+        entries += [x for x in d["pages"] if x["page"] == page]
+    tc.assertTrue(entries, page)
+    for a, b in zip(entries, entries[1:]): tc.assertEqual(b["sha256_before"], a["sha256_after"], page)
+    tc.assertEqual(hashlib.sha256(open(os.path.join(REPO, page), "rb").read()).hexdigest(), entries[-1]["sha256_after"], page)
+
 class VerifiedCorrections(unittest.TestCase):
     """The 2026-12-16 corrections: baseline entries were cleared by correcting pages, never by deleting the entry alone."""
     def setUp(self):
@@ -264,10 +278,7 @@ class VerifiedCorrections(unittest.TestCase):
         for x in self.reg["pages"]:
             raw = open(os.path.join(REPO, x["page"]), "rb").read()
             self.assertIn(b'id="correction-2026-12-16"', raw, x["page"])
-            # a later round may edit the page again; the chain must be continuous
-            later = {y["page"]: y for y in json.load(open(os.path.join(REPO, "translation/book7/verified-corrections-book8-profile-2026-12-16.json"), encoding="utf-8"))["pages"]}
-            if x["page"] in later: self.assertEqual(later[x["page"]]["sha256_before"], x["sha256_after"], x["page"])
-            else: self.assertEqual(hashlib.sha256(raw).hexdigest(), x["sha256_after"], x["page"])
+            assert_chain(self, x["page"])
             self.assertNotEqual(x["sha256_before"], x["sha256_after"])
             self.assertTrue(x["cleared_baseline_keys"], x["page"])
             self.assertFalse([k for k in self.base if k.split("|")[0] == x["page"]], x["page"])
@@ -286,8 +297,7 @@ class VerifiedCorrections(unittest.TestCase):
         self.assertEqual(self.reg["remaining"], ["book8/ch1-darkmatter.html|lean_file_missing|TribonacciMeasure.lean"])
         self.assertEqual(r2["remaining"], []); self.assertEqual(self.base, [])
         pg = r2["pages"][0]; raw = open(os.path.join(REPO, pg["page"]), "rb").read()
-        r3 = {y["page"]: y for y in json.load(open(os.path.join(REPO, "translation/book7/verified-corrections-book8-profile-2026-12-16.json"), encoding="utf-8"))["pages"]}
-        self.assertEqual(r3[pg["page"]]["sha256_before"], pg["sha256_after"])
+        assert_chain(self, pg["page"])
         self.assertIn(b'id="correction-2026-12-16-tribonacci"', raw)
         self.assertNotIn("PROVED \u00b7 0 sorry (TribonacciMeasure.lean)".encode(), raw)
         self.assertIn(b"CONDITIONAL", raw); self.assertIn(b"natural", raw); self.assertIn(b"not CI-checked", raw)
@@ -307,10 +317,25 @@ class ProfileCorrections(unittest.TestCase):
         self.assertEqual(reg["independent_review"], 0); kinds = {x["page"]: x["kind"] for x in reg["pages"]}
         self.assertEqual(kinds["book8/ch1-darkmatter.html"], "mathematical_discrepancy_noted_original_kept")
         self.assertEqual(sorted(k for k, v in kinds.items() if v == "flagged_for_review"), sorted(["chKappa-darkmatter.html", "book7/wp59-dark-matter-lensing.html", "book8/ch7-holographic.html", "book8/ch10-thermodynamics.html", "book8/index.html"]))
-        for x in reg["pages"]:
-            raw = open(os.path.join(REPO, x["page"]), "rb").read(); self.assertEqual(hashlib.sha256(raw).hexdigest(), x["sha256_after"], x["page"])
+        for x in reg["pages"]: assert_chain(self, x["page"])
         ch1 = open(os.path.join(REPO, "book8/ch1-darkmatter.html"), encoding="utf-8").read()
         for needle in ('id="correction-2026-12-16-profile"', 'id="f3ratio-analytic"', "calibrated:", "13.6139", "not given by the printed equations", "ρ<sub>contact</sub>(r) = ρ₀"):
             self.assertIn(needle, ch1, needle)
         self.assertNotIn("ratio @ ε₀: 2.62", ch1)
 
+
+class T2Correction(unittest.TestCase):
+    def test_t2_note_badge_chart_label_and_the_arithmetic(self):
+        from math import sqrt, isclose
+        r = json.load(open(os.path.join(REPO, "translation/book7/verified-corrections-book8-t2-2026-12-16.json"), encoding="utf-8"))
+        for x in r["pages"]: assert_chain(self, x["page"])
+        ch1 = open(os.path.join(REPO, "book8/ch1-darkmatter.html"), encoding="utf-8").read()
+        self.assertIn('id="correction-2026-12-16-t2"', ch1); self.assertIn("NOT SUPPORTED by the printed profiles", ch1)
+        self.assertNotIn('Lensing excess <span class="status-proved">PROVED</span>', ch1)
+        self.assertIn("ILLUSTRATIVE", ch1); self.assertIn("illustrative peak", ch1); self.assertIn("const muMax = 2.08", ch1)
+        x, b = 1 / 3, 1.5; kr = x ** b / (b + 1)
+        self.assertTrue(isclose(kr, 0.0769800359, rel_tol=1e-8)); self.assertTrue(isclose(6 * sqrt(3) / 5 / kr, 27))
+        self.assertTrue(isclose(1.75 * kr, 0.1347150628, rel_tol=1e-8))
+        # increasing in x, so no interior peak and below 1 on the whole stated regime
+        xs = [i / 100 for i in range(1, 100)]; vals = [t ** b / (b + 1) for t in xs]
+        self.assertTrue(all(a < c for a, c in zip(vals, vals[1:]))); self.assertLess(max(vals), 1)
