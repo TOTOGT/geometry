@@ -264,7 +264,10 @@ class VerifiedCorrections(unittest.TestCase):
         for x in self.reg["pages"]:
             raw = open(os.path.join(REPO, x["page"]), "rb").read()
             self.assertIn(b'id="correction-2026-12-16"', raw, x["page"])
-            self.assertEqual(hashlib.sha256(raw).hexdigest(), x["sha256_after"], x["page"])
+            # a later round may edit the page again; the chain must be continuous
+            later = {y["page"]: y for y in json.load(open(os.path.join(REPO, "translation/book7/verified-corrections-book8-profile-2026-12-16.json"), encoding="utf-8"))["pages"]}
+            if x["page"] in later: self.assertEqual(later[x["page"]]["sha256_before"], x["sha256_after"], x["page"])
+            else: self.assertEqual(hashlib.sha256(raw).hexdigest(), x["sha256_after"], x["page"])
             self.assertNotEqual(x["sha256_before"], x["sha256_after"])
             self.assertTrue(x["cleared_baseline_keys"], x["page"])
             self.assertFalse([k for k in self.base if k.split("|")[0] == x["page"]], x["page"])
@@ -283,7 +286,8 @@ class VerifiedCorrections(unittest.TestCase):
         self.assertEqual(self.reg["remaining"], ["book8/ch1-darkmatter.html|lean_file_missing|TribonacciMeasure.lean"])
         self.assertEqual(r2["remaining"], []); self.assertEqual(self.base, [])
         pg = r2["pages"][0]; raw = open(os.path.join(REPO, pg["page"]), "rb").read()
-        import hashlib; self.assertEqual(hashlib.sha256(raw).hexdigest(), pg["sha256_after"])
+        r3 = {y["page"]: y for y in json.load(open(os.path.join(REPO, "translation/book7/verified-corrections-book8-profile-2026-12-16.json"), encoding="utf-8"))["pages"]}
+        self.assertEqual(r3[pg["page"]]["sha256_before"], pg["sha256_after"])
         self.assertIn(b'id="correction-2026-12-16-tribonacci"', raw)
         self.assertNotIn("PROVED \u00b7 0 sorry (TribonacciMeasure.lean)".encode(), raw)
         self.assertIn(b"CONDITIONAL", raw); self.assertIn(b"natural", raw); self.assertIn(b"not CI-checked", raw)
@@ -296,3 +300,17 @@ class VerifiedCorrections(unittest.TestCase):
     def test_ci_receipt_is_marked_retrieved_and_not_independent(self):
         r = json.load(open(os.path.join(REPO, "book6/lean-receipts/ci-axioms-run-49962562659.json"), encoding="utf-8"))
         self.assertTrue(r["evidence_status"].startswith("RETRIEVED_FROM_ARTIFACT")); self.assertEqual(r["independent_review"], 0); self.assertIn("not independent", r["evidence_status"].lower() + " not independent")
+class ProfileCorrections(unittest.TestCase):
+    def test_profile_notes_readout_labels_and_flags(self):
+        import hashlib
+        reg = json.load(open(os.path.join(REPO, "translation/book7/verified-corrections-book8-profile-2026-12-16.json"), encoding="utf-8"))
+        self.assertEqual(reg["independent_review"], 0); kinds = {x["page"]: x["kind"] for x in reg["pages"]}
+        self.assertEqual(kinds["book8/ch1-darkmatter.html"], "mathematical_discrepancy_noted_original_kept")
+        self.assertEqual(sorted(k for k, v in kinds.items() if v == "flagged_for_review"), sorted(["chKappa-darkmatter.html", "book7/wp59-dark-matter-lensing.html", "book8/ch7-holographic.html", "book8/ch10-thermodynamics.html", "book8/index.html"]))
+        for x in reg["pages"]:
+            raw = open(os.path.join(REPO, x["page"]), "rb").read(); self.assertEqual(hashlib.sha256(raw).hexdigest(), x["sha256_after"], x["page"])
+        ch1 = open(os.path.join(REPO, "book8/ch1-darkmatter.html"), encoding="utf-8").read()
+        for needle in ('id="correction-2026-12-16-profile"', 'id="f3ratio-analytic"', "calibrated:", "13.6139", "not given by the printed equations", "ρ<sub>contact</sub>(r) = ρ₀"):
+            self.assertIn(needle, ch1, needle)
+        self.assertNotIn("ratio @ ε₀: 2.62", ch1)
+
