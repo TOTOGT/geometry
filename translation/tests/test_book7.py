@@ -222,3 +222,31 @@ class Grodzins(unittest.TestCase):
               "for(let k=0;k<=4;k++){const h=d.getElementById('hire');h.value=k;h.dispatchEvent(new w.Event('input'));o.push(d.getElementById('read').textContent);}console.log(JSON.stringify(o));") % (os.path.join(jsdom, "jsdom"), os.path.join(self.B7, "ch-grodzins.html"))
         out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
         self.assertEqual(out, ["Mean age %s years · %d hired at 30 · %d now under 32" % (m, 5 * k, 2 * k) for k, m in enumerate(["46", "43.5", "41", "38.5", "36"])])
+
+
+class GrodzinsLeanReceipt(unittest.TestCase):
+    """The stored replay receipt is checked as data. It is author-side, so independent replay stays pending."""
+    D = os.path.join(REPO, "book7/lean-receipts/grodzins-2026-12-16")
+    @classmethod
+    def setUpClass(cls):
+        cls.r = next(x for x in json.load(open(INV, encoding="utf-8"))["records"] if x["id"] == "b7.ch-grodzins"); cls.lr = cls.r["lean_receipt"]
+
+    def test_receipt_files_match_their_checksums_and_the_source_is_the_committed_one(self):
+        import hashlib
+        for l in open(os.path.join(self.D, "SHA256SUMS"), encoding="utf-8").read().splitlines():
+            h, f = l.split(None, 1); self.assertEqual(hashlib.sha256(open(os.path.join(self.D, f.strip()), "rb").read()).hexdigest(), h, f)
+        src = hashlib.sha256(open(os.path.join(REPO, "book7/Grodzins.lean"), "rb").read()).hexdigest()
+        self.assertEqual(src, hashlib.sha256(open(os.path.join(self.D, "Grodzins.lean"), "rb").read()).hexdigest()); self.assertEqual(src, self.lr["source_sha256"])
+
+    def test_recorded_block_is_what_the_receipt_says(self):
+        sys.path.insert(0, os.path.join(ROOT, "book7")); import lean_receipt as L
+        self.assertEqual(L.read(self.lr["receipt_dir"] if False else os.path.join(REPO, self.lr["receipt_dir"]), os.path.join(REPO, "book7/Grodzins.lean"), "Grodzins", self.lr["produced_by"])["theorems"], self.lr["theorems"])
+        self.assertEqual({t["name"]: set(t["axioms"]) for t in self.lr["theorems"]}, {"Grodzins.balance": {"propext", "Quot.sound"}, "Grodzins.collision": {"propext"}, "Grodzins.noDecoder": {"propext"}})
+        self.assertEqual((self.lr["build_exit"], self.lr["leanchecker_exit"], self.lr["leanchecker_output_bytes"], self.lr["files_mismatching"]), (0, 0, 0, []))
+        self.assertTrue(self.lr["all_axioms_standard"]); self.assertIn("4.32.0", self.lr["toolchain"])
+
+    def test_it_is_not_called_independent_or_ci(self):
+        self.assertEqual(self.lr["status"], "COMPILED_AUTHOR_SIDE_INDEPENDENT_REPLAY_PENDING"); self.assertIn("independent replay pending", self.r["lean_status"])
+        self.assertIn("Not an independent replay", self.lr["not"]); self.assertIn("Independent review: 0", self.r["note"])
+        t = open(os.path.join(REPO, "book7/verify/c/ch-grodzins.html"), encoding="utf-8").read()
+        self.assertIn("independent replay pending", t); self.assertNotRegex(t, r"(?i)independently (verified|replayed|reviewed)")
