@@ -44,4 +44,37 @@ class Axioms(unittest.TestCase):
         heat = json.load(open(os.path.join(REPO, "book6/verify/data/heat-cutoff.json"), encoding="utf-8"))["lean"]["declarations"]
         self.assertEqual(sorted(d["name"] for d in heat), sorted(prints(FILES["heatloss"]) + prints(FILES["heatlimit"])))
 
+class Receipts(unittest.TestCase):
+    CI = os.path.join(REPO, "book6/lean-receipts/ci-axioms-run-49962562659")
+    TRI = os.path.join(REPO, "book8/lean-candidates/tribonacci-2026-12-16")
+
+    def test_repository_ci_outputs_pass_the_gate_and_match_the_committed_sources(self):
+        rd = lambda n: open(os.path.join(self.CI, n), encoding="utf-8").read()
+        self.assertEqual((gate(rd("grodzins.txt"), 3), gate(rd("heatloss.txt"), 5), gate(rd("heatlimit.txt"), 1)), (0, 0, 0))
+        import hashlib
+        man = rd("MANIFEST.txt"); self.assertIn("commit: fdb425a4a25f35247e2f5637b029215f60a4c863", man)
+        for h, f in re.findall(r"^([0-9a-f]{64})  (\S+)$", man, re.M):
+            self.assertEqual(hashlib.sha256(open(os.path.join(REPO, f), "rb").read()).hexdigest(), h, f)
+
+    def test_the_ci_artifact_zip_is_byte_identical_to_the_recorded_hash(self):
+        import hashlib, json
+        z = hashlib.sha256(open(os.path.join(self.CI, "translation-lean-axioms.zip"), "rb").read()).hexdigest()
+        self.assertEqual(z, "cafc440d217c70989bfa28ebc2f5457e7aec40f54b1dc9f729a445f3e9b2efba")
+
+    def test_tribonacci_candidate_supplied_files_verify_and_logs_are_clean(self):
+        import hashlib
+        for line in open(os.path.join(self.TRI, "SHA256SUMS"), encoding="utf-8"):
+            h, f = line.split(); self.assertEqual(hashlib.sha256(open(os.path.join(self.TRI, f), "rb").read()).hexdigest(), h, f)
+        rd = lambda n: open(os.path.join(self.TRI, n), encoding="utf-8").read().strip()
+        self.assertEqual((rd("build.exit"), rd("checker.exit")), ("0", "0"))
+        self.assertEqual(gate(open(os.path.join(self.TRI, "build.log"), encoding="utf-8").read(), 6), 0)
+
+    def test_candidate_prints_the_six_declarations_and_the_original_is_not_the_candidate(self):
+        names = prints_in(os.path.join(self.TRI, "Candidate.lean"))
+        self.assertEqual(sorted(names), sorted(["NuclearPhysicsB." + n for n in ["η_gt_one", "η_characteristic", "weight_strictAnti"]] + ["weight_le_one", "no_natural_amplification", "signed_gain"]))
+        self.assertNotEqual(open(os.path.join(self.TRI, "Candidate.lean"), "rb").read(), open(os.path.join(self.TRI, "TribonacciMeasure.lean"), "rb").read())
+
+def prints_in(path):
+    code = re.sub(r"--[^\n]*", "", open(path, encoding="utf-8").read()); return re.findall(r"^#print axioms ([\w.\u03b7\u2080-\u209f]+)", code, re.M)
+
 if __name__ == "__main__": unittest.main()

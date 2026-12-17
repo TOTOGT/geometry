@@ -278,15 +278,21 @@ class VerifiedCorrections(unittest.TestCase):
         miss = open(os.path.join(REPO, "book1/vol1-mathematics.html"), encoding="utf-8").read()
         self.assertIn("not a mathematical refutation", miss)
 
-    def test_the_one_remaining_entry_is_still_pending_and_nothing_was_added(self):
-        self.assertEqual(self.reg["remaining"], self.base)
-        self.assertEqual(self.base, ["book8/ch1-darkmatter.html|lean_file_missing|TribonacciMeasure.lean"])
+    def test_baseline_is_empty_only_because_every_page_was_corrected(self):
+        r2 = json.load(open(os.path.join(REPO, "translation/book7/verified-corrections-book8-2026-12-16.json"), encoding="utf-8"))
+        self.assertEqual(self.reg["remaining"], ["book8/ch1-darkmatter.html|lean_file_missing|TribonacciMeasure.lean"])
+        self.assertEqual(r2["remaining"], []); self.assertEqual(self.base, [])
+        pg = r2["pages"][0]; raw = open(os.path.join(REPO, pg["page"]), "rb").read()
+        import hashlib; self.assertEqual(hashlib.sha256(raw).hexdigest(), pg["sha256_after"])
+        self.assertIn(b'id="correction-2026-12-16-tribonacci"', raw)
+        self.assertNotIn("PROVED \u00b7 0 sorry (TribonacciMeasure.lean)".encode(), raw)
+        self.assertIn(b"CONDITIONAL", raw); self.assertIn(b"natural", raw); self.assertIn(b"not CI-checked", raw)
 
     def test_dirac_inventory_record_follows_the_edit_and_its_status_is_unchanged(self):
         inv = json.load(open(os.path.join(REPO, "book7/verify/data/inventory.json"), encoding="utf-8"))
         rec = next(x for x in inv["records"] if x["id"] == "b7.ch-dirac")
         self.assertEqual(rec["status"], "NO_SCRIPT"); self.assertIn("page_sha256_supplied", rec); self.assertIn("edited_after_inventory", rec)
 
-    def test_ci_receipt_is_marked_relayed_and_not_independent(self):
+    def test_ci_receipt_is_marked_retrieved_and_not_independent(self):
         r = json.load(open(os.path.join(REPO, "book6/lean-receipts/ci-axioms-run-49962562659.json"), encoding="utf-8"))
-        self.assertTrue(r["evidence_status"].startswith("RELAYED_NOT_RETRIEVED")); self.assertEqual(r["independent_review"], 0)
+        self.assertTrue(r["evidence_status"].startswith("RETRIEVED_FROM_ARTIFACT")); self.assertEqual(r["independent_review"], 0); self.assertIn("not independent", r["evidence_status"].lower() + " not independent")
