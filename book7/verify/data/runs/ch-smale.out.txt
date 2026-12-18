@@ -1,0 +1,199 @@
+
+======================================================================
+  [1]  WP-122'S RETURN MAP, IN CLOSED FORM, AGAINST RK4
+======================================================================
+  rdot = r(1 - r^2), thetadot = 1. One turn is t = 2pi, so the return map
+  to any ray is the time-2pi flow map, and it integrates in closed form:
+
+      P(r) = r e^2pi / sqrt(1 + (e^4pi - 1) r^2)
+
+      r0 =   0.010   RK4 0.983008141406   closed 0.983008141406   diff 1.11e-16
+      r0 =   0.100   RK4 0.999827421239   closed 0.999827421239   diff 2.22e-16
+      r0 =   0.500   RK4 0.999994769028   closed 0.999994769028   diff 2.22e-16
+      r0 =   0.900   RK4 0.999999590991   closed 0.999999590991   diff 2.44e-15
+      r0 =   1.000   RK4 1.000000000000   closed 1.000000000000   diff 0.00e+00
+      r0 =   1.500   RK4 1.000000968708   closed 1.000000968708   diff 3.55e-15
+      r0 =   3.000   RK4 1.000001549934   closed 1.000001549934   diff 1.11e-15
+      r0 =  10.000   RK4 1.000001726239   closed 1.000001726239   diff 2.22e-15
+    PASS  the closed form reproduces RK4 at every radius tested
+    PASS  r = 1 is the fixed point, exactly
+
+======================================================================
+  [2]  THE DERIVATIVE, THE MULTIPLIER, AND THE NEUTRAL RADIUS
+======================================================================
+      P'(r) = e^2pi / (1 + (e^4pi - 1) r^2)^(3/2)
+
+      P'(1)  = 3.487342356208998e-06
+      e^-4pi = 3.487342356208997e-06
+    PASS  P'(1) is the transverse multiplier e^-4pi, as it must be
+
+      |P'| = 1 at r* = 0.015049224003   and P'(r*) = 1.000000000000001
+    PASS  the neutral radius r* = 0.015049224003
+    PASS  P' > 0 at every radius sampled: P is strictly increasing
+
+======================================================================
+  [3]  LAP NUMBERS OF P^n -- AND WHY THE LARGE-n ROWS PROVE NOTHING
+======================================================================
+  The lap number l(g) is the count of maximal monotone intervals. Misiurewicz
+  and Szlenk: for a piecewise-monotone interval map the topological entropy
+  is lim (1/n) log l(g^n). A monotone map has l = 1 at every iterate.
+
+        n     laps  (1/n)log laps     range of P^n
+        1        1       0.000000        9.995e-01
+        2        1       0.000000        7.244e-01
+        3        1       0.000000        2.121e-05
+        4        1       0.000000        7.395e-11
+        6        1       0.000000        0.000e+00   <-- collapsed to 1.0 in double precision
+        8        1       0.000000        0.000e+00   <-- collapsed to 1.0 in double precision
+       12        1       0.000000        0.000e+00   <-- collapsed to 1.0 in double precision
+    PASS  every iterate with a resolvable range has lap number 1 (4 of them)
+
+  The n >= 6 rows are NOT evidence. P is contracting by e^-4pi per turn, so
+  P^6 maps the whole of (0,3] onto the single double nearest 1.0 and a lap
+  count of 1 is then true of a constant function, not of this one. The rows
+  that carry information are n <= 4. The reason the entropy is 0 is block [5].
+
+======================================================================
+  [4]  THE LOGISTIC MAP AT mu = 4, FOR CONTRAST
+======================================================================
+  The same instrument on a map that does fold. Strogatz Figure 1.3.1 puts
+  iterated maps in the corpus's own quadrant, and "logistic map" is in no
+  chapter here either -- block [6] measures that.
+
+        n     laps  (1/n)log laps          log 2
+        1        2       0.693147       0.693147
+        2        4       0.693147       0.693147
+        3        8       0.693147       0.693147
+        4       16       0.693147       0.693147
+        6       64       0.693147       0.693147
+        8      256       0.693147       0.693147
+    PASS  laps(L^n) = 2^n exactly, so the entropy is log 2 at every n
+    PASS  log 2 = 0.693147180559945
+
+======================================================================
+  [5]  WHY NO SUCH RETURN MAP CAN FOLD -- FOR ANY f
+======================================================================
+  For rdot = f(r), thetadot = omega > 0, the return map to a ray is the
+  time-T flow map of a scalar autonomous ODE, T = 2pi/omega. Differentiating
+  the flow in the initial condition gives the variational equation
+  v' = f'(r(s)) v, v(0) = 1, whose solution is
+
+      dP/dr0 = exp( int_0^T f'(r(s)) ds )
+
+  an exponential, so strictly positive, for every f and every T. P is
+  therefore a strictly increasing homeomorphism, l(P^n) = 1 for all n, and
+  h(P) = 0. Orbits of a scalar autonomous ODE cannot cross, and a fold is
+  a crossing. Checked below, including on f that are NOT monotone.
+
+      f(r)                               log dP over [0.12,2.02] rel err vs FD
+
+      T = 0.20000
+      r(1-r^2)          (7.1.1)          [  -1.481,   +0.190]    7.0e-09 (30 pts)
+    PASS  dP is an exponential and therefore positive: f = r                  T = 0.2000
+      -(r-1)(r^2+r-a)   (WP-120)         [  -1.089,   +1.234]    4.4e-09 (30 pts)
+    PASS  dP is an exponential and therefore positive: f = -                  T = 0.2000
+      sin(3r)-0.3       (not monotone)   [  -0.598,   +0.572]    4.6e-09 (30 pts)
+    PASS  dP is an exponential and therefore positive: f = sin                T = 0.2000
+      r - r^5           (two fixed pts)  [  -3.700,   +0.200]    3.0e-08 (30 pts)
+    PASS  dP is an exponential and therefore positive: f = r - r^5            T = 0.2000
+
+      T = 1.00000
+      r(1-r^2)          (7.1.1)          [  -3.990,   +0.875]    8.4e-08 (30 pts)
+    PASS  dP is an exponential and therefore positive: f = r                  T = 1.0000
+      -(r-1)(r^2+r-a)   (WP-120)         [ -12.426,   +4.331]    1.7e-04 (30 pts)
+    PASS  dP is an exponential and therefore positive: f = -                  T = 1.0000
+      sin(3r)-0.3       (not monotone)   [  -2.945,   +2.522]    1.1e-08 (30 pts)
+    PASS  dP is an exponential and therefore positive: f = sin                T = 1.0000
+      r - r^5           (two fixed pts)  [  -7.567,   +0.988]    2.0e-06 (30 pts)
+    PASS  dP is an exponential and therefore positive: f = r - r^5            T = 1.0000
+
+      T = 6.28319
+      r(1-r^2)          (7.1.1)          [ -14.720,   -6.121]    1.6e-03 (30 pts)
+    PASS  dP is an exponential and therefore positive: f = r                  T = 6.2832
+      -(r-1)(r^2+r-a)   (WP-120)         [-110.308,  -19.961]    1.6e-01 ( 1 pts)
+    PASS  dP is an exponential and therefore positive: f = -                  T = 6.2832
+      sin(3r)-0.3       (not monotone)   [ -18.073,  -10.501]    2.0e-02 (30 pts)
+    PASS  dP is an exponential and therefore positive: f = sin                T = 6.2832
+      r - r^5           (two fixed pts)  [ -28.722,  -14.391]    1.5e-01 ( 5 pts)
+    PASS  dP is an exponential and therefore positive: f = r - r^5            T = 6.2832
+
+  The T sweep is the methodological point. At T = 0.2 the identity verifies
+  against a central difference to about 1e-8. By T = 2pi the derivative is
+  e^-110 for the WP-120 field, the difference of the two flows is zero in
+  double precision, and the finite difference reports nonsense. The integral
+  still gives the number. A derivative that small is computed, not measured.
+
+======================================================================
+  [6]  THE CORPUS, COUNTED
+======================================================================
+    PASS  tools/corpus_count.py imported -- counts are entity-aware
+
+      pattern                      files   chapters
+      return map                      46         30
+      Poincare section/map            18         13
+      limit cycle                    152        135
+      horseshoe                        4          1
+      shift map                        2          0
+      symbolic dynamics                2          1
+      topological entropy              4          1
+      Sharkovskii                      2          0
+      logistic map                     3          0
+      lap number                       3          0
+      Smale                           20         13
+      Levinson                        15         11
+      Cartwright                       3          0
+      Bott (bare pattern)           1202       1079
+      Bott periodicity                 7          3
+      Raoul Bott                       3          0
+    PASS  twenty or more chapters compute a return map (30 of 46 files)
+    PASS  and 13 name a Poincare section or map
+    FAIL  no chapter but this one says "horseshoe"  -- ['book7/ch-newton.html']
+    PASS  no chapter but this one says "shift map"
+    PASS  no chapter but this one says "Sharkovskii"
+    PASS  no chapter but this one says "logistic map"
+    FAIL  Smale's advisor: /bott/ matches 1202 files -- every one of them the word 'bottom' -- while 'Bott periodicity' is in 3 chapter, put there by ch-conley today, and "Raoul Bott" in 0 before this page  -- ((1202, 1079), (7, 3), (3, 0))
+    PASS  the advisor is named nowhere in the corpus before this page
+
+     Written to FAIL when a second chapter picks any of those up. That
+     failure is the notification that the gap closed by use.
+
+======================================================================
+  [7]  CONTROL
+======================================================================
+    PASS  the counter returns files rather than nothing
+    PASS  and none for a token no file writes down
+    PASS  P fixes 1 under iteration too
+    PASS  the lap counter reads 1 for x^2 on [0,1] and 2 for (x-1/2)^2
+
+======================================================================
+  [HONESTY]
+======================================================================
+
+  WHAT THIS ESTABLISHES. That WP-122's return map has the closed form printed,
+  agreeing with RK4 to 8e-15; that its derivative at the fixed point is exactly
+  the multiplier e^-4pi; and that it is strictly increasing. That its topological
+  entropy is 0, not by the lap count -- which stops carrying information at n = 6
+  when double precision collapses P^n onto a constant, and which says so -- but
+  by the general statement in block [5]: the derivative of the time-T map of a
+  scalar autonomous ODE is an exponential of an integral, hence positive, for
+  every f. So the entropy is 0 for the whole closure family and for every
+  radial-plus-rigid-rotation system, and no horseshoe exists in any of them. The
+  logistic contrast shows the same instrument reading log 2 where a map does fold.
+
+  WHAT IT DOES NOT ESTABLISH. That the corpus's three-dimensional flow has no
+  chaos. Block [5] is about planar systems whose angular speed is constant; it
+  says nothing about a flow on the contact manifold, and Poincare-Bendixson
+  already forbids planar chaos independently, so block [5] is the sharper
+  statement only in that it identifies WHICH feature is responsible -- the
+  radial speed depending on r alone. It is not a claim about what the corpus
+  could build, only about what the published family contains. The numerical
+  lap counts are evidence over a finite grid on a finite interval and not proof;
+  the proof, such as it is, is the one-line variational argument, which is
+  classical. No priority is claimed here: Smale's horseshoe, the Misiurewicz-
+  Szlenk lap-number formula, and the monotonicity of scalar flow maps are all
+  standard, and this is the corpus's own return map put through them.
+
+======================================================================
+  2 CHECK(S) FAILED:
+    - no chapter but this one says "horseshoe"
+    - Smale's advisor: /bott/ matches 1202 files -- every one of them the word 'bottom' -- while 'Bott periodicity' is in 3 chapter, put there by ch-conley today, and "Raoul Bott" in 0 before this page

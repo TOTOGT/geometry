@@ -1,0 +1,285 @@
+
+======================================================================
+  [1]  GAMMA IS A HELIX, AND THE TRANSVERSE EIGENVALUE MOVES
+======================================================================
+  rdot = r(1-r^2) + 2(r-1)e^-z,   thetadot = 1,   zdot = r^2 - 2(r-1)^2 e^-z
+  Gamma = {r = 1}.  WP-82 section 3b states rdot == 0 and zdot == 1 there.
+
+    PASS  rdot vanishes identically on r=1, every z tested (9 heights)
+    PASS  zdot == 1 on r=1, every z tested -- Gamma climbs at unit rate
+
+  lambda(z) = d/dr rdot at r=1, against the closed form -2(1 - e^-z):
+      z =  -2.0   finite diff +12.778112197463   closed +12.778112197861
+      z =  -1.0   finite diff +3.436563656770   closed +3.436563656918
+      z =   0.0   finite diff -0.000000000057   closed -0.000000000000
+      z =   1.0   finite diff -1.264241117680   closed -1.264241117657
+      z =   2.0   finite diff -1.729329433537   closed -1.729329433527
+      z =   5.0   finite diff -1.986524106005   closed -1.986524106002
+    PASS  closed form agrees with central difference
+    PASS  lambda changes sign at z = 0: repelling below, attracting above
+    PASS  e^-4pi = 3.487342356e-06, the z -> infinity limit WP-82 quotes
+
+======================================================================
+  [2]  THE NO-GO: NO COMPACT ISOLATING NEIGHBOURHOOD CONTAINS ANY OF GAMMA
+======================================================================
+  Conley index theory requires a COMPACT isolating neighbourhood N with
+  Inv(N) in the interior of N. The argument is one line and needs no
+  numerics: N compact implies z <= Z on N for some finite Z; every point
+  of Gamma has z(t) = z(0) + t, which exceeds Z in finite time; so no
+  point of Gamma has its forward orbit in N.  Inv(N) meets Gamma nowhere.
+  Demonstrated rather than assumed, by integrating from Gamma:
+
+      start z0= -5.0  exits z=  10.0 at t=  15.001  (predicted   15.000)  r stays 1.000000000000000
+      start z0= -5.0  exits z= 100.0 at t= 105.000  (predicted  105.000)  r stays 1.000000000000000
+      start z0= +0.0  exits z=  10.0 at t=  10.001  (predicted   10.000)  r stays 1.000000000000000
+      start z0= +0.0  exits z= 100.0 at t= 100.000  (predicted  100.000)  r stays 1.000000000000000
+      start z0= +5.0  exits z=  10.0 at t=   5.001  (predicted    5.000)  r stays 1.000000000000000
+      start z0= +5.0  exits z= 100.0 at t=  95.000  (predicted   95.000)  r stays 1.000000000000000
+    PASS  every orbit on Gamma leaves every bounded z-window, as predicted
+
+  Stronger: a whole TUBE around Gamma also has empty invariant set.
+  On {|r-1| <= d, z >= z0}:  zdot >= (1-d)^2 - 2 d^2 e^-z0 =: m.
+  If m > 0 the tube is escaped upward in time <= (z1-z0)/m, so Inv = empty.
+
+      z0 =    0.0   d_max = 0.414214   d = 0.372792   bound m = 0.115442   grid min = 0.115442
+      z0 =   -1.0   d_max = 0.300152   d = 0.270137   bound m = 0.135973   grid min = 0.135973
+      z0 =   -5.0   d_max = 0.054859   d = 0.049373   bound m = 0.180125   grid min = 0.180125
+      z0 =  -10.0   d_max = 0.004742   d = 0.004268   bound m = 0.189146   grid min = 0.189146
+    PASS  the bound is attained at r = 1-d and is strictly positive on every window
+    PASS  therefore h(Inv(N)) = [pt], the trivial index, for every such tube
+
+  The Conley candidate fails, and it fails for the reason lambda_perp failed:
+  Gamma is not a closed orbit. It closes in the (r,theta) projection and in
+  no other. Compactness is what both instruments were asking for.
+
+======================================================================
+  [3]  THE FROZEN-z FAMILY -- A FAMILY, NOT THE FLOW
+======================================================================
+  Freezing e^-z at a = 2e^-z0 gives the planar field of WP-120:
+     rdot = r(1-r^2) + a(r-1) = -(r-1)(r^2 + r - a)
+  This is a one-parameter FAMILY of planar systems. It is not the flow,
+  and no statement below transfers to the flow without that caveat.
+
+    PASS  factorisation exact over a 61 x 80 rational grid, no floating point
+
+      z       a=2e^-z      r2(a)          lam(r=1)=a-2   lam(r2)
+     -2.0    14.77811  3.376610916492    +12.778112   -18.426392
+     -1.0     5.43656  1.884651684611     +3.436564    -4.219172
+     -0.5     3.29744  1.383465566821     +1.297443    -1.444488
+      0.0     2.00000  1.000000000000     +0.000000    +0.000000
+      0.5     1.21306  0.709570717001     -0.786939    +0.702590
+      1.0     0.73576  0.492853907855     -1.264241    +1.007044
+      2.0     0.27067  0.221575059487     -1.729329    +1.123384
+      5.0     0.01348  0.013299029804     -1.986524    +1.012945
+    PASS  r2 = 1 exactly at a = 2, i.e. at z = 0: the two circles collide
+    PASS  r2 > 1 below the neutral line and r2 < 1 above it: they exchange, not annihilate
+
+======================================================================
+  [4]  ISOLATING BLOCKS AND EXIT SETS, ACROSS THE NEUTRAL LINE
+======================================================================
+  For each frozen z, take the largest annulus isolating r=1 ALONE, and
+  read the exit set L off the sign of rdot on the two boundary circles.
+
+       z        a      r2         N = [r_in, r_out]     rdot(in)   rdot(out)   L
+     -2.00  14.7781  3.376611   [0.5000, 2.1883]    -7.01406   +9.27012   inner,outer
+     -1.00   5.4366  1.884652   [0.5000, 1.4423]    -2.34328   +0.84658   inner,outer
+     -0.25   2.5681  1.178705   [0.5000, 1.0894]    -0.90903   +0.02609   inner,outer
+      0.25   1.5576  0.844471   [0.9222, 2.0000]    +0.01673   -4.44240   (empty)
+      1.00   0.7358  0.492854   [0.7464, 2.0000]    +0.14398   -5.26424   (empty)
+      2.00   0.2707  0.221575   [0.6108, 2.0000]    +0.27758   -5.72933   (empty)
+      5.00   0.0135  0.013299   [0.5066, 2.0000]    +0.36995   -5.98652   (empty)
+    PASS  below z=0 the exit set is BOTH boundary circles -- r=1 is a repeller
+    PASS  above z=0 the exit set is EMPTY -- r=1 is an attractor
+    PASS  at z = 0 exactly, no annulus isolates r=1 alone: r2 has arrived on it
+
+======================================================================
+  [5]  THE INDEX, BY SMITH NORMAL FORM
+======================================================================
+  h(S) is the pointed homotopy type of N/L. With N an annulus, the three
+  cases above give N/L = A_+ (L empty), A/dA (L both), A/L (L one circle).
+  CW structure: v0,v1 | a0,a1,b | c ;  db = v1 - v0 ;  dc = a0 - a1.
+
+      L = empty   (attractor)    CH_* = (1, 1, 0)   chi = +0
+    PASS  L = empty gives CH_* = (1, 1, 0)
+      L = both    (repeller)     CH_* = (0, 1, 1)   chi = +0
+    PASS  L = both gives CH_* = (0, 1, 1)
+      L = one     (the pair)     CH_* = (0, 0, 0)   chi = +0
+    PASS  L = one gives CH_* = (0, 0, 0)
+    PASS  all three Euler characteristics are 0 -- chi alone does not separate them
+
+  The homology does separate them: (Z,Z,0) above the line, (0,Z,Z) below.
+  That is a degree shift by the unstable dimension, and it is exactly what
+  a Conley index is for. It also means the index is NOT constant along the
+  helix -- it jumps at z = 0, at the fold, where lambda(0) = 0.
+
+======================================================================
+  [6]  THE INDEX CANNOT SEE THE MULTIPLIER
+======================================================================
+  Replace rdot by k*r(1-r^2) for k > 0. Then lambda = -2k and the multiplier
+  over T = 2pi is e^(-4 pi k). The isolating block N = [1/2, 2] is valid for
+  every k > 0, because the SIGN of rdot on the two boundary circles does not
+  depend on k. So the index is identical while the multiplier is not.
+
+      k =   1   lambda =    -2.0   multiplier = e^-12.57    = 3.487342e-06   rdot(1/2)=+0.375 rdot(2)=-6.000
+      k =   3   lambda =    -6.0   multiplier = e^-37.70    = 4.241151e-17   rdot(1/2)=+1.125 rdot(2)=-18.000
+      k =  10   lambda =   -20.0   multiplier = e^-125.66   = 2.660393e-55   rdot(1/2)=+3.750 rdot(2)=-60.000
+      k = 100   lambda =  -200.0   multiplier = e^-1256.64  = 0.000000e+00   rdot(1/2)=+37.500 rdot(2)=-600.000
+    PASS  N = [1/2, 2] isolates for every k tested: rdot > 0 at 1/2, < 0 at 2
+    PASS  k=1 reproduces e^-4pi, the number WP-82 proposed as an index
+
+  This is the answer to candidate three, and it is stronger than "it is not".
+  A Conley index is a homotopy type. The multiplier is a derivative. No
+  homotopy invariant can be a strictly monotone function of a parameter that
+  leaves the homotopy type fixed. e^-4pi is not merely not this index; it
+  CANNOT be any index of this kind. Candidate three is closed.
+
+======================================================================
+  [7]  THE CORPUS, COUNTED -- AND THE INSTRUMENT'S OWN FAILURE MODE
+======================================================================
+  Tracked files at HEAD, case-insensitive, with this page and its script
+  classified out. The column that matters is the second one.
+
+      pattern                      files   chapters
+      limit cycle                    189        168
+      index theorem                   29         22
+      Atiyah                          34         24
+      k-theory                        45         31
+      Conley                          35         26
+      isolated invariant set           8          4
+      Chern character                  4          2
+      Morse index                      5          2
+      Fredholm                        28         18
+      Toeplitz                        21         14
+    PASS  the phenomenon is in more than a hundred chapters
+    FAIL  no chapter but this one says "Fredholm", while "index theorem" is in 22  -- ['ToeplitzIndex.lean', 'book28/FredholmSpace.lean', 'book28/ShiftIndex.lean', 'book28/ch01-an-operator-with-a-one-sided-inverse.html', 'book28/ch02-infinity-minus-infinity.html', 'book28/ch03-the-winding-number.html', 'book28/ch03-verify.py', 'book28/ch04-riemann-roch-and-the-letter-k.html', 'book28/ch05-the-space-of-fredholm-operators.html', 'book28/ch05-verify.py', 'book28/ch06-the-circle-comes-back.html', 'book28/ch07-one-number-two-ways.html', 'book28/ch07-verify.py', 'book7/ch-atiyah.html', 'book7/ch-fritz-noether.html', 'book7/ch-whitehead-russell.html', 'gold-standard.html', 'lakefile.lean']
+    FAIL  nor Toeplitz  -- ['ToeplitzIndex.lean', 'book16/ch02-verify.py', 'book24/ch13-circulant-matrices.html', 'book28/InfinityMinusInfinity.lean', 'book28/RiemannRoch.lean', 'book28/ShiftIndex.lean', 'book28/ch01-an-operator-with-a-one-sided-inverse.html', 'book28/ch03-the-winding-number.html', 'book28/ch03-verify.py', 'book28/ch04-riemann-roch-and-the-letter-k.html', 'book28/ch06-the-circle-comes-back.html', 'book7/ch-atiyah.html', 'book7/ch-fritz-noether-verify.py', 'book7/ch-fritz-noether.html']
+
+     composition of the "Conley" hits:
+       book13/ch-types-the-range-of-a-variable.html   CHAPTER
+       book6/wp120-how-many-closed-orbits.html        CHAPTER
+       book6/wp122-the-return-map-was-in-the-exercise.html CHAPTER
+       book6/wp82-the-missing-floor.html              CHAPTER
+       book7/ch-atiyah-verify.py                      CHAPTER
+       book7/ch-atiyah.html                           CHAPTER
+       book7/ch-conley-verify.py                      self
+       book7/ch-conley.html                           self
+       book7/ch-euler-verify.py                       CHAPTER
+       book7/ch-euler.html                            CHAPTER
+       book7/ch-feigin.html                           CHAPTER
+       book7/ch-fritz-noether.html                    CHAPTER
+       book7/ch-gelfand.html                          CHAPTER
+       book7/ch-grothendieck-verify.py                CHAPTER
+       book7/ch-grothendieck.html                     CHAPTER
+       book7/ch-newton-verify.py                      CHAPTER
+       book7/ch-newton.html                           CHAPTER
+       book7/ch-smale-verify.py                       CHAPTER
+       book7/ch-smale.html                            CHAPTER
+       book7/ch-strogatz.html                         CHAPTER
+       book7/ch-the-map-on-page-ten.html              CHAPTER
+       book7/ch-van-der-pol-verify.py                 CHAPTER
+       book7/ch-van-der-pol.html                      CHAPTER
+       book7/ch-witten-verify.py                      CHAPTER
+       book7/ch-witten.html                           CHAPTER
+       book7/dm3-transverse-modes-verify.py           CHAPTER
+       book7/index.html                               listing
+       book7/strogatz-citations-verify.py             CHAPTER
+       docs/audit-log.md                              audit
+       docs/corpus-inventory.md                       audit
+       docs/missing-instruments.md                    audit
+       gold-standard.html                             CHAPTER
+       index-book7.html                               listing
+       master-index.html                              listing
+       tools/corpus_count.py                          tooling
+    PASS  the two files that named the Conley candidate and checked it are both present
+    PASS  and 26 files now carry the vocabulary, where three did when this block was written -- the gap closed by use on 2026-09-16
+
+     Like ch-van-der-pol block [6], this is written to FAIL when a second
+     chapter picks the vocabulary up. That failure is the notification that
+     the gap closed by use rather than by assertion.
+
+  The instrument fails in BOTH directions, and WP-82 section 4 records only one.
+  It records that a 0 may mean "zero in that spelling". The dual failure is a
+  count that is pure noise because the pattern matched inside longer words:
+
+      GNS    loose /gns/ ->  179      anchored /\bGNS\b/ ->    8
+    PASS  GNS: the loose pattern is inflated by substring matches
+      Bott   loose /bott/ -> 1270      anchored /bott periodicity/ ->   11
+    PASS  Bott: the loose pattern is inflated by substring matches
+
+  "gns" is inside "designs" and "assignments"; "bott" is inside "bottom".
+  A grep count without an anchor is not a measurement.
+    PASS  control: git grep returns files rather than nothing
+    PASS  control: and none for a token no file contains
+
+======================================================================
+  [8]  AGAINST THE PUBLISHED NORMAL FORM -- TWO SOURCES, ONE OBJECT
+======================================================================
+  The IMPA edition (Principia Orthogona, dated March 2026 in its own front
+  matter; its ISBN is a draft and is deliberately not cited here)
+  prints the universal contact normal form as
+
+     rhodot = mu_max (1 - e^-bz) rho + O(rho^2)
+     thetadot = omega + O(rho)
+     zdot = omega - |mu_max| rho^2 e^-bz + O(rho^3)
+
+  with (mu_max, omega, beta) the canonical invariants and the corpus's
+  instance (-2, 1, 1). WP-82 section 3b instead states the contact-exact
+  system on (R^2_{>0} x R, alpha = dz - r^2 dtheta). Neither source prints
+  the comparison. Expanded exactly in rho = r - 1 with u = e^-z as an
+  indeterminate, over the rationals:
+
+      corpus    rdot = -2 rho +2 rho u -3 rho^2 -1 rho^3
+      published rhodot = -2 rho +2 rho u   + O(rho^2)
+      corpus    zdot = +1 +2 rho +1 rho^2 -2 rho^2 u
+      published zdot = +1 -2 rho^2 u   + O(rho^3)
+    PASS  the radial equations are IDENTICAL through first order: -2rho + 2rho*u, i.e. lambda(z) = -2(1 - e^-z) in both sources
+    PASS  and both vanish identically on Gamma
+    PASS  and both give zdot = omega = 1 on Gamma -- exactly
+
+      zdot, difference at first order in rho:  +2 rho
+    PASS  the two zdot equations differ by exactly +2rho away from Gamma
+      That term is not a discrepancy to be resolved: the contact form
+      alpha = dz - r^2 dtheta forces zdot = r^2 thetadot = 1 + 2rho + rho^2
+      on the Reeb direction, where the normal form writes the constant omega.
+      The published form is the rho -> 0 truncation; the section 3b system is
+      the contact-exact realisation of it. They agree where Gamma is.
+
+  WHICH MATTERS FOR BLOCK [2]. The no-go needs only zdot > 0 on Gamma, and
+  the published normal form gives zdot|Gamma = omega for every omega > 0.
+  So the finding is a property of the CANONICAL NORMAL FORM as published in
+  March 2026, not of one variant written later in HTML.
+    PASS  omega > 0 in the published form, which is all block [2] uses
+
+======================================================================
+  [HONESTY]
+======================================================================
+
+  WHAT THIS ESTABLISHES. That Gamma admits no compact isolating neighbourhood,
+  by an argument that needs no numerics and is demonstrated here by integration.
+  That a tube around Gamma has empty invariant set, with an explicit and attained
+  bound. That the frozen-z family has a genuine Conley index on each side of the
+  neutral line, that the two are (Z,Z,0) and (0,Z,Z), and that they differ. And
+  that no index of this kind can be e^-4pi, because the block conditions are
+  invariant under a rescaling that moves the multiplier over sixty orders of
+  magnitude. That last point is the one worth keeping: it closes candidate three
+  rather than leaving it open.
+
+  WHAT IT DOES NOT ESTABLISH. Nothing here is Conley index theory applied to the
+  flow -- the flow has no compact isolated invariant set, which is the finding.
+  Block [3] onward works with the FROZEN family, which is a one-parameter family
+  of planar systems and not the system; the corpus has used that device before
+  and it is stated as an assumption each time, here included. The homology in
+  block [5] is computed from a CW complex chosen by hand for an annulus, not
+  derived from an index pair constructed by the theory; it is the right answer
+  for the right reason but it is arithmetic on a model, not a machine-checked
+  construction, and WP-82's admissibility bar for Volume XI is not met by it.
+  The other two candidates WP-82 named -- an asymptotic index at z -> infinity
+  and a relative class on (M, {z <= c}) -- are untouched here and remain open.
+  No claim of priority is made for anything above: the Conley index, its
+  continuation property and its behaviour at a transcritical bifurcation are
+  classical, and this is the corpus's own system put through them.
+
+======================================================================
+  2 CHECK(S) FAILED:
+    - no chapter but this one says "Fredholm", while "index theorem" is in 22
+    - nor Toeplitz

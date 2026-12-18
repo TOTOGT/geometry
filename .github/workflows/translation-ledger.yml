@@ -1,0 +1,68 @@
+# PHAT LƎ∀N SLU translation ledger, Book VI and Book VII verification pages.
+# Static checks only: unit tests, site integrity, and the rule that no page shows VERIFIED for a proof with sorry,
+# admit, an axiom declaration, or a missing evidence file. This workflow runs no Lean and says nothing about Lean verification;
+# a green run is not an independent replay and does not change any page status.
+# Trigger: Actions > "Translation ledger checks" > Run workflow, or a push or pull request touching these paths.
+name: Translation ledger checks
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'translation/**'
+      - 'book6/**'
+      - 'book7/**'
+      - '.github/workflows/translation-ledger.yml'
+  pull_request:
+    paths:
+      - 'translation/**'
+      - 'book6/**'
+      - 'book7/**'
+permissions:
+  contents: read
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GEOMETRY_REPO: ${{ github.workspace }}
+      GEOMETRY_REF: HEAD
+      PA_JSDOM: /tmp/jsd/node_modules
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # tests read pinned historical commits with git show
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install mpmath (the Heat register recomputes E_m)
+        run: python3 -m pip install mpmath==1.3.0
+      - name: Install jsdom (the site tests recompute hashes in a browser-like page)
+        run: npm install --prefix /tmp/jsd jsdom
+      - name: Unit tests
+        working-directory: translation
+        run: |
+          set -u
+          fail=0
+          for t in tests/test_*.py; do
+            m=$(basename "$t" .py)
+            echo "== $m"
+            python3 -m unittest "tests.$m" || fail=1
+          done
+          exit $fail
+      - name: Site integrity (Book VI and Book VII)
+        if: always()
+        run: |
+          python3 translation/site/check_site.py book6/verify
+          python3 translation/site/check_site.py book7/verify
+      - name: VERIFIED claims regression rule
+        if: always()
+        run: |
+          python3 translation/book7/verified_claims.py --repo . \
+            --dm3-facts book7/verify/data/dm3-facts.json \
+            --baseline translation/book7/verified-claims-baseline.json \
+            --out verified-claims-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verified-claims-report
+          path: verified-claims-report.json

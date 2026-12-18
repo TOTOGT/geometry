@@ -107,6 +107,7 @@ if not os.path.exists(pp):
 else:
     import html
     t = open(pp, encoding='utf-8', errors='ignore').read()
+    t = re.sub(r'(?s)<aside class="po-related".*?</aside>', '', t)  # generated related-links aside, not the page's own text
     t = norm(html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'(?s)<(script|style).*?</\1>', '', t)))).lower()
     for label, needle in [
         ('laminin polymerised at acidic pH', 'polymerised at acidic ph'),

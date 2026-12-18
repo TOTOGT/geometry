@@ -1,0 +1,58 @@
+======================================================================
+ch-klein-thymus-verify.py -- selection as a two-sided threshold
+======================================================================
+
+[1] the windows on the page
+  PASS  [1.000, 1.500]  ->  9.18%   page says 9.19%
+  PASS  [1.000, 1.300]  ->  6.19%   page says 6.17%
+  PASS  [1.200, 1.450]  ->  4.15%   page says 4.15%
+  PASS  [1.000, 1.086]  ->  1.99%   page says 2.01%
+
+[2] the 2% window, solved
+  PASS  with lo = 1.000, hi = 1.0864 gives exactly 2%   page says 1.086; width 0.0864 sd
+  PASS  the window is less than a tenth of a standard deviation wide   0.0864 sd
+
+[3] sensitivity of the yield to the upper threshold
+  PASS  hi -0.10 sd  ->  0.00% surviving  (0.00x baseline)   page says about 0.01x
+  PASS  hi -0.05 sd  ->  0.86% surviving  (0.43x baseline)   page says about 0.43x
+  PASS  hi +0.05 sd  ->  3.07% surviving  (1.54x baseline)   page says about 1.50x
+  PASS  hi +0.10 sd  ->  4.08% surviving  (2.05x baseline)   page says about 2.00x
+  PASS  a tenth of a sd down collapses the repertoire by more than 50x   below lo the window is empty
+  PASS  and a tenth of a sd up doubles the escapees   2.05x
+
+[4] the conclusion does not depend on the distribution being normal
+  PASS  logistic       a 2% window above the 84th percentile is 0.096 sd wide   narrow whatever the shape
+  PASS  uniform(-2,2)  a 2% window above the 84th percentile is 0.068 sd wide   narrow whatever the shape
+  PASS  skewed (exp)   a 2% window above the 84th percentile is 0.132 sd wide   narrow whatever the shape
+
+[5] why a one-sided cut will not do
+  PASS  a single cut at 1.086 passes 13.9%, not 2%   everything above the threshold survives, including the dangerous tail
+  PASS  the deleted tail is what a one-sided cut keeps   13.9% of cells bind MORE strongly than the upper threshold
+  PASS  so the 2%% figure is only reachable two-sided   the biology needs both neglect and deletion, which is the page's point
+
+======================================================================
+[HONESTY]
+======================================================================
+  What this establishes. If survival requires avidity to lie between two
+  thresholds, then a 2% yield forces those thresholds within about 0.09 standard
+  deviations of each other, and the yield changes by a factor of two for a
+  tenth of a standard deviation of movement in the upper one. Block [4] shows
+  the narrowness is not an artefact of assuming a normal distribution.
+
+  What it does not establish. THE DISTRIBUTION IS INVENTED. No measured
+  distribution of thymocyte avidity for self-pMHC is used here, because the
+  relevant quantity is not measured on any such scale. The model is a way of
+  showing what a two-sided cut with a 2% yield implies, and nothing in it is a
+  claim about a real thymus.
+
+  The 2% figure itself is quoted from the literature, not derived. Estimates
+  range from about 1% to 5% depending on species, on whether one counts from
+  the DP stage, and on how regulatory-lineage diversion is treated -- and the
+  page's conclusion would survive any of them, since all of them are small.
+
+  Nothing here bears on the mechanism: AIRE, Fezf2, the cortical vs medullary
+  division of labour, or the diversion of high-avidity cells to a regulatory
+  fate rather than death. Those are cited on the page from the experimental
+  literature and no arithmetic here touches them.
+
+All blocks pass.

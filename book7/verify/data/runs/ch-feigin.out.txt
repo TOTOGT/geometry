@@ -1,0 +1,224 @@
+
+======================================================================
+  [1]  THE WITT ALGEBRA, FROM VECTOR FIELDS, EXACTLY
+======================================================================
+  L_n = -z^(n+1) d/dz acting on Laurent monomials: L_n z^j = -j z^(n+j).
+  Then [L_m, L_n] z^j = j(n-m) z^(m+n+j), and (m-n) L_(m+n) z^j is the
+  same thing. Integer arithmetic, no floating point, no library.
+
+    PASS  [L_m,L_n] = (m-n)L_{m+n} on all 2197 triples tested
+
+======================================================================
+  [2]  H^2 OF THE WITT ALGEBRA -- AND WHY A RAW TRUNCATION GETS IT WRONG
+======================================================================
+  A 2-cocycle is an antisymmetric w with
+     (l-m) w(L_{l+m},L_n) + (m-n) w(L_{m+n},L_l) + (n-l) w(L_{n+l},L_m) = 0
+  and a coboundary is w(L_a,L_b) = (a-b) f(L_{a+b}).
+
+  Truncating to |n| <= N loses every triple that reaches outside the window,
+  so the cocycle space is inflated near the edge. Solve on [-N,N], then
+  RESTRICT to pairs inside [-M,M] before quotienting. Same lesson as the
+  Gelfand chapter: an algebra generated to a fixed word length is not the
+  algebra, and a cocycle space on a truncated window is not the space.
+
+        N   M     dim Z|     dim B|    dim H^2
+        5   2          8          7          1
+        6   3         12         11          1
+        7   3         12         11          1
+        8   4         16         15          1
+        9   4         16         15          1
+       10   5         20         19          1
+    PASS  dim H^2(Witt) = 1 at every window tested -- a ONE-dimensional space of central extensions, which is why Virasoro is "the" one
+
+======================================================================
+  [3]  THE CLASS, AND WHY IT IS m^3 - m
+======================================================================
+  In the degree-zero part w(L_m, L_-m) = c(m), c antisymmetric, the cocycle
+  condition is a linear system in c(1..N). Solve it exactly.
+
+    PASS  the degree-zero cocycle space is 2-dimensional
+      is c(m) = m        a cocycle?  True
+    PASS  c(m) = m is a cocycle
+      is c(m) = m^3      a cocycle?  True
+    PASS  c(m) = m^3 is a cocycle
+      is c(m) = m^3 - m  a cocycle?  True
+    PASS  c(m) = m^3 - m is a cocycle
+      is c(m) = m^2      a cocycle?  False
+    PASS  c(m) = m^2 is NOT a cocycle
+      is c(m) = m^5      a cocycle?  False
+    PASS  c(m) = m^5 is NOT a cocycle
+
+  So Z^2_0 = span{m, m^3}. The coboundaries in degree zero are
+  c(m) = (m - (-m)) f(L_0) = 2m f(L_0), i.e. exactly the multiples of m.
+  H^2_0 is therefore 1-dimensional and every representative is m^3 + t*m.
+  Fixing t = -1 is the unique choice with c(1) = 0, which is the statement
+  that L_-1, L_0, L_1 span an UNCENTRED sl_2 -- the Mobius subalgebra.
+    PASS  c(1) = 0: no central term in the Mobius sl_2
+    PASS  c(2) = 1/2, so [L_2,L_-2] = 4L_0 + c/2
+
+      [L_m, L_n] = (m-n)L_{m+n} + (c/12)(m^3 - m) delta_{m+n,0}
+      the 12 is a normalisation; the -m is FORCED.
+        m = 1   (m^3-m)/12 = 0
+        m = 2   (m^3-m)/12 = 1/2
+        m = 3   (m^3-m)/12 = 2
+        m = 4   (m^3-m)/12 = 5
+        m = 5   (m^3-m)/12 = 10
+        m = 6   (m^3-m)/12 = 35/2
+
+======================================================================
+  [4]  ROOT SYSTEMS AND DUAL COXETER NUMBERS, FROM CARTAN MATRICES ALONE
+======================================================================
+      type      h^v  known   #roots    dim g   highest root
+      A_1         2      2        2        3   (1,)
+      A_2         3      3        6        8   (1, 1)
+      A_3         4      4       12       15   (1, 1, 1)
+      A_4         5      5       20       24   (1, 1, 1, 1)
+      B_3         5      5       18       21   (1, 2, 2)
+      B_4         7      7       32       36   (1, 2, 2, 2)
+      C_3         4      4       18       21   (2, 2, 1)
+      C_4         5      5       32       36   (2, 2, 2, 1)
+      D_4         6      6       24       28   (1, 2, 1, 1)
+      D_5         8      8       40       45   (1, 2, 2, 1, 1)
+      G_2         4      4       12       14   (2, 3)
+      F_4         9      9       48       52   (2, 4, 3, 2)
+      E_6        12     12       72       78   (1, 2, 2, 3, 2, 1)
+      E_7        18     18      126      133   (2, 2, 3, 4, 3, 2, 1)
+      E_8        30     30      240      248   (2, 3, 4, 6, 5, 4, 3, 2)
+    PASS  every dual Coxeter number is computed correctly from the Cartan matrix alone
+    PASS  E8: h^v = 30, 240 roots, dim 248 -- all three from the Cartan matrix
+
+======================================================================
+  [5]  LANGLANDS DUALS, BY TRANSPOSING THE CARTAN MATRIX
+======================================================================
+  ^L g is the algebra whose Cartan matrix is the transpose. That is the
+  whole definition on this side of the correspondence.
+
+      ^L(A_3) = A_3
+    PASS  ^L(A_3) = A_3
+      ^L(B_3) = C_3
+    PASS  ^L(B_3) = C_3
+      ^L(C_3) = B_3
+    PASS  ^L(C_3) = B_3
+      ^L(B_4) = C_4
+    PASS  ^L(B_4) = C_4
+      ^L(C_4) = B_4
+    PASS  ^L(C_4) = B_4
+      ^L(D_4) = D_4
+    PASS  ^L(D_4) = D_4
+      ^L(G_2) = G_2
+    PASS  ^L(G_2) = G_2
+      ^L(F_4) = F_4
+    PASS  ^L(F_4) = F_4
+      ^L(E_6) = E_6
+    PASS  ^L(E_6) = E_6
+      ^L(E_7) = E_7
+    PASS  ^L(E_7) = E_7
+      ^L(E_8) = E_8
+    PASS  ^L(E_8) = E_8
+    PASS  E8 is self-dual, so z(e8-hat) at critical level is W(e8) and not W(something else)
+
+======================================================================
+  [6]  THE CRITICAL LEVEL, AND A CHECK THAT IS NOT CIRCULAR
+======================================================================
+  Sugawara gives a Virasoro action on the level-k module with
+      c(k) = k dim(g) / (k + h^v)
+  and a normalisation 1/(2(k + h^v)) that is UNDEFINED at k = -h^v. That is
+  the critical level: the Virasoro description of g-hat breaks there, and
+  what replaces it is the centre, which is the W-algebra of the dual.
+
+  The check: at level 1, simply laced, c must equal the RANK. Nothing above
+  was set up to make that true, so it is a test of h^v and dim g together.
+
+      type      h^v  dim g     c at k=1     rank   critical level
+      A_1         2      3            1        1   k = -2
+      A_2         3      8            2        2   k = -3
+      A_3         4     15            3        3   k = -4
+      A_4         5     24            4        4   k = -5
+      D_4         6     28            4        4   k = -6
+      D_5         8     45            5        5   k = -8
+      E_6        12     78            6        6   k = -12
+      E_7        18    133            7        7   k = -18
+      E_8        30    248            8        8   k = -30
+    PASS  level 1 simply laced gives c = rank for every type tested -- e.g. E8: 248/31 = 8
+
+      E8 in full:  c(k) = 248k/(k+30),  critical level k = -30,
+      and since ^L(E8) = E8, the centre there is W(e8).
+         k = 1        c = 8
+         k = 2        c = 31/2
+         k = 10       c = 62
+         k = -29      c = -7192
+         k = -599/20  c = -148552
+         k = -31      c = 7688
+    PASS  c(1) = 8 = rank E8
+    PASS  c(-29) = -7192: the pole is approached, not reached
+
+======================================================================
+  [7]  THE CORPUS, COUNTED
+======================================================================
+    PASS  tools/corpus_count.py imported -- counts are entity-aware
+
+      pattern                      files   chapters
+      moonshine                       35         23
+      E8                             206        182
+      vertex operator                 12          8
+      Virasoro                        16         12
+      Kac-Moody / affine Lie           6          3
+      Langlands                       41         30
+      Sugawara                         3          1
+      central charge                  13          9
+      dual Coxeter                     3          0
+      critical level                   8          4
+      W-algebra                       11          5
+      Feigin                          26         15
+      Zamolodchikov                    2          0
+    PASS  Moonshine is in 23 chapters -- the automorphic side is held
+    FAIL  no chapter names Sugawara  -- ['book7/ch-frenkel.html']
+    PASS  nor the dual Coxeter number
+    PASS  nor Zamolodchikov
+    FAIL  and "W-algebra" reaches exactly one chapter: WP-82, the paper that named the gap  -- ['book6/wp130-rung-thirtytwo.html', 'book6/wp82-the-missing-floor.html', 'book7/ch-frenkel.html', 'book7/ch-newton.html', 'book7/ch-peng.html']
+
+======================================================================
+  [8]  CONTROL
+======================================================================
+    PASS  the counter returns files rather than nothing
+    PASS  and none for a token no file writes down
+    PASS  sl_2 has 2 roots
+    PASS  the G2 symmetriser is (1,3) up to order
+
+======================================================================
+  [HONESTY]
+======================================================================
+
+  WHAT THIS ESTABLISHES. The Witt algebra from vector fields, exactly. That its
+  second cohomology is one-dimensional -- computed, on windows, with the
+  restriction step that a raw truncation needs and without which the answer is
+  wrong. That m and m^3 span the degree-zero cocycles, that m^2 and m^5 do not,
+  that the multiples of m are exactly the coboundaries, and therefore that the
+  "-m" in m^3 - m is forced by requiring L_-1, L_0, L_1 to be an uncentred
+  sl_2 while the 12 is a convention. Root systems, dual Coxeter numbers and
+  dim g for fifteen simple types from their Cartan matrices alone, agreeing with
+  the known values in every case, E8 included at h^v = 30, 240 roots, dim 248.
+  Langlands duals by transposition, with B_n <-> C_n and E8 self-dual. And the
+  central charge c(k) = k dim g/(k + h^v), tested against a fact it was not
+  built from: at level 1, simply laced, c = rank.
+
+  WHAT IT DOES NOT ESTABLISH -- AND THIS IS THE LARGER HALF. No W-algebra is
+  constructed here. Nothing above is the Feigin-Frenkel theorem; the theorem is
+  quoted, and what is computed is the DATA the theorem is stated in terms of --
+  which dual, which critical level, which central charge. The Sugawara operator
+  itself is not built, the centre of the affine vertex algebra at the critical
+  level is not exhibited, and the isomorphism is not checked in any case, not
+  even sl_2. That gap is not an oversight: a W-algebra is not a Lie algebra.
+  W_3's bracket closes only on the composite field :TT: - (3/10) d^2 T, so the
+  structure "constants" depend on the central charge and none of blocks [1]-[3]
+  extends to it for free. Deriving a W-algebra needs operator product expansions
+  and normal ordering, neither of which is in this corpus or in this script.
+  By WP-82's own admissibility bar -- a machine-checked core or it is a reading
+  list with a DOI on it -- Volume XV is NOT opened by this page. What the page
+  supplies is the floor under its seed, and an honest statement of the distance.
+  No priority is claimed: all of it is classical.
+
+======================================================================
+  2 CHECK(S) FAILED:
+    - no chapter names Sugawara
+    - and "W-algebra" reaches exactly one chapter: WP-82, the paper that named the gap

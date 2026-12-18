@@ -12,11 +12,20 @@ def url(i, depth): return "../" * depth + "o/" + slug(i) + ".html"
 LAB = {"ok": "ESTABLISHED", "part": "PARTIAL", "miss": "MISSING", "fail": "FAILED"}
 TITLE = {"source": "Source", "phat": "PHAT", "slu": "SLU", "lean": "Lean", "review": "Independent review"}
 
+BRAND = None   # optional site config (record_brand, brands, book_label); set by a caller to carry the shared record identity. Off by default.
+
+def _brand_bits(depth):
+    if not BRAND: return "", ""
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "site")); import present as PR
+    top = ""
+    if BRAND.get("record_brand"): top = '<div class="record-signature"><span>%s</span>%s</div>' % (E(BRAND.get("book_label", "")), PR.record_brand(BRAND))
+    return top, PR.brand_row(BRAND)
+
 def shell(title, body, depth, tree, extra=""):
-    r = "../" * depth; ban = '<div class="note red" style="margin:0"><b>RESTRICTED. Not for publication.</b></div>' if tree == "restricted" else ""
+    r = "../" * depth; btop, brow = _brand_bits(depth); ban = '<div class="note red" style="margin:0"><b>RESTRICTED. Not for publication.</b></div>' if tree == "restricted" else ""
     return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title>%s<link rel="stylesheet" href="%sassets/pa-verify.css"></head><body>'
-            '<nav class="pa"><a class="brand" href="%sindex.html">Corpus hub (%s)</a></nav>%s%s<footer class="pa">Generated deterministically by corpus/render.py. Gates are kept separate; a stored receipt is not a live run.</footer>%s</body></html>\n') % (
-        E(title), '<meta name="robots" content="noindex,nofollow">' if tree == "restricted" else "", r, r, tree, ban, body, extra)
+            '<nav class="pa"><a class="brand" href="%sindex.html">Corpus hub (%s)</a></nav>%s%s<footer class="pa">Generated deterministically by corpus/render.py. Gates are kept separate; a stored receipt is not a live run.%s</footer>%s</body></html>\n') % (
+        E(title), '<meta name="robots" content="noindex,nofollow">' if tree == "restricted" else "", r, r, tree, btop + ban, body, brow, extra)
 
 def public_view(C, o, vis, tree):
     """The record as published in this tree.  In the public tree restricted dependency ids are replaced by a count, and the content hash

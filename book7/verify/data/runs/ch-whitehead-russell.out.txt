@@ -1,0 +1,188 @@
+
+======================================================================
+  [1]  THE STROKE, AND THE FOUR DEFINITIONS BUILT ON IT
+======================================================================
+  PM's second edition replaces the two indefinables "not-p" and "p or q"
+  with Sheffer's single one, p|q, "p is incompatible with q", and defines:
+
+      ~p    = p|p           p v q = ~p|~q
+      p > q = p|~q          p . q = ~(p|q)
+
+      p     q     p|q     ~p      p>q     pvq     p.q    
+      False False True    True    True    False   False  
+      False True  True    True    True    True    False  
+      True  False True    False   False   True    False  
+      True  True  False   False   True    True    True   
+    PASS  all four definitions reproduce their truth tables, on all four rows
+
+======================================================================
+  [2]  FUNCTIONAL COMPLETENESS OF THE STROKE, BY CONSTRUCTION
+======================================================================
+  Build every expression in p, q reachable from the stroke, and collect the
+  truth function each one realises. Not asserted -- enumerated.
+
+      truth functions of two variables realised: 16 of 16
+      ~p       -> (p|p)
+      p . q    -> ((p|q)|(p|q))
+      p v q    -> ((p|p)|(q|q))
+      p > q    -> (p|(p|q))
+      p = q    -> ((p|q)|((p|p)|(q|q)))
+      false    -> ((p|(p|p))|(p|(p|p)))
+    PASS  every one of the 16 binary truth functions is expressible
+    PASS  and ~p is the shortest of them, p|p
+
+======================================================================
+  [3]  NICOD'S SINGLE PRIMITIVE PROPOSITION, EXHAUSTIVELY
+======================================================================
+  PM 2nd ed. reports that Nicod reduced the primitive propositions of the
+  propositional calculus to one. As printed in the Introduction:
+
+      {p|(q|r)} | [ {t|(t|t)} | {(s|q)|((p|s)|(p|s))} ]
+
+  A formula printed in the book, checked against itself over all 32 rows.
+
+      rows 32   true 32   false 0
+    PASS  it is a tautology
+
+======================================================================
+  [4]  THE RULE OF INFERENCE, AND *54.43
+======================================================================
+  PM: "If p, q, r are elementary propositions, given p and p|(q|r), we can
+  infer r." Checked for soundness over all eight rows.
+
+    PASS  no row makes both premises true and the conclusion false
+
+  *54.43, the proposition Vol I is famous for. For unit classes alpha and
+  beta:  alpha n beta = 0  .=.  alpha u beta in 2. In a finite universe:
+
+      universe of 2:  4 ordered pairs of unit classes, mismatches 0
+      universe of 3:  9 ordered pairs of unit classes, mismatches 0
+      universe of 4: 16 ordered pairs of unit classes, mismatches 0
+      universe of 5: 25 ordered pairs of unit classes, mismatches 0
+      universe of 6: 36 ordered pairs of unit classes, mismatches 0
+    PASS  no mismatch in any universe tested -- 1 + 1 = 2, in the only sense *54.43 claims
+
+======================================================================
+  [5]  CANTOR'S DIAGONAL, AND THE AUTHORS' OWN CAVEAT
+======================================================================
+  Russell's paradox in the form that survives: no map from a set onto its
+  power set. Enumerate EVERY map S -> 2^S and look for the diagonal set
+  D = {x : x not in f(x)} in the image.
+
+      n = 1:      2 maps, D outside the image in      2 of them
+      n = 2:     16 maps, D outside the image in     16 of them
+      n = 3:    512 maps, D outside the image in    512 of them
+      n = 4:  65536 maps, D outside the image in  65536 of them
+    PASS  D is outside the image of EVERY map tested -- exhaustive, not sampled
+
+  And the caveat is the authors'. The Introduction to the Second Edition
+  says of the Axiom of Reducibility that "it is not the sort of axiom with
+  which we can rest content", and records that without it
+  "Cantor's proof that 2^n > n breaks down unless n is finite".
+  Block [5] is entirely inside the case they say survives.
+    PASS  the exhaustion above is over finite n only -- which is what they said
+
+======================================================================
+  [6]  THE VICIOUS CIRCLE IN THIS REPOSITORY
+======================================================================
+  PM Introduction ch. II: no object may be defined in terms of a totality
+  that includes itself. tools/self_reference.py applies it to this repo by
+  asking, for each verify script, whether the SET IT COUNTS OVER contains
+  the script or its page. Not whether the script contains a word -- the
+  principle is about the range of a variable.
+
+      the ruler is in the tree at 654fb06 : False
+      rows of the FIRST column containing the ruler  : 0 of 12
+      rows of the SECOND column containing the ruler : 12 of 12
+    PASS  WP-82 is not in the tree at the commit its first column names
+    PASS  so no row of the first column counts the ruler
+    PASS  and every row of the second column did -- the paper prints all twelve of its own patterns
+
+  Two columns, two totalities, and a spurious +1 in every row of the
+  second. Stratifying the range -- excluding the ruler at both refs, which
+  changes nothing at 654fb06 -- gives rung 28: 2 -> 17, rung 33: 31 -> 56,
+  and an inversion of 3.3 : 1 rather than 3.0 : 1. The finding survives;
+  the numbers moved. book6/wp82-verify.py block [2] asserts both columns.
+
+======================================================================
+  [7]  THE CORPUS, COUNTED
+======================================================================
+    PASS  tools/corpus_count.py imported -- counts are entity-aware
+
+      pattern                      files   chapters
+      Lean                          1342       1221
+      incompleteness                  49         38
+      Godel                           37         31
+      paradox                         43         35
+      Cantor                          38         29
+      self-reference                  21         11
+      type theory                     13          8
+      dependent type                  11          5
+      diagonal argument               16         13
+      Russell                         20         11
+      Peano                            4          3
+      power set                        6          3
+      Whitehead                       19         10
+      Principia Mathematica            9          4
+      Frege                            5          3
+      theory of types                  5          1
+      vicious circle                   6          1
+      propositional calculus           3          0
+      definite description             3          0
+      logicism                         3          0
+      Sheffer                          7          2
+      axiom of reducibility            4          0
+    PASS  Lean is in 1342 files -- the corpus runs on a type theory
+    FAIL  no chapter but this one uses "theory of types"  -- ['book7/ch-cantor.html']
+    FAIL  no chapter but this one uses "vicious circle"  -- ['book7/ch-cantor.html']
+    PASS  no chapter but this one uses "propositional calculus"
+    PASS  no chapter but this one uses "definite description"
+    PASS  no chapter but this one uses "logicism"
+    FAIL  no chapter but this one uses "Sheffer"  -- ['book7/wp56-special-relativity.html', 'book7/wp57-causal-integration.html']
+    PASS  no chapter but this one uses "axiom of reducibility"
+
+     470-odd files stand on the theory of types and none had named it.
+     Written to FAIL when a second chapter picks any of those up.
+
+======================================================================
+  [8]  CONTROL
+======================================================================
+    PASS  the counter returns files rather than nothing
+    PASS  and none for a token no file writes down
+    PASS  the stroke is the stroke
+    PASS  nicod() was evaluated, not assumed
+
+======================================================================
+  [HONESTY]
+======================================================================
+
+  WHAT THIS ESTABLISHES. That the four stroke definitions of PM's second edition
+  reproduce their truth tables; that the stroke realises all sixteen binary
+  truth functions, by enumeration rather than by citation; that Nicod's single
+  primitive proposition, as printed in the Introduction, is a tautology on all
+  32 rows; that the rule of inference is sound on all eight; that *54.43 holds
+  in every finite universe tested; and that the diagonal set lies outside the
+  image of every one of the 65536 maps from a 4-element set to its power set.
+  And, in this repository: that WP-82 is absent from the tree at the commit its
+  first column names, present at the commit its second names, and matches all
+  twelve of its own patterns there -- so the second column counted the ruler
+  twelve times and the first counted it none. That is a vicious circle in PM's
+  sense, found by an instrument written from PM's rule, and fixed by PM's remedy.
+
+  WHAT IT DOES NOT ESTABLISH. Anything about the theory of types itself. No type
+  hierarchy is constructed, the Axiom of Reducibility is quoted and not examined,
+  and the ramified/simple distinction is not touched; the claim that Lean's
+  dependent type theory descends from this work is a historical reading, made in
+  the chapter and not checked here. Blocks [1]-[5] are exhaustions over finite
+  sets, which is evidence and not proof -- and block [5] is finite in exactly the
+  place the authors say matters, since they record that without the Axiom of
+  Reducibility Cantor's theorem "breaks down unless n is finite". Nothing here
+  addresses Godel, whose theorems are what the corpus's 47 "incompleteness"
+  files are mostly about, and which postdate this volume by two decades. No
+  priority is claimed: Principia Mathematica is 1910-1913.
+
+======================================================================
+  3 CHECK(S) FAILED:
+    - no chapter but this one uses "theory of types"
+    - no chapter but this one uses "vicious circle"
+    - no chapter but this one uses "Sheffer"

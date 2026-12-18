@@ -63,3 +63,13 @@ class T(unittest.TestCase):
                 if n not in seen: seen.add(n); st += C.objs[n]["depends"]
             self.assertEqual(set(C.closure(i)), seen)
 if __name__ == "__main__": unittest.main()
+
+class BrandOptIn(unittest.TestCase):
+    def test_brand_is_off_by_default_and_on_when_set(self):
+        import render
+        self.assertIsNone(render.BRAND); a = render.shell("t", "<p>x</p>", 0, "restricted"); self.assertNotIn("record-signature", a)
+        render.BRAND = {"book_label": "X", "record_brand": ["PHAT", "LƎ∀N", "SLU"], "brands": [{"key": "phat", "name": "PHAT LƎ∀N SLU", "is": "id"}]}
+        try:
+            b = render.shell("t", "<p>x</p>", 0, "restricted")
+            self.assertIn("PHAT LƎ∀N SLU", b); self.assertIn("RESTRICTED", b); self.assertIn('class="brands"', b)
+        finally: render.BRAND = None

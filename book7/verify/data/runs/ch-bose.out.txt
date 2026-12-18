@@ -1,0 +1,93 @@
+
+======================================================================
+  [1]  Two ways to count N quanta into g cells
+======================================================================
+     N  g   Bose C(N+g-1,N)   Boltzmann g^N
+     2  2                3               4
+     3  2                4               8
+     2  3                6               9
+     3  3               10              27
+     5  4               56            1024
+    PASS  N=2,g=2: Bose counts 3 arrangements, Boltzmann 4
+    PASS  Bose count never exceeds Boltzmann count, N,g <= 7
+    PASS  one quantum: the two agree (nothing to permute)
+
+======================================================================
+  [2]  Occupancy: the two statistics, evaluated
+======================================================================
+      x        BE 1/(e^x-1)      MB e^-x        ratio
+      0.1       9.508331945   0.904837418   10.5083
+      0.5       1.541494083   0.606530660    2.5415
+      1.0       0.581976707   0.367879441    1.5820
+      2.0       0.156517643   0.135335283    1.1565
+      5.0       0.006783655   0.006737947    1.0068
+     10.0       0.000045402   0.000045400    1.0000
+    PASS  x=10: the two statistics agree to 1e-4 (dilute limit)
+    PASS  x=0.1: BE occupancy exceeds MB by more than 9x (crowding)
+
+======================================================================
+  [3]  Planck vs Wien: indistinguishability is the ONLY difference
+======================================================================
+    Same prefactor 8*pi*h*nu^3/c^3 in both. Only the occupancy differs.
+      x      Planck f      Wien f      Planck/Wien
+      0.01     99.500833    0.990050     100.5008
+      0.10      9.508332    0.904837      10.5083
+      1.00      0.581977    0.367879       1.5820
+      3.00      0.052396    0.049787       1.0524
+     10.00      0.000045    0.000045       1.0000
+    PASS  x->0: Planck f ~ 1/x (diverges), which is Rayleigh-Jeans
+    PASS  x->0: Wien f -> 1 (bounded), so Wien cannot give Rayleigh-Jeans
+    PASS  x large: Planck -> Wien, so Wien is the dilute corner of Planck
+
+======================================================================
+  [4]  Both classical limits out of the one formula
+======================================================================
+    1/(e^x-1) - 1/x  at x = 1e-3, 1e-4, 1e-5:
+        x=1e-03   -0.49991667
+        x=1e-04   -0.49999167
+        x=1e-05   -0.49999820
+    PASS  low-frequency: 1/(e^x-1) = 1/x - 1/2 + O(x)  -> Rayleigh-Jeans
+    PASS  high-frequency: 1/(e^x-1) -> e^-x  -> Wien
+
+======================================================================
+  [5]  Stefan-Boltzmann, exactly: integral x^3/(e^x-1) = pi^4/15
+======================================================================
+    Gamma(4) = 3! = 6
+    zeta(4)  = 1/90 * pi^4
+    product  = 1/15 * pi^4
+    PASS  Gamma(4)*zeta(4) = pi^4/15 exactly (rational part)
+    PASS  sum 1/n^4 to 2e5 terms matches pi^4/90 to 1e-10
+    PASS  integral = pi^4/15 = 6.493939402
+    => u_total ~ T^4. The T^4 law is a consequence of the counting,
+       not an extra assumption.
+
+======================================================================
+  [6]  Wien displacement: the root of 3(1-e^-x) = x
+======================================================================
+    root x* = 2.8214393721
+    PASS  x* = 2.8214393721 (10 places)
+    PASS  residual |3(1-e^-x)-x| < 1e-12 at the root
+
+======================================================================
+  [7]  Condensation: zeta(3/2), Einstein's step past Bose
+======================================================================
+    partial sum to 4e6:            2.61137535
+    with analytic tail 2/sqrt(N):  2.61237535
+    accepted value:                2.61237534868...
+    PASS  zeta(3/2) = 2.6123753 (tail-corrected)
+    PASS  partial sum is below the limit, as it must be for positive terms
+    n * lambda^3 = zeta(3/2) is the condensation threshold. It is a
+    pure number out of the same counting -- no new physics put in.
+
+======================================================================
+  [8]  Control -- must report a DIFFERENCE, or the script measures nothing
+======================================================================
+    PASS  all 16 cases with N,g in [2,5] differ
+    PASS  N=3,g=3: 10 vs 27 -- not a small correction
+    (the next line is a deliberate false check, to prove FAIL is reachable)
+    FAIL  DELIBERATE: 1 == 2
+    -> FAIL path works; removed from the tally.
+
+======================================================================
+  all checks passed
+======================================================================

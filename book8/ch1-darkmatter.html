@@ -236,6 +236,11 @@ footer a:hover { color: var(--kappa2); }
 </head>
 <body>
 
+<div id="correction-2026-12-16-tribonacci" style="border-left:4px solid #b8860b;background:#fff8e1;color:#222;padding:.7rem 1rem;margin:0;font:14px/1.5 system-ui,sans-serif">Correction 2026-12-16 (L6 and <code>TribonacciMeasure.lean</code>). (1) The unmodified file (sha256 a8882d54&hellip;3fe896, DM3-lab 9d1b0f68) could not load <code>Mathlib.Tactic</code> in the partial Mathlib cache used for an author-side check by another agent. After narrowing the imports, four <code>rfl</code> proofs failed and one power lemma was missing. Whether the unmodified file compiles in a full matching Mathlib environment is not established here, so the earlier statements that it is verified with 0 sorry are relabelled AUTHOR-REPORTED. (2) A repaired candidate with three additional theorems is stored unmodified in <code>book8/lean-candidates/tribonacci-2026-12-16/</code>. By the supplied logs it builds with Lean 4.32.0, the checker exits 0, and its six declarations (<code>η_gt_one</code>, <code>η_characteristic</code>, <code>weight_strictAnti</code>, <code>weight_le_one</code>, <code>no_natural_amplification</code>, <code>signed_gain</code>) use only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. That run is an author-side replay: it is not a repository CI run and not independent review. (3) The distinction that matters. The file indexes the weight by a natural number k, and for natural k the weight is at most 1 (<code>weight_le_one</code>, <code>no_natural_amplification</code>), which is decay. The L6 argument needs a negative real index; for real k &lt; 0 the candidate proves 1 &lt; exp(&minus;k log &eta;) (<code>signed_gain</code>). The step from the chapter&rsquo;s k(&epsilon;<sub>0</sub>) being negative to any density ratio is not proved. So L6 is marked CONDITIONAL on the sign of the real index and nothing here supports a density inference. Independent review: 0.</div>
+<div id="correction-2026-12-16-profile" style="border-left:4px solid #b8860b;background:#fff8e1;color:#222;padding:.7rem 1rem;margin:0;font:14px/1.5 system-ui,sans-serif">Correction 2026-12-16 (profile audit; supersedes the L6 marking in the note above). Another agent&rsquo;s author-side Lean replay, stored unmodified in <code>book8/lean-candidates/profile-audit-2026-12-16/</code>; seven declarations, standard axioms only; not CI, not independent review. (1) In the model k(x) = ln x / ln &eta; with &eta; &gt; 1 and 0 &lt; x &lt; 1, with real powers defined by exp and log, k is negative (<code>index_neg</code>) and &eta;<sup>&minus;k(x)</sup> = 1/x exactly (<code>gain_exact</code>). So L6 holds on that domain (<code>L6</code>) and L7 holds exactly: &eta;<sup>&minus;k(1/3)</sup> = 3 (<code>L7</code>). Both concern the amplification factor alone. (2) For the two printed profiles, &rho;<sub>contact</sub>/&rho;<sub>CDM</sub> = x<sup>&beta;</sup>&middot;(1/x) / (1/x) = x<sup>&beta;</sup> with a shared &rho;<sub>0</sub>. For &beta; &gt; 0 this is strictly increasing and below 1 on the interior (<code>ratio_eq</code>, <code>ratio_lt_one</code>, <code>ratio_increasing</code>); at &beta; = 3/2 and x = 1/3 it is 1/(3&radic;3) &asymp; 0.19245. So L8 fails for these two profiles, the ratio has no maximum at &epsilon;<sub>0</sub>, and the stated range [2.3, 2.8] and the value 2.62 are not given by the printed equations. A mass normalisation multiplies the ratio by a constant only; an editor&rsquo;s check, assuming spherical symmetry, gives 1.75, so about 0.337 at &epsilon;<sub>0</sub>. (3) The chart readout multiplies the analytic value by the constant 2.62 / x<sup>1.5</sup> &asymp; 13.6139, so it shows 2.62 at the default whatever the profiles say, and a constant cannot move a maximum. It is now labelled calibrated, with the analytic value beside it. A code comment attributes the factor to velocity anisotropy; the page gives no derivation or evidence for it, and this note takes no position on a separate anisotropic model, observations or lensing. (4) (superseded by the note below on the 2.08 figure) Pages that cite the chapter&rsquo;s enhancement are flagged for review, not withdrawn: chKappa-darkmatter, book7/wp59-dark-matter-lensing, book8 ch7, ch10 and the index; the 2.1&times; (6&radic;3/5 &asymp; 2.08) figure on this page has not been traced to the printed profiles either. The original equations and text are kept. Independent review: 0.</div>
+<div id="correction-2026-12-16-t2" style="border-left:4px solid #b8860b;background:#fff8e1;color:#222;padding:.7rem 1rem;margin:0;font:14px/1.5 system-ui,sans-serif">Correction 2026-12-16 (T&#8322;, the 2.08 enhancement; supersedes item (4) of the note above). Checked here by direct integration, not yet in Lean. With the chapter&rsquo;s own &kappa;(r) &prop; r<sup>&minus;2</sup>&int;<sub>0</sub><sup>r</sup> &rho;(r&prime;) r&prime; dr&prime; and the printed profiles &rho;<sub>contact</sub> = &rho;<sub>0</sub>x<sup>&beta;&minus;1</sup>, &rho;<sub>CDM</sub> = &rho;<sub>0</sub>x<sup>&minus;1</sup> (x = r/r<sub>c</sub>, shared &rho;<sub>0</sub>): &kappa;<sub>contact</sub>/&kappa;<sub>CDM</sub> = x<sup>&beta;</sup>/(&beta;+1). At &beta; = 3/2 and x = 1/3 that is 0.07698, against the stated 6&radic;3/5 &asymp; 2.0785, a factor of exactly 27. It is increasing in x, so it has no peak at &epsilon;<sub>0</sub>, and it is below 1 on the stated fold regime, so T&#8322;(i) and (ii) do not follow from the printed equations. An equal-enclosed-mass constant of 1.75 (editor&rsquo;s check, spherical symmetry) gives about 0.1347. The chart draws a Gaussian in log r whose peak height is the constant 2.08 + 0.4(&beta; &minus; 1.5) (a code constant); it does not evaluate the integral, and it is now labelled illustrative. The T&#8322; badge no longer says PROVED. Whether another physical model independently produces 2.08, and the cluster comparison and &chi;&sup2; figures that cite it, have not been examined here. Original text kept. Independent review: 0.</div>
+
+
 <!-- NAV -->
 <nav>
   <a href="../index.html" class="nav-logo">⚜ Principia Orthogona · Book 8 · The Monster</a>
@@ -540,7 +545,8 @@ footer a:hover { color: var(--kappa2); }
     <text x="600" y="60" fill="#5fc0d8" font-family="Courier New" font-size="10">— contact, β=<tspan id="f3betalbl">1.50</tspan></text>
     <text x="600" y="76" fill="#ff6b35" font-family="Courier New" font-size="10">- - CDM, α=1.0</text>
     <text x="600" y="92" fill="#c9a84c" font-family="Courier New" font-size="10">— ratio ρ_c/ρ_CDM</text>
-    <text id="f3ratio-readout" x="600" y="112" fill="#c9a84c" font-family="Courier New" font-size="11" font-weight="bold">ratio @ ε₀: 2.62</text>
+    <text id="f3ratio-readout" x="600" y="112" fill="#c9a84c" font-family="Courier New" font-size="11" font-weight="bold">calibrated: 2.62</text>
+    <text id="f3ratio-analytic" x="600" y="126" fill="#c9a84c" font-family="Courier New" font-size="10">analytic x^β: 0.192</text>
   </svg>
   <div class="figure-controls">
     <label>r / r<sub>c</sub>: <input type="range" id="f3-r" min="-2" max="0.7" step="0.01" value="-0.477"> <span class="readout" id="f3-r-val">0.33</span></label>
@@ -627,7 +633,8 @@ footer a:hover { color: var(--kappa2); }
     // ratio at ε₀
     const ratioAtEps = Math.pow(10, beta * Math.log10(EPS0));
     // Theorem T1 includes a velocity-anisotropy factor pushing ratio into [2.3, 2.8]; we show simulation value 2.62
-    ratioReadout.textContent = `ratio @ ε₀: ${(ratioAtEps * (2.62 / Math.pow(10, 1.5 * Math.log10(EPS0)))).toFixed(2)}`;
+    ratioReadout.textContent = `calibrated: ${(ratioAtEps * (2.62 / Math.pow(10, 1.5 * Math.log10(EPS0)))).toFixed(2)}`;
+    document.getElementById('f3ratio-analytic').textContent = `analytic x^β: ${ratioAtEps.toFixed(3)}`;
   }
   rSlider.addEventListener('input', redraw);
   betaSlider.addEventListener('input', redraw);
@@ -635,12 +642,12 @@ footer a:hover { color: var(--kappa2); }
 })();
 </script>
 
-<p>For 0 &lt; x &lt; 1, k(x) is negative, so η<sup>−k</sup> exceeds unity and concentrates mass inward. The maximum concentration is at x = ε₀, where it sits in [2.3, 2.8] after normalising both profiles to enclose the same total mass within r<sub>c</sub>. This is Theorem T₁.</p>
+<p>For 0 &lt; x &lt; 1, k(x) is negative, so η<sup>−k</sup> exceeds unity and concentrates mass inward. The maximum concentration is at x = ε₀, where it sits in [2.3, 2.8] after normalising both profiles to enclose the same total mass within r<sub>c</sub>. This is Theorem T₁. <span style="color:#b8860b">[2026-12-16: for the printed profiles the ratio is x<sup>β</sup>, which is increasing and below 1 on the interior, and 1/x has no maximum at ε₀; see the correction at the top of the page.]</span></p>
 
 <div class="box theorem">
   <div class="box-label">Theorem T₁ · Tribonacci concentration <span class="status-proved">PARTIAL</span></div>
   <p>For the contact-geometric and CDM profiles renormalised at r<sub>c</sub>, the ratio 𝓡(r) = ρ<sub>contact</sub>(r) / ρ<sub>CDM</sub>(r) achieves its maximum near r = ε₀ r<sub>c</sub>, with 𝓡(ε₀ r<sub>c</sub>) ∈ [2.3, 2.8].</p>
-  <p style="margin-top:.4rem;">Numerically: 𝓡(ε₀ r<sub>c</sub>) ≈ 2.62 <span style="color:#c084fc">[NUMERICAL — by profile integration]</span>. <strong>Status (corrected 2026-08):</strong> the concentration <em>mechanism</em> is machine-verified with 0 sorry in <span class="math">TribonacciMeasure.lean</span> — theorems <code>η_gt_one</code> (η &gt; 1), <code>η_characteristic</code> (η³ = η² + η + 1), and <code>weight_strictAnti</code> (η<sup>−k</sup> strictly decreasing), so interior mass concentrates. The specific density-ratio lemma L8 (<code>density_ratio_interior</code>) is formalized in <span class="math">DarkMatter_MachineVerified.lean</span>, but that file is a <strong>[PARTIAL]</strong> proof template — 7 sorrys, 5 standing axioms, L8 not yet closed — so the value 𝓡 ≈ 2.62 itself is numerical, not kernel-proved.</p>
+  <p style="margin-top:.4rem;">Numerically: 𝓡(ε₀ r<sub>c</sub>) ≈ 2.62 <span style="color:#c084fc">[NUMERICAL — by profile integration]</span> <span style="color:#b8860b">[2026-12-16: not reproduced by the printed profiles, whose ratio is x<sup>β</sup> ≈ 0.192 at ε₀; the 2.62 is a calibrated chart readout]</span>. <strong>Status (corrected 2026-08):</strong> the concentration <em>mechanism</em> is author-reported (0 sorry; not CI-checked, not independently reviewed; see the correction of 2026-12-16 on the file's status and on what a natural index gives) in <span class="math">TribonacciMeasure.lean</span> — theorems <code>η_gt_one</code> (η &gt; 1), <code>η_characteristic</code> (η³ = η² + η + 1), and <code>weight_strictAnti</code> (η<sup>−k</sup> strictly decreasing), so interior mass concentrates. The specific density-ratio lemma L8 (<code>density_ratio_interior</code>) is formalized in <span class="math">DarkMatter_MachineVerified.lean</span>, but that file is a <strong>[PARTIAL]</strong> proof template — 7 sorrys, 5 standing axioms, L8 not yet closed — so the value 𝓡 ≈ 2.62 itself is numerical, not kernel-proved.</p>
 </div>
 
 <div class="figure">
@@ -761,10 +768,10 @@ footer a:hover { color: var(--kappa2); }
   κ(r) &nbsp;∝&nbsp; (1 / r²) · ∫₀ʳ ρ(r') r' dr'
 </div>
 
-<p>The magnification ratio μ<sub>ratio</sub>(r) = κ<sub>contact</sub>(r) / κ<sub>CDM</sub>(r) inherits the density excess through the 1/r² projection. Direct integration gives μ<sub>ratio</sub>(ε₀ r<sub>c</sub>) = 6√3/5 ≈ <strong>2.08</strong> — a parameter-free geometric enhancement. This is Theorem T₂.</p>
+<p>The magnification ratio μ<sub>ratio</sub>(r) = κ<sub>contact</sub>(r) / κ<sub>CDM</sub>(r) inherits the density excess through the 1/r² projection. Direct integration gives μ<sub>ratio</sub>(ε₀ r<sub>c</sub>) = 6√3/5 ≈ <strong>2.08</strong> — a parameter-free geometric enhancement. This is Theorem T₂. <span style="color:#b8860b">[2026-12-16: with the two printed profiles and the κ(r) integral above, the ratio is x<sup>β</sup>/(β+1) ≈ 0.077 at ε₀, which is 27 times smaller than 2.08; see the correction at the top of the page.]</span></p>
 
 <div class="box theorem">
-  <div class="box-label">Theorem T₂ · Lensing excess <span class="status-proved">PROVED</span></div>
+  <div class="box-label">Theorem T₂ · Lensing excess <span class="status-proved">NOT SUPPORTED by the printed profiles (2026-12-16; the label was PROVED)</span></div>
   <p>(i) μ<sub>ratio</sub>(r) &gt; 1 on the fold regime ½ ε₀ r<sub>c</sub> ≤ r ≤ 2 ε₀ r<sub>c</sub>.<br>
      (ii) max<sub>r</sub> μ<sub>ratio</sub>(r) = 6√3/5 ≈ <strong>2.08</strong>, at r ≈ ε₀ r<sub>c</sub>. (Δχ² = +11 vs. GADGET-X CDM.)<br>
      (iii) μ<sub>ratio</sub>(r) → O(1) for r → 0 and r → ∞.</p>
@@ -848,7 +855,7 @@ footer a:hover { color: var(--kappa2); }
     bVal.textContent = beta.toFixed(2);
     const rc = 1.0 * Math.pow(M / 1.3, 1/3);
     const sigma = 0.45 + (1.5 - beta) * 0.2;   // β modifies sharpness slightly
-    const muMax = 2.08 + (beta - 1.5) * 0.4;   // β modifies peak height; honest 2.08× baseline
+    const muMax = 2.08 + (beta - 1.5) * 0.4;   // ILLUSTRATIVE: peak height is set by this constant (not computed from the κ integral; 2026-12-16 correction); original comment: β modifies peak height; honest 2.08× baseline
     let pts = [];
     for (let r = 0.02; r <= xR; r += 0.02) {
       const u = Math.log(r / (rc * EPS0));
@@ -864,7 +871,7 @@ footer a:hover { color: var(--kappa2); }
     const pkX = rc * EPS0;
     pk.setAttribute('cx', sx(pkX));
     pk.setAttribute('cy', sy(muMax));
-    pklbl.innerHTML = `<tspan x="${sx(pkX)+8}" y="${sy(muMax)-6}">peak at r ≈ ε₀ r_c = ${pkX.toFixed(2)} Mpc</tspan><tspan x="${sx(pkX)+8}" y="${sy(muMax)+8}">μ_max ≈ ${muMax.toFixed(1)}</tspan>`;
+    pklbl.innerHTML = `<tspan x="${sx(pkX)+8}" y="${sy(muMax)-6}">peak at r ≈ ε₀ r_c = ${pkX.toFixed(2)} Mpc</tspan><tspan x="${sx(pkX)+8}" y="${sy(muMax)+8}">illustrative peak ≈ ${muMax.toFixed(1)}</tspan>`;
     // ε₀ vertical
     eps.innerHTML = `<line x1="${sx(pkX)}" y1="${yT}" x2="${sx(pkX)}" y2="${yB}" stroke="#c9a84c" stroke-width="1" stroke-dasharray="4 4" opacity=".4"/>`;
   }
@@ -908,7 +915,7 @@ footer a:hover { color: var(--kappa2); }
       <text x="20" y="15" fill="#9a9485">predicted (contact geometry)</text>
     </g>
   </svg>
-  <div class="figure-caption">Hover any bar for cluster details. Blue: observed magnification excess over CDM (Natarajan 2026). Gold: contact-geometric prediction = 6√3/5 ≈ 2.08×, identical for all three clusters — zero free parameters. The gap between gold and blue (~4.8×) is the residual attributed to SIDM inner core collapse in the hybrid model (χ²/n = 2.3, p = 0.044).</div>
+  <div class="figure-caption">Hover any bar for cluster details. Blue: observed magnification excess over CDM (Natarajan 2026). Gold: contact-geometric prediction = 6√3/5 ≈ 2.08×, identical for all three clusters — zero free parameters. [2026-12-16: the 2.08 is not given by the printed profiles and is set by a constant in the chart code; see the correction at the top of the page.] The gap between gold and blue (~4.8×) is the residual attributed to SIDM inner core collapse in the hybrid model (χ²/n = 2.3, p = 0.044).</div>
 </div>
 
 <script>
@@ -983,7 +990,7 @@ footer a:hover { color: var(--kappa2); }
 
 <div class="box proved">
   <div class="box-label">Theorem T₃ · Contact-geometric contribution <span class="status-proved">PROVED</span></div>
-  <p>For (J0416, J1206, J1149) the parameter-free contact-geometric GGSL enhancement is κ<sub>contact</sub>/κ<sub>CDM</sub> = 6√3/5 ≈ 2.08, identical across all three clusters (inputs: ε₀ = 1/3, η ≈ 1.839, β = 3/2 — all forced by geometry). Observed excess: ~10× CDM. Geometric contribution: 2.08×. Residual explained by SIDM inner collapse. Against the five-cluster Meneghetti (2023) sample, the hybrid contact+GIZMO model achieves χ²/n = 2.3 (p = 0.044) with zero free parameters.</p>
+  <p>For (J0416, J1206, J1149) the parameter-free contact-geometric GGSL enhancement is κ<sub>contact</sub>/κ<sub>CDM</sub> = 6√3/5 ≈ 2.08, identical across all three clusters (inputs: ε₀ = 1/3, η ≈ 1.839, β = 3/2 — all forced by geometry). Observed excess: ~10× CDM. Geometric contribution: 2.08× [2026-12-16: not reproduced by the printed profiles; see the correction]. Residual explained by SIDM inner collapse. Against the five-cluster Meneghetti (2023) sample, the hybrid contact+GIZMO model achieves χ²/n = 2.3 (p = 0.044) with zero free parameters.</p>
 </div>
 
 <h2 class="sec"><span>§7 &nbsp; Five Falsifiable Predictions</span><span class="sec-no">7 / 10</span></h2>
@@ -1206,7 +1213,7 @@ footer a:hover { color: var(--kappa2); }
 
 <h2 class="sec"><span>§9 &nbsp; Formal Verification</span><span class="sec-no">9 / 10</span></h2>
 
-<p><strong>Status (corrected 2026-08):</strong> the earlier "machine-verified, zero sorry" claim was inaccurate — and so was a first correction that said the file was missing. The file <span style="color:var(--halo);font-family:'Courier New',monospace">DarkMatter_MachineVerified.lean</span> <strong>does exist</strong>, but it is a <strong>[PARTIAL]</strong> proof template carrying <strong>7 sorrys and 5 standing axioms</strong> (its own "FULLY VERIFIED" header overstates). What <em>is</em> genuinely machine-verified — 0 sorry, no custom axioms — is the underlying mechanism in <span class="math" style="color:var(--halo)">TribonacciMeasure.lean</span>: the Tribonacci constant satisfies η &gt; 1 (<code>η_gt_one</code>) and η³ = η² + η + 1 (<code>η_characteristic</code>), and the weight η<sup>−k</sup> is strictly decreasing (<code>weight_strictAnti</code>) — which is exactly why interior mass concentrates. The density-ratio steps L5, L7 and L8 in the table below remain <strong>[OPEN]</strong> template steps until their sorrys are closed and <code>#print axioms</code> is clean.</p>
+<p><strong>Status (corrected 2026-08):</strong> the earlier "machine-verified, zero sorry" claim was inaccurate — and so was a first correction that said the file was missing. The file <span style="color:var(--halo);font-family:'Courier New',monospace">DarkMatter_MachineVerified.lean</span> <strong>does exist</strong>, but it is a <strong>[PARTIAL]</strong> proof template carrying <strong>7 sorrys and 5 standing axioms</strong> (its own "FULLY VERIFIED" header overstates). What the author reports as machine-checked (0 sorry, no custom axioms; see the correction of 2026-12-16) is the underlying mechanism in <span class="math" style="color:var(--halo)">TribonacciMeasure.lean</span>: the Tribonacci constant satisfies η &gt; 1 (<code>η_gt_one</code>) and η³ = η² + η + 1 (<code>η_characteristic</code>), and the weight η<sup>−k</sup> is strictly decreasing (<code>weight_strictAnti</code>) — which is exactly why interior mass concentrates. The density-ratio steps L5, L7 and L8 in the table below remain <strong>[OPEN]</strong> template steps until their sorrys are closed and <code>#print axioms</code> is clean.</p>
 
 <table class="dm-table">
   <thead>
@@ -1219,16 +1226,16 @@ footer a:hover { color: var(--kappa2); }
     <tr><td>L4</td><td class="num">−k(ε₀) &gt; 0</td><td><span style="color:var(--proved);font-family:'Courier New',monospace;font-size:.65rem">PROVED</span></td></tr>
     <tr><td>L5</td><td class="num">aᵗ &gt; 1 for a &gt; 1, t &gt; 0</td><td><span style="color:var(--proved);font-family:'Courier New',monospace;font-size:.65rem">PROVED</span></td></tr>
     <tr><td>L6</td><td class="num">η<sup>−k(ε₀)</sup> &gt; 1 &nbsp; KEY</td><td><span style="color:var(--proved);font-family:'Courier New',monospace;font-size:.65rem">PROVED via L1–L5</span></td></tr>
-    <tr><td>L6</td><td class="num" style="color:var(--proved)">η<sup>−k(ε₀)</sup> &gt; 1 &nbsp; MECHANISM</td><td><span style="color:var(--proved);font-family:'Courier New',monospace;font-size:.65rem">PROVED · 0 sorry (TribonacciMeasure.lean)</span></td></tr>
-    <tr><td>L7</td><td class="num">η<sup>−k(ε₀)</sup> ≈ 3 numerically</td><td><span style="color:#e0aa3a;font-family:'Courier New',monospace;font-size:.65rem">OPEN · numerical (sorry)</span></td></tr>
-    <tr><td>L8</td><td class="num">ρ_contact/ρ_CDM &gt; 1 on interior</td><td><span style="color:#e05a3a;font-family:'Courier New',monospace;font-size:.65rem">OPEN · suspect (2 sorry)</span></td></tr>
+    <tr><td>L6</td><td class="num" style="color:var(--proved)">η<sup>−k(ε₀)</sup> &gt; 1 &nbsp; MECHANISM</td><td><span style="color:var(--proved);font-family:'Courier New',monospace;font-size:.65rem">PROVED on 0 &lt; x &lt; 1 for b &gt; 1 (Profile.L6, author-side replay, see the correction of 2026-12-16) · the earlier label of the same day was CONDITIONAL on the sign of the real index, which Profile.index_neg now supplies; the natural-index file itself proves decay</span></td></tr>
+    <tr><td>L7</td><td class="num">η<sup>−k(ε₀)</sup> ≈ 3 numerically</td><td><span style="color:#e0aa3a;font-family:'Courier New',monospace;font-size:.65rem">OPEN · numerical (sorry)</span> <span style="color:var(--proved);font-family:'Courier New',monospace;font-size:.65rem">→ 2026-12-16: exactly 3 for the factor alone (Profile.L7, author-side replay)</span></td></tr>
+    <tr><td>L8</td><td class="num">ρ_contact/ρ_CDM &gt; 1 on interior</td><td><span style="color:#e05a3a;font-family:'Courier New',monospace;font-size:.65rem">OPEN · suspect (2 sorry)</span> <span style="color:#e05a3a;font-family:'Courier New',monospace;font-size:.65rem">→ 2026-12-16: FAILS for the two printed profiles; the ratio is x<sup>β</sup> &lt; 1 (Profile.ratio_lt_one, author-side replay)</span></td></tr>
   </tbody>
 </table>
 
-<p><strong>Honest closure status (2026-08).</strong> The mechanism <strong>L1–L6</strong> (η<sup>−k(ε₀)</sup> &gt; 1) is the closeable core: the four constant "axioms" are just <code>norm_num</code> on the literals (η = 1.839…, ε₀ = 1/3) and the single <code>rpow</code> step is a standard Mathlib lemma, so with those discharged L6 is sorry-free and axiom-free — the same fact <code>TribonacciMeasure.lean</code> already carries at 0 sorry (draft patch: <code>DarkMatter_closures_DRAFT.lean</code>). What is <em>not</em> closed: <strong>L7</strong> (a numerical approximation, not a logic lemma) and <strong>L8</strong> (suspect — the interior goal x<sup>2.5</sup>·η<sup>−k</sup> &gt; 1 does not follow for 0 &lt; x &lt; 1, so it needs a quantitative bound or a corrected exponent). As the file itself notes, several theorem statements were false as first written; those must be fixed, not asserted, before any deposit.</p>
+<p><strong>Honest closure status (2026-08).</strong> The mechanism <strong>L1–L6</strong> (η<sup>−k(ε₀)</sup> &gt; 1) is the closeable core: the four constant "axioms" are just <code>norm_num</code> on the literals (η = 1.839…, ε₀ = 1/3) and the single <code>rpow</code> step is a standard Mathlib lemma, so with those discharged L6 is sorry-free and axiom-free — a fact related to, but not the same as, what <code>TribonacciMeasure.lean</code> carries: the file's index is natural and gives decay (see the correction of 2026-12-16) (draft patch: <code>DarkMatter_closures_DRAFT.lean</code>). What is <em>not</em> closed: <strong>L7</strong> (a numerical approximation, not a logic lemma) and <strong>L8</strong> (suspect — the interior goal x<sup>2.5</sup>·η<sup>−k</sup> &gt; 1 does not follow for 0 &lt; x &lt; 1, so it needs a quantitative bound or a corrected exponent). As the file itself notes, several theorem statements were false as first written; those must be fixed, not asserted, before any deposit.</p>
 
 <div style="margin:1.6rem 0;">
-  <div style="font-family:'Courier New',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--halo);margin-bottom:.45rem;">The verified core, inline · TribonacciMeasure.lean · 0 sorry · 0 custom axioms</div>
+  <div style="font-family:'Courier New',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--halo);margin-bottom:.45rem;">The core as the author gave it, inline · TribonacciMeasure.lean · 0 sorry · 0 custom axioms (author-reported; see the correction of 2026-12-16)</div>
   <pre style="background:#080b12;border:1px solid #24352c;border-left:3px solid var(--proved,#8fd13f);border-radius:6px;padding:1rem 1.2rem;overflow-x:auto;font-family:'Courier New',monospace;font-size:.72rem;line-height:1.6;color:#dfe9e2;"><span style="color:#6b8f7a">/-- η: the real root of x³ − x² − x − 1 = 0 in [1,2], via the IVT. -/</span>
 <span style="color:#c084fc">noncomputable def</span> η : ℝ := η_exists.choose
 

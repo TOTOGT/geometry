@@ -154,7 +154,7 @@ def shell(cfg, title, body, depth, active="", extra_head=""):
     r = "../" * depth
     kv = cfg["katex"]
     links = [(n, ("../" * depth + h) if not h.startswith("http") else h) for n, h in cfg["nav"]]
-    tabs = [("lib", "library.html", "Mathematics"), ("exp", "experiments.html", "Experiments"), ("formal", "formal.html", "Formal proofs"), ("phat", "phat.html", "PHAT"), ("ev", "evidence.html", "Evidence"), ("rep", "reproduce.html", "Reproduce")]
+    tabs = [tuple(t) for t in cfg["tabs"]] if cfg.get("tabs") else [("lib", "library.html", "Mathematics"), ("exp", "experiments.html", "Experiments"), ("formal", "formal.html", "Formal proofs"), ("phat", "phat.html", "PHAT"), ("ev", "evidence.html", "Evidence"), ("rep", "reproduce.html", "Reproduce")]
     nav = '<nav class="pa" aria-label="Principia Orthogona"><a class="brand" href="%s">Principia Orthogona</a><a class="book" href="%sindex.html">%s</a><div class="links">%s</div></nav>' % (
         E(links[0][1]), r, E(cfg["book_label"]), "".join('<a href="%s"%s>%s</a>' % (E(r + p), ' aria-current="page"' if k == active else "", n) for k, p, n in tabs))
     if cfg.get("record_brand"):

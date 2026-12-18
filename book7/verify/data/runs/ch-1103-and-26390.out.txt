@@ -1,0 +1,212 @@
+
+==============================================================================
+0. THE MODULUS AT N = 58 -- and the trap this corpus has already paid for
+==============================================================================
+  q = e^(-pi sqrt58) = 4.0664857815931e-11
+  k_58              = 0.0000255076013149656457561226
+  alpha_58 = k^2    = 6.50637724843237140512394e-10
+  [SHOWN] K'/K = sqrt(58)  (confirms k vs alpha not swapped)    |diff| = 1.839e-313
+
+==============================================================================
+1. THE UNIT -- eps = (5 + sqrt29)/2, and its cube and sixth power
+==============================================================================
+  eps^3 = 70 + 13 sqrt29 :  norm = 70^2 - 13^2*29 = -1
+  eps^6 = 9801 + 1820 sqrt29 : norm = 9801^2 - 1820^2*29 = 1
+  [SHOWN] eps^3 = 70 + 13 sqrt29                                |diff| = 3.238e-319
+  [SHOWN] eps^6 = 9801 + 1820 sqrt29                            |diff| = 1.243e-316
+        eps^6 has norm +1, so eps^-6 = 9801 - 1820 sqrt29 and
+        eps^6 + eps^-6 = 19602 = 2 * 9801  -- 9801 is HALF A TRACE.
+  [SHOWN] eps^6 + eps^-6 = 19602                                |diff| = 1.243e-316
+
+==============================================================================
+2. 9801 IS A CLASS INVARIANT -- g_58^12 = eps^6
+==============================================================================
+  g_58^12 = 19601.999948984797336876293
+  eps^6   = 19601.999948984797336876293
+  [SHOWN] g_58^12 = eps^6                                       |diff| = 3.73e-316
+        This is the whole reason 9801 appears. Cross-ref:
+        book4/ch-modular-equations-and-pi.html (g_58^12 and its 5 ppm near-miss)
+        book4/ch-euclidean-algorithm.html      (eps^6 = 9801 + 1820 sqrt29)
+
+==============================================================================
+3. 396 IS A COSTUME -- 396^4 = 256 * 9801^2, in integers
+==============================================================================
+  396^4        = 24591257856
+  256 * 9801^2 = 24591257856
+  equal: True   (396 = 4*99 and 9801 = 99^2, so this is 4^4 * 99^4)
+
+  And 256 is not a new number either. The standard factorial identity
+      (4n)!/(n!)^4 = 256^n * (1/4)_n (1/2)_n (3/4)_n / (n!)^3
+  puts a 256^n in the numerator. It cancels the 256 in 396^4.
+  (4n)!/(n!)^4 = 256^n (1/4)_n(1/2)_n(3/4)_n/(n!)^3 verified exactly, n = 0..6
+
+  So the series' argument is 256/396^4 = 1/9801^2 :
+  [SHOWN] 256 / 396^4 = 1 / 9801^2                              |diff| = 0.0
+        The series is a series in 1/9801^2. Every 396 on the page is
+        4 * 99 wearing a fourth power.
+
+==============================================================================
+4. THE SERIES ITSELF -- does it hold?
+==============================================================================
+  [SHOWN] Ramanujan's series, 45 terms                          |diff| = 6.324e-322
+  F = SUM c_n x^n   = 1.0000000009759565876220399
+  D = SUM n c_n x^n = 9.7595659178918921417993206e-10
+
+==============================================================================
+5. WHY IT IS FAST -- and it is the same fact as 9801
+==============================================================================
+  each term shrinks by 256 x = 1/9801^2, so digits per term = 2 log10(9801)
+  = 7.98254077839
+  measured log10(term1/term2) = 8.36959144463
+  It is short of the asymptotic rate because c_{n+1}/c_n reaches 256
+  only in the limit; at n = 1 it is 105. The rate is approached from
+  below, so 7.98 is a ceiling the series climbs toward, not a promise
+  about its first terms.
+  [SHOWN] digits/term = 2 log10(9801)                           |diff| = 2.778e-6
+
+  9801 is large because eps^6 is large; eps^6 is large because eps is
+  the fundamental unit of a field with a large regulator. The series
+  converges fast for an arithmetic reason, not a lucky one.
+
+==============================================================================
+6. 26390 -- the n-coefficient is sqrt58 tanh(6 log eps)
+==============================================================================
+  26390 = 29*1820/2 = 26390      13*29*70 = 26390
+  1820 is the sqrt29-part of eps^6; 13 and 70 are the parts of eps^3.
+
+  Stated so that it is an identity and not a coincidence: the whole
+  n-coefficient of the series, prefactor included, is
+
+      2 sqrt2 * 26390 / 9801  =  sqrt58 * tanh(6 log eps)
+
+  [SHOWN] 2 sqrt2 * 26390/9801 = sqrt58 tanh(6 log eps)         |diff| = 0.0
+  B       = 7.615773066223034045072250879
+  sqrt58  = 7.615773105863908285661411027
+  B/sqrt58 - 1 = -5.2051018e-9   (this is -2/(eps^12 + 1), exactly)
+  [SHOWN] B/sqrt58 = 1 - 2/(eps^12 + 1)                         |diff| = 0.0
+
+==============================================================================
+7. 1103 -- forced, not fitted
+==============================================================================
+  Write the identity as  a*F + b*D = T,  T = 9801/(2 sqrt2 pi).
+  T = 1103.0000268319745734638134
+  T - 1103 = 2.683197457e-5
+
+  D = 9.759565918e-10, so |b*D| < 1/2 for every integer b with
+  |b| < 512317867.6  --  that is |b| < 5*10^8.
+  For any such b, a = (T - b*D)/F is within 1/2 of T, and T is within
+  3*10^-5 of the integer 1103. So a = 1103 or a is not an integer.
+
+      b =   -500000000  ->  a = 1103.4880040509
+      b =       -26390  ->  a = 1103.000051511
+      b =           -1  ->  a = 1103.0000257565
+      b =            0  ->  a = 1103.0000257555
+      b =            1  ->  a = 1103.0000257545
+      b =        26390  ->  a = 1103.0
+      b =    500000000  ->  a = 1102.5120474601
+  [SHOWN] worst deviation of a from 1103 over that range = 0.4880040509
+        which is below 1/2 -- with no margin to spare at the ends.
+
+  With a = 1103 fixed, b is then determined outright:
+      b = (T - 1103 F)/D = 26390.0
+  [SHOWN] b forced by a = 1103 is 26390                         |diff| = 2.128e-309
+
+  UNIQUENESS, and its exact scope. The argument above needs no
+  irrationality and no theory: it is the bound |b*D| < 1/2 and nothing
+  else. So what is proved is BOUNDED uniqueness --
+
+      (1103, 26390) is the only integer pair with |b| <= 5*10^8.
+
+  Unbounded uniqueness would follow from F/D being irrational, since
+  two solutions force (a-a')F + (b-b')D = 0. This script cannot say
+  that. Its F and D are 45-term truncations, hence rational by
+  construction, so a rationality test on them tests the truncation and
+  not the series. What the test below does establish is that no
+  rational of small height sits at F/D, which is the only thing a
+  bounded search could have collided with:
+      F/D = 1024635736.249999992172
+      pslq(F/D, 1), coefficients < 10^14, 250 places -> None
+  Note F/D is 1024635736.25 to eight decimals and is NOT that number;
+  it misses by 8*10^-9. Reading the printed digits would have gone
+  wrong here, which is the reason the test is run and not eyeballed.
+
+==============================================================================
+8. 1103 INSIDE THE ELLIPTIC ALPHA FUNCTION
+==============================================================================
+  alpha(58) = E'/K - pi/(4K^2) = 0.3183098885577931049165714090782321
+  It is algebraic. Its expression on the basis {1, sqrt29, sqrt2, sqrt58}
+  of Q(sqrt2, sqrt29) is unique, and it is:
+
+      alpha(58) = 8824 sqrt2 eps^6 + sqrt58 - 122306883 - 22711818 sqrt29
+
+  [SHOWN] alpha(58) closed form                                 |diff| = 1.597e-312
+  and  8824 = 8 * 1103, with 1103 prime -- so that factorisation is
+  forced, not chosen. Equivalently, on the basis the sqrt2-block is
+      8824*9801 = 86484024   and   8824*1820 + 1 = 16059681
+  1103 is therefore not a stranger to 9801 and 26390. All three live in
+  the same object: the unit eps and the alpha function built on it.
+
+  BASE RATE, stated because this corpus requires it. The closed form is
+  a unique expression on a fixed basis, verified to 250 places -- there
+  is no search and no choice in it. The only reading-in is writing
+  8824 as 8*1103, and since 1103 is prime and 8824 = 2^3 * 1103, that
+  factorisation is the only one available. What is NOT shown is that
+  this is the mechanism rather than a consequence. See GAPS.
+
+==============================================================================
+9. THE NEAR-MISSES, MEASURED
+==============================================================================
+  e^(pi sqrt58)      = 24591257751.99999982221
+  396^4              = 24591257856
+  396^4 - e^(pi sq58)= 104.00000017779   (not 104; 104 plus 1.8e-7)
+  [SHOWN] 396^4 - e^(pi sqrt58) is near 104                     |diff| = 1.778e-7
+
+  26390/1103 = 23.925657298277425204
+  pi sqrt58  = 23.925656840788776972
+  difference = 4.574886482e-7   -- a near-miss, not an identity.
+  The corpus does not get to call this one exact. It is the same
+  near-miss as e^(pi sqrt58) being close to an integer, seen twice.
+
+==============================================================================
+GAPS. what this script does not establish
+==============================================================================
+  G1  INTEGRALITY IS CITED, NOT SHOWN. Section 7 forces a = 1103 GIVEN that a
+      is an integer, and then b. That a and b must be integers at all is the
+      modular theory (Ramanujan 1914; Borwein & Borwein, Pi and the AGM, ch.5).
+      Nothing here proves it.
+  
+  G2  NO CLOSED FORM FOR 1103. Section 8 finds 8*1103 inside alpha(58) and
+      stops there. It does not run the derivation the other way -- from the
+      alpha function to the coefficient -- which is what would make 1103 as
+      derived as 9801 and 26390 now are.
+  
+  G3  THE tanh IDENTITY IS VERIFIED, NOT DERIVED. Section 6 checks
+      2sqrt2*26390/9801 = sqrt58 tanh(6 log eps) to 280 places. It is exact
+      rational arithmetic once expanded, so the check is sound; but no
+      argument here says WHY the n-coefficient should be a tanh of the
+      regulator. That is the shape of the general theorem and is not proved.
+  
+  G4  ONE VALUE OF N -- CLOSED 2026-09-18. Everything here is at N = 58. The
+      sweep now lives in book7/ch-the-last-of-six-verify.py, which runs this
+      construction as a five-step procedure over N <= 600 and emits five
+      verified series, at N = 6, 10, 18, 22, 58. What that sweep adds: the
+      selection rule (t must be an integer) admits exactly six N, and 58 is
+      the largest -- so Ramanujan's series is fastest because its N is last.
+      What it does NOT add: integrality is still cited (G1 stands), and the
+      b-formula is still read off this chapter rather than derived.
+  
+  G5  THE MODULUS COMES FROM mpmath's jtheta. The k_58 above is computed, not
+      proved; its closed form is not derived here. Section 0's K'/K test is a
+      guard against the swap error, not a proof of the value.
+  
+  G7  UNIQUENESS IS BOUNDED. Section 7 proves the integer pair is unique for
+      |b| <= 5*10^8 and no further. Unbounded uniqueness needs F/D irrational,
+      which cannot be tested on a truncated series -- see the note there.
+  
+  G6  CONVERGENCE RATE IS ASYMPTOTIC. Section 5's 7.98 digits/term is the
+      limiting rate. The early terms are slower and the script prints the
+      measured n=1 -> n=2 ratio rather than smoothing it.
+
+==============================================================================
+All checks passed. 7 gaps recorded above remain open.
+==============================================================================

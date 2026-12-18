@@ -1,0 +1,489 @@
+{
+ "title": "Euler 1747 (n = 2 mod 4): theorem-level register",
+ "paper": {
+  "cite": "Howe, Huffman, Kohlmeyer, Kruer, \"Euler's 1747 conjecture\"",
+  "id": "hexagon:2611.00370v1",
+  "status": "pending",
+  "note": "Exact theorem numbers below are those used by the corpus ledger (EulerLean/LEMMA_LEDGER.md). The bytes of the paper are not in the repository, so no section, page number or hash is claimed. Reference status stays pending until they are pinned."
+ },
+ "source_ledger": "EulerLean/LEMMA_LEDGER.md",
+ "tracks": {
+  "computational": "A script reproduces the statement on finite instances. This is evidence, not proof.",
+  "kernel": "A Lean file states and proves it. Recorded here as author-reported until a receipt is stored in the repository and replayed independently. native_decide trusts the compiler (Lean.ofReduceBool) and is not a pure kernel check.",
+  "review": "Independent mathematical review by someone other than the author and the author's agents. None has happened for any row."
+ },
+ "rows": [
+  {
+   "id": "E.thm1.1",
+   "label": "Theorem 1.1",
+   "says": "Every n = 2 mod 4 is a sum a + b with a, b in the set A of the paper.",
+   "depends_on": [
+    "E.lem2.1",
+    "E.prop6.1",
+    "E.prop7.2"
+   ],
+   "computational": {
+    "status": "NOT_APPLICABLE",
+    "note": "Follows from the rows it depends on; the finite range is covered by E.prop7.2."
+   },
+   "historical_lean": {
+    "status": "CONDITIONAL",
+    "file": "Euler1747.lean",
+    "decls": [
+     "euler_1747_of_analytic_range"
+    ],
+    "axioms_reported": "standard + Lean.ofReduceBool (through euler_finite)",
+    "note": "Proved with E.prop6.1 as the hypothesis AnalyticRange. Unconditional only after E.prop3.1 is formalized."
+   },
+   "current": {
+    "status": "CI_CHECKED_UNCONDITIONAL",
+    "decls": [
+     "F8Final.euler_1747_unconditional"
+    ],
+    "file": "f8-final/F8Final.lean",
+    "note": "Compiler-printed statement: for every n with n % 4 = 2 there are a, b with EulerGood a, EulerGood b and a + b = n. Reported axioms: propext, Classical.choice, Quot.sound. Fidelity to the paper's theorem is checked by reading only."
+   }
+  },
+  {
+   "id": "E.lem2.1",
+   "label": "Lemma 2.1",
+   "says": "Reduction to n = 2m with m odd and every prime factor of m congruent to 3 mod 4.",
+   "depends_on": [],
+   "computational": {
+    "status": "NOT_APPLICABLE",
+    "note": "Structural reduction."
+   },
+   "historical_lean": {
+    "status": "KERNEL_AUTHOR_REPORTED",
+    "file": "Euler1747.lean",
+    "decls": [
+     "good_mul",
+     "good_of_mul_left",
+     "good_of_mul_right",
+     "good_mod_four",
+     "euler_1747_of_analytic_range"
+    ],
+    "axioms_reported": "standard axioms; plus Lean.ofReduceBool only because the final theorem also uses the finite part",
+    "note": "Strong induction on m, inside the conditional assembly."
+   },
+   "current": {
+    "status": "MAPPED_BY_HEADER",
+    "modules": [
+     "EDcert"
+    ],
+    "note": "EDcert is described in its header as a copy of the November assembly theorem with the finite range supplied by the kernel-checked certificate. Not compared line by line here."
+   }
+  },
+  {
+   "id": "E.eq2.1",
+   "label": "Identity (2.1)",
+   "says": "R(n) = 24 sigma(m) for n = 2m, m odd (Jacobi's four-square count).",
+   "depends_on": [],
+   "computational": {
+    "status": "REPRODUCED",
+    "script": "audit_prop31.py",
+    "claim": "asserts the identity for every tested m with n < 6000"
+   },
+   "historical_lean": {
+    "status": "PLANNED",
+    "file": "HurwitzStepA.lean",
+    "decls": [
+     "odd_sq_mod_eight",
+     "no_all_odd",
+     "even_norm_all_even",
+     "hurwitz_eq_image",
+     "hurwitz_ncard_eq_lipschitz"
+    ],
+    "axioms_reported": "not stored",
+    "note": "Only Step A of JACOBI_PLAN.md exists: for even n the Hurwitz and Lipschitz counts agree. Steps B and C (Euclidean property, unique factorization, the count itself) are not written."
+   },
+   "current": {
+    "status": "NOT_MAPPED",
+    "note": "The F8 chain proves the whole theorem by a Hurwitz theta and Hecke route that need not reproduce this lemma. No counterpart has been identified here, and no obligation is declared open for it."
+   }
+  },
+  {
+   "id": "E.eq2.2",
+   "label": "Identity (2.2)",
+   "says": "The mixed-type representations number two thirds of all of them when n = 2 mod 4.",
+   "depends_on": [],
+   "computational": {
+    "status": "REPRODUCED",
+    "script": "audit_prop31.py",
+    "claim": "asserted together with (2.1)"
+   },
+   "historical_lean": {
+    "status": "KERNEL_AUTHOR_REPORTED",
+    "file": "FourSquaresMixed.lean",
+    "decls": [
+     "sq_mod_four",
+     "pointwise",
+     "comp_mem_R",
+     "comp_involution",
+     "card_filter_eq",
+     "mixed_count"
+    ],
+    "axioms_reported": "propext, Classical.choice, Quot.sound",
+    "note": "Does not prove the four-square formula (2.1)."
+   },
+   "current": {
+    "status": "NOT_MAPPED",
+    "note": "The F8 chain proves the whole theorem by a Hurwitz theta and Hecke route that need not reproduce this lemma. No counterpart has been identified here, and no obligation is declared open for it."
+   }
+  },
+  {
+   "id": "E.eq2.3",
+   "label": "Sufficiency criterion (2.3)",
+   "says": "If the sum over p of b_p is below two thirds of R then a representation exists.",
+   "depends_on": [
+    "E.eq2.1",
+    "E.eq2.2"
+   ],
+   "computational": {
+    "status": "NOT_APPLICABLE",
+    "note": "Argument read by hand; not run."
+   },
+   "historical_lean": {
+    "status": "NOT_FORMALIZED",
+    "note": "Ledger: feasible, a few hundred lines."
+   },
+   "current": {
+    "status": "NOT_MAPPED",
+    "note": "The F8 chain proves the whole theorem by a Hurwitz theta and Hecke route that need not reproduce this lemma. No counterpart has been identified here, and no obligation is declared open for it."
+   }
+  },
+  {
+   "id": "E.prop3.1",
+   "label": "Proposition 3.1",
+   "says": "Bound on b_p / R in terms of p, tau(m), sqrt(m) and sigma(m).",
+   "depends_on": [
+    "E.eq2.1",
+    "E.eq2.2",
+    "E.lem3.2"
+   ],
+   "computational": {
+    "status": "REPRODUCED",
+    "script": "audit_prop31.py",
+    "claim": "3,059 (m, p) cases, 0 violations, one equality case (m = 7, p = 3)"
+   },
+   "historical_lean": {
+    "status": "NOT_FORMALIZED",
+    "note": "Needs the Hurwitz order, a finite quotient and E.lem3.2."
+   },
+   "current": {
+    "status": "DIFFERENT_ROUTE",
+    "modules": [
+     "EDb1",
+     "EDb2",
+     "EDb3",
+     "EDb4",
+     "EDb5",
+     "EDb6",
+     "EDb7",
+     "EDb8",
+     "EDc4",
+     "EDd6"
+    ],
+    "note": "The F8 route bounds the same quantities through quaternion and Hecke-operator modules (EDb1-EDb8) with the prime-case bound as an explicit hypothesis (EDb8 HPrime), supplied through EDc4 and EDd6. Whether each statement of the paper has a counterpart is not established here."
+   }
+  },
+  {
+   "id": "E.lem3.2",
+   "label": "Lemma 3.2",
+   "says": "Operator norm bound for the Hecke operator T_m on the complement of {1, chi}.",
+   "depends_on": [],
+   "computational": {
+    "status": "REPRODUCED",
+    "script": "audit_lemma32.py",
+    "claim": "22 instances (p = 7, 11, 19), 0 violations, worst ratio 0.957"
+   },
+   "historical_lean": {
+    "status": "NOT_FORMALIZED",
+    "note": "Imports Jacquet-Langlands and Deligne's bound. Neither is in Mathlib; this is the real boundary of the formalization."
+   },
+   "current": {
+    "status": "DIFFERENT_ROUTE",
+    "modules": [
+     "HurwitzL8g",
+     "RPCert.SinglePrime"
+    ],
+    "note": "The single-prime Ramanujan-Petersson input (HurwitzL8g SinglePrimeRP) is discharged by RPCert.singlePrimeRP_certified, which imports the external AxiomMath RamanujanPetersson development at dd91d58. That development has not been audited here."
+   }
+  },
+  {
+   "id": "E.lem4.1",
+   "label": "Lemma 4.1",
+   "says": "Counting bound Nmix(t) <= 2(t + 1).",
+   "depends_on": [],
+   "computational": {
+    "status": "REPRODUCED",
+    "script": "audit_lemma4.py",
+    "claim": "integer t in [0, 4000], 0 violations, maximum ratio 1.0"
+   },
+   "historical_lean": {
+    "status": "NOT_FORMALIZED",
+    "note": "Ledger: feasible, elementary lattice count."
+   },
+   "current": {
+    "status": "NOT_MAPPED",
+    "note": "The F8 chain proves the whole theorem by a Hurwitz theta and Hecke route that need not reproduce this lemma. No counterpart has been identified here, and no obligation is declared open for it."
+   }
+  },
+  {
+   "id": "E.lem4.2",
+   "label": "Lemma 4.2",
+   "says": "Bound on the tail sum of b_p over p > P.",
+   "depends_on": [
+    "E.lem4.1"
+   ],
+   "computational": {
+    "status": "REPRODUCED",
+    "script": "audit_lemma4.py",
+    "claim": "1,164 tests, 0 violations, worst ratio 0.442"
+   },
+   "historical_lean": {
+    "status": "NOT_FORMALIZED",
+    "note": "Ledger: feasible once the two-square count is available."
+   },
+   "current": {
+    "status": "NOT_MAPPED",
+    "note": "The F8 chain proves the whole theorem by a Hurwitz theta and Hecke route that need not reproduce this lemma. No counterpart has been identified here, and no obligation is declared open for it."
+   }
+  },
+  {
+   "id": "E.lem5.1",
+   "label": "Lemma 5.1",
+   "says": "Explicit constants for tau(m)/sigma(m) and M(n).",
+   "depends_on": [],
+   "computational": {
+    "status": "REPRODUCED",
+    "script": "audit_numbers.py",
+    "claim": "the constants agree exactly with the paper's fractions"
+   },
+   "historical_lean": {
+    "status": "NOT_FORMALIZED",
+    "note": "Ledger: feasible, finite check plus a monotonicity lemma."
+   },
+   "current": {
+    "status": "NOT_MAPPED",
+    "note": "The F8 chain proves the whole theorem by a Hurwitz theta and Hecke route that need not reproduce this lemma. No counterpart has been identified here, and no obligation is declared open for it."
+   }
+  },
+  {
+   "id": "E.lem5.2",
+   "label": "Lemma 5.2",
+   "says": "Count of the admissible primes up to t.",
+   "depends_on": [],
+   "computational": {
+    "status": "REPRODUCED",
+    "script": "audit_numbers.py",
+    "claim": "checked up to 3e6"
+   },
+   "historical_lean": {
+    "status": "NOT_FORMALIZED",
+    "note": "Ledger: feasible, periodicity mod 60."
+   },
+   "current": {
+    "status": "NOT_MAPPED",
+    "note": "The F8 chain proves the whole theorem by a Hurwitz theta and Hecke route that need not reproduce this lemma. No counterpart has been identified here, and no obligation is declared open for it."
+   }
+  },
+  {
+   "id": "E.eq5.3",
+   "label": "Inequality (5.3)",
+   "says": "Tail bound for the sum of 1/p^2.",
+   "depends_on": [
+    "E.lem5.2"
+   ],
+   "computational": {
+    "status": "REPRODUCED",
+    "script": "audit_numbers.py",
+    "claim": "no violation"
+   },
+   "historical_lean": {
+    "status": "NOT_FORMALIZED",
+    "note": "Ledger: feasible, partial summation."
+   },
+   "current": {
+    "status": "NOT_MAPPED",
+    "note": "The F8 chain proves the whole theorem by a Hurwitz theta and Hecke route that need not reproduce this lemma. No counterpart has been identified here, and no obligation is declared open for it."
+   }
+  },
+  {
+   "id": "E.eq5.4",
+   "label": "Inequality (5.4)",
+   "says": "Numerical bound on the sum of 1/(p(p - 1)).",
+   "depends_on": [
+    "E.lem5.2"
+   ],
+   "computational": {
+    "status": "REPRODUCED",
+    "script": "audit_numbers.py",
+    "claim": "partial sum 0.41707 below 21/50"
+   },
+   "historical_lean": {
+    "status": "NOT_FORMALIZED",
+    "note": "Ledger: feasible, same technique as (5.3)."
+   },
+   "current": {
+    "status": "NOT_MAPPED",
+    "note": "The F8 chain proves the whole theorem by a Hurwitz theta and Hecke route that need not reproduce this lemma. No counterpart has been identified here, and no obligation is declared open for it."
+   }
+  },
+  {
+   "id": "E.prop6.1",
+   "label": "Proposition 6.1",
+   "says": "Every n = 2m >= 64^4, m odd, is a sum of two elements of A.",
+   "depends_on": [
+    "E.eq2.3",
+    "E.prop3.1",
+    "E.lem4.2",
+    "E.lem5.1",
+    "E.lem5.2",
+    "E.eq5.3",
+    "E.eq5.4"
+   ],
+   "computational": {
+    "status": "REPRODUCED",
+    "script": "audit_numbers.py",
+    "claim": "the two partial bounds sum to 21235493/33177600, below 2/3; real-valued bound 0.6337 at X = 64, decreasing"
+   },
+   "historical_lean": {
+    "status": "NOT_FORMALIZED",
+    "note": "Appears only as the hypothesis AnalyticRange in E.thm1.1. Replacing it needs E.prop3.1."
+   },
+   "current": {
+    "status": "DIFFERENT_ROUTE",
+    "modules": [
+     "EDc0",
+     "EDcDefs",
+     "EDc4",
+     "EDd6",
+     "HurwitzL8g"
+    ],
+    "note": "The analytic range is no longer a hypothesis of the final theorem. Its counterpart in the chain is not mapped here."
+   }
+  },
+  {
+   "id": "E.lem7.1",
+   "label": "Lemma 7.1",
+   "says": "Membership of 4j + 1 in A, decided by an explicit sieve.",
+   "depends_on": [],
+   "computational": {
+    "status": "AUTHOR_REPORTED",
+    "script": "independent sieve described in the ledger",
+    "claim": "43 candidates, the last being 313; not re-run in this inventory"
+   },
+   "historical_lean": {
+    "status": "NATIVE_AUTHOR_REPORTED",
+    "file": "Euler1747.lean",
+    "decls": [
+     "goodB_iff",
+     "cands"
+    ],
+    "axioms_reported": "not stored",
+    "note": "Equivalent statement exists; the list is computed."
+   },
+   "current": {
+    "status": "NOT_MAPPED",
+    "note": "The F8 chain proves the whole theorem by a Hurwitz theta and Hecke route that need not reproduce this lemma. No counterpart has been identified here, and no obligation is declared open for it."
+   }
+  },
+  {
+   "id": "E.prop7.2",
+   "label": "Proposition 7.2",
+   "says": "Every n = 2 mod 4 below 64^4 is a + b with the smaller part at most 313.",
+   "depends_on": [
+    "E.lem7.1"
+   ],
+   "computational": {
+    "status": "NOT_RUN_HERE",
+    "note": "Four million cases; run by the author in Lean."
+   },
+   "historical_lean": {
+    "status": "NATIVE_AUTHOR_REPORTED",
+    "file": "Euler1747.lean",
+    "decls": [
+     "allOk_true",
+     "euler_finite"
+    ],
+    "axioms_reported": "includes Lean.ofReduceBool (native_decide); ledger reports a GitHub run of 10m49s and a Mac run",
+    "note": "A kernel-only version needs a faster certified checker."
+   },
+   "current": {
+    "status": "MAPPED_BY_HEADER",
+    "modules": [
+     "EDcertDefs",
+     "EDcertCore",
+     "EDcertC1",
+     "EDcertD0..EDcertD13",
+     "EDcert"
+    ],
+    "note": "The finite range n < 64^4 is established by a kernel-checked certificate that replaces the November native_decide step (EDcertCore header). Stage83cut still contains the November Euler1747 text verbatim, native_decide included; it is not on the final theorem's reported axiom list."
+   }
+  }
+ ],
+ "imports": [
+  {
+   "name": "Jacquet-Langlands correspondence",
+   "needed_by": [
+    "E.lem3.2"
+   ],
+   "relation": "unresolved",
+   "status": "pending",
+   "note": "In the F8 route the Ramanujan-Petersson input comes from the external AxiomMath development pinned at dd91d58 and imported by rp-cert. Whether the paper's Jacquet-Langlands step is used, replaced or avoided there is not established here."
+  },
+  {
+   "name": "Deligne, Ramanujan-Petersson bound for weight 2 forms",
+   "needed_by": [
+    "E.lem3.2"
+   ],
+   "relation": "unresolved",
+   "status": "pending",
+   "note": "Supplied in the F8 route by the same external development. Its audit is outstanding. The November remark that this was not available in Mathlib is historical."
+  },
+  {
+   "name": "Jacobi four-square theorem",
+   "needed_by": [
+    "E.eq2.1"
+   ],
+   "relation": "unresolved",
+   "status": "pending",
+   "note": "Not established whether the F8 chain proves the four-square count or avoids it. The November state: Mathlib had the existence theorem only."
+  },
+  {
+   "name": "AxiomMath RamanujanPetersson Lean development (dd91d581966c5c49e9b1221afe2530e326718dba)",
+   "needed_by": [
+    "E.lem3.2"
+   ],
+   "relation": "unresolved",
+   "status": "pending",
+   "note": "External. Pinned by commit. Compiled in the receipted run; not read or audited here."
+  }
+ ],
+ "layers": [
+  {
+   "id": "historical",
+   "name": "Historical: the November 16 preliminary development",
+   "where": "geometry EulerLean/ (three Lean files, ledger, audit scripts)",
+   "limitations": "Theorem 1.1 was proved only conditionally on the analytic range. The finite range used native_decide, which trusts the compiler. HurwitzStepA was not compiled when the ledger was written. Preserved unchanged."
+  },
+  {
+   "id": "current",
+   "name": "Current formalization",
+   "where": "TOTOGT/DM3-lab: euler/lean (89-module chain), f8-final/F8Final.lean, rp-cert/",
+   "claims": "F8Final.euler_1747_unconditional: the statement for every n = 2 mod 4, with the Ramanujan-Petersson input taken from a pinned external Lean development."
+  },
+  {
+   "id": "compiler",
+   "name": "Compiler evidence",
+   "where": "GitHub Actions run 47867017691, branch f8-unconditional-euler-ci, 7 December 2026 (run 10, the receipts of 'R10')",
+   "claims": "Reported by the CI job itself: chain passed, gate passed, standard axioms only."
+  },
+  {
+   "id": "review",
+   "name": "Outstanding",
+   "claims": "Independent source-level replay; external audit of the Ramanujan-Petersson development; reading of statement fidelity by someone other than the author's agents; refereeing of the unrefereed source preprint."
+  }
+ ]
+}

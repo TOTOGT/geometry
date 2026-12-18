@@ -1,0 +1,214 @@
+
+======================================================================
+  [1]  EXAMPLE 7.1.1, INTEGRATED -- THE CYCLE, THE PERIOD, THE EIGENVALUE
+======================================================================
+  Strogatz p. 199, Example 7.1.1 "A simple limit cycle":
+      r' = r(1 - r^2),   theta' = 1,   r >= 0
+  He reports: r* = 0 unstable, r* = 1 stable, and the limit cycle
+  solution x(t) = cos(t + theta_0). Integrate it and look.
+
+           r(0)          r(t=40)      |r(40) - 1|
+           0.05   1.000000000000        1.388e-14
+           0.30   1.000000000000        1.388e-14
+           0.90   1.000000000000        1.388e-14
+           1.40   1.000000000000        2.776e-14
+           3.00   1.000000000000        2.776e-14
+          12.00   1.000000000000        2.776e-14
+    PASS  every start off the axis lands on r = 1 to better than 1e-9
+    PASS  theta advances at rate 1, so the period on the cycle is exactly 2*pi
+     T* = 2*pi = 6.283185307180  -- this is theta' = 1 and nothing else.
+
+     d/dr [ r - r^3 ] at r = 1 :  1 - 3r^2 |_{r=1} = 1 - 3 = -2
+    PASS  the central difference quotient agrees: f'(1) = -1.9999999999
+     So BOTH headline constants of the helix -- T* = 2*pi and mu = -2 --
+     are read off Example 7.1.1 before any contact structure appears.
+
+======================================================================
+  [2]  THE CLOSURE CONDITIONS ARE A NORMALISATION, NOT A FINDING
+======================================================================
+  helix_toy_model.tex eq. (closure-cond) requires of every closure:
+      f(1) = 0,   f'(1) = -2,   f(r)(r-1) < 0 for r > 0, r != 1
+  and offers two that obey it.
+
+     f_cub(r) = r - r^3                 f(1) = +0.0e+00   f'(1) = -2.00000000
+    PASS  f_cub satisfies all three closure conditions
+     f_sat(r) = -2(r-1)/(1+(r-1)^2)     f(1) = -0.0e+00   f'(1) = -2.00000000
+    PASS  f_sat satisfies all three closure conditions
+
+     f'(1) = -2 is a HYPOTHESIS of the model, imposed on every admissible
+     closure. A theorem that concludes mu = -2 from it has reported the
+     hypothesis back. What that theorem actually establishes is block [3].
+
+======================================================================
+  [3]  WHAT THE CONTACT COUPLING DOES: THE CLOSED FORM AND THE BOUNDED ERROR
+======================================================================
+  Linearising the model about Gamma = {r = 1} with eps := r - 1 gives
+      eps' = f'(1)(1 - e^{-z}) eps = 2 eps (e^{-z} - 1),   z = z_0 + t
+  and the paper solves it:
+      eps(t) = eps_0 exp( -2t + 2 e^{-z_0} (1 - e^{-t}) )
+
+          z_0          t                    RK4            closed form      rel.err
+         -2.0        1.0   1.54309981770540e+03   1.54309981770751e+03     1.37e-12
+         -2.0        6.0   1.55099370743968e+01   1.55099370744351e+01     2.47e-12
+          0.0        1.0   4.79141708787927e-01   4.79141708788015e-01     1.84e-13
+          0.0        6.0   4.51754163858728e-05   4.51754163858863e-05     3.00e-13
+          1.0        1.0   2.15474720166735e-01   2.15474720166750e-01     6.92e-14
+          1.0        6.0   1.28000064697663e-05   1.28000064697678e-05     1.14e-13
+          5.0        1.0   1.36493046048409e-01   1.36493046048407e-01     1.22e-14
+          5.0        6.0   6.22736349722854e-06   6.22736349722856e-06     4.08e-15
+    PASS  the closed form solves the transverse equation to 1e-10 relative
+
+  The exponent is mu = lim (1/t) ln|eps(t)/eps_0|. The correction term
+  2e^{-z_0}(1 - e^{-t}) is bounded by 2e^{-z_0} for all t, so |mu + 2| can
+  never exceed 2e^{-z_0}/t -- which is the whole proof, in one line.
+
+          z_0      mu at t=1e4      mu at t=1e7 bound 2e^{-z_0}/t
+         -2.0    -1.9985221888    -1.9999985222        1.478e-06
+          0.0    -1.9998000000    -1.9999998000        2.000e-07
+          1.0    -1.9999264241    -1.9999999264        7.358e-08
+          5.0    -1.9999986524    -1.9999999987        1.348e-09
+    PASS  from every base point |mu + 2| stays inside 2e^{-z_0}/t and shrinks
+     The correction column is the whole of the e^{-z} contribution, and it
+     is bounded in t. THAT is the content of the exponent theorem -- not
+     the value -2, which came in with f'(1). Integrability is the result.
+
+======================================================================
+  [4]  PER-PERIOD FLOQUET DATA, AND WHERE IT STOPS BEING A CONSTANT
+======================================================================
+  With mu = -2 and T* = 2*pi the per-period exponent is mu T* = -4*pi
+  and the transverse multiplier is e^{-4*pi}.
+
+    PASS  mu T* = -4*pi exactly
+     e^{-4*pi} = 3.487342356e-06
+    PASS  matches the 3.487342e-06 already printed in ch-feynman
+
+  But that is the saturated value. Over one actual period from z_0 the
+  exponent is  int_0^{2pi} 2(e^{-(z_0+t)} - 1) dt = -4pi + 2e^{-z_0}(1 - e^{-2pi}).
+
+          z_0    exponent over 2pi           multiplier
+          0.0     -10.570105499823      2.567210665e-05
+          1.0     -11.831985719593      7.268317530e-06
+          2.0     -12.296205509668      4.569048823e-06
+          4.0     -12.529807743395      3.617209291e-06
+          8.0     -12.565700942018      3.489678515e-06
+         16.0     -12.566370389709      3.487343140e-06
+    PASS  the closed-form per-period exponent matches midpoint quadrature
+    PASS  it tends to -4*pi as z_0 grows, and differs from it at every finite z_0
+     This is the base-point dependence ch-grothendieck measured when it
+     asked whether the multiplier could be an index. It cannot: an index
+     does not move with where you start.
+
+======================================================================
+  [5]  RULE OF THUMB 1 (STROGATZ p. 254) AGAINST THE PINNED RADIUS
+======================================================================
+  Strogatz, generic supercritical Hopf: "The size of the limit cycle grows
+  continuously from zero, and increases proportional to sqrt(mu - mu_c)."
+  For r' = lambda r - a r^3 the stable radius is sqrt(lambda/a).
+
+              z     generic  a = 1  model  a = lambda
+       2.00e+00     0.929873495032     1.000000000000
+       1.00e+00     0.795060097621     1.000000000000
+       5.00e-01     0.627271345023     1.000000000000
+       1.00e-01     0.308484330176     1.000000000000
+       1.00e-02     0.099750520053     1.000000000000
+       1.00e-03     0.031614872554     1.000000000000
+       1.00e-06     0.000999999750     1.000000000000
+    PASS  with a(z) = lambda(z) the radius is identically 1, for every z > 0
+    PASS  while the generic radius does go to 0 at onset, as the rule of thumb says
+
+     So the degeneracy claim is CORRECT, and correct by Strogatz's own
+     criterion: the cycle does not emanate from the origin. What collides
+     is the name. Strogatz p. 256 reserves "degenerate Hopf bifurcation"
+     for the case with NO limit cycles on either side and a continuous band
+     of closed orbits instead -- a nonlinear centre, his damped-pendulum
+     example. The helix has an isolated attracting cycle on both sides.
+     Two different objects, one term, and both books in one bibliography.
+
+======================================================================
+  [6]  THE FIELD HAS NO ZEROS, SO THE HOPF READING IS A FROZEN ONE
+======================================================================
+  Strogatz opens 8.2 with "Suppose a two-dimensional system has a stable
+  fixed point." The model is three-dimensional and z' = 1 identically,
+  so the vector field (r', theta', z') never vanishes.
+
+     scanned r in [0, 4] x z in [-4, 4] on a 401 x 161 grid
+     minimum |(r', theta', z')| = 1.414213562373 at (r, z) = (0.00, -4.00)
+    PASS  the minimum is sqrt(2) = 1.414213562373, attained wherever r' = 0
+    PASS  and it is bounded away from zero, so there is no equilibrium
+
+     The 2x2 Jacobian in the degenerate-Hopf theorem is the Jacobian of the
+     (x,y) subsystem at a FROZEN z. In the actual flow z is swept at unit
+     rate and every trajectory crosses z = 0 in finite time. The paper says
+     this in its exercises ("freeze z"; solution 4 disqualifies the
+     codimension-one normal forms). The theorem and the abstract do not.
+
+======================================================================
+  [7]  THE SOURCE CHECKED AGAINST ITSELF: THE BIBITEM, AND ITS CITATIONS
+======================================================================
+  Reading tmp/g7main/book6/differential-equations/helix-toy-model/helix_toy_model.tex
+
+     \bibitem{Strogatz}   occurrences : 1
+     \cite{Strogatz}      occurrences : 5   (0 before 2026-09-15)
+     "7.1.1"              occurrences : 3   (0 before 2026-09-15)
+    PASS  the textbook is in the bibliography exactly once
+    PASS  and it is now cited in the body, where its data are used
+    PASS  Example 7.1.1 is now named in the paper that is built on it
+    PASS  the closure conditions f(1) = 0 and f'(1) = -2 are in the source as stated
+
+    PASS  the flow is stated to have no periodic orbit
+    PASS  the sense of "degenerate" is attributed
+    PASS  and separated from the Strogatz p. 256 sense
+    PASS  the frozen-z reading of Theorem 5.1 is stated
+    PASS  the revision is listed in a Corrections section
+
+     This block began life reporting the opposite: one bibitem, zero
+     citations, and no mention of 7.1.1 anywhere in the paper built on it.
+     The four clauses were carried into the source on 2026-09-15, listed
+     there under Corrections, and the block now checks the repaired state.
+     Example 7.1.1 is the standard first example of a limit cycle and
+     belongs to nobody; what was missing was the pointer, and it is there.
+
+======================================================================
+  [8]  CONTROL: THIS SCRIPT COMPUTED SOMETHING
+======================================================================
+    PASS  the RK4 integrator ran and converged
+    PASS  the closed form is normalised at t = 0
+    PASS  f_cub(2) = 2 - 8 = -6, as arithmetic requires
+    A vacuous pass is a pass. Block [8] exists so that block [1] cannot
+    report convergence by having integrated nothing.
+
+======================================================================
+  [HONESTY]  What this establishes, and what it must not be read as.
+======================================================================
+
+  ESTABLISHED. The radial field of the Book 6 helix model, in its canonical
+  cubic closure, is Strogatz Example 7.1.1. Its cycle radius 1, its period
+  2*pi and its transverse eigenvalue -2 are all fixed before the contact
+  structure enters: the first two by the example, the third by the closure
+  condition f'(1) = -2, which is imposed and not derived. The closed-form
+  solution of the transverse equation is correct to 1e-10 against RK4, and
+  the exponent returns to -2 from every base point with a correction bounded
+  by 2e^{-z_0}. The per-period exponent is -4pi only in the limit; at finite
+  z_0 it is -4pi + 2e^{-z_0}(1 - e^{-2pi}). With a(z) = lambda(z) the cycle
+  radius is identically 1 where the generic radius would be sqrt(lambda).
+  The three-dimensional field has no zero.
+
+  NOT ESTABLISHED. That anything in the helix model is wrong. Every theorem
+  checked here is true as stated. The finding was about provenance and about
+  one word: numbers the series quotes as results of its own are the textbook
+  example's, and "degenerate Hopf" names a different phenomenon in Strogatz
+  p. 256 than it does in the paper. Neither is a mathematical error, and this
+  script does not make either into one. Nor does it check the closure-
+  dependent escape, the contact-Hamiltonian no-go, or the cosmological
+  reading -- those are the model's own and are outside its scope.
+
+  THE NAMING IS SETTLED. As of 2026-09-15 the source states the sense --
+  Guckenheimer and Holmes', a vanishing first Lyapunov coefficient, not
+  Strogatz p. 256's nonlinear centre -- says where z is held fixed in the
+  Hopf theorem, says that the flow has no periodic orbit and that T* is the
+  period of the (r, theta) projection, and cites Example 7.1.1 at the places
+  its data are used. Block [7] checks that state rather than the old one.
+
+======================================================================
+  ALL CHECKS PASSED
+======================================================================

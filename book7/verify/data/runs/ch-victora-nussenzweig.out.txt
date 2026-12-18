@@ -1,0 +1,79 @@
+======================================================================
+ch-victora-nussenzweig-verify.py -- affinity maturation
+======================================================================
+
+[1] what each round must deliver
+  PASS   5 rounds  ->  1.000 dex/round  (10.00-fold)   page says 1.000 dex, 10.00-fold
+  PASS   6 rounds  ->  0.833 dex/round  (6.81-fold)   page says 0.833 dex, 6.81-fold
+  PASS   8 rounds  ->  0.625 dex/round  (4.22-fold)   page says 0.625 dex, 4.22-fold
+  PASS  10 rounds  ->  0.500 dex/round  (3.16-fold)   page says 0.500 dex, 3.16-fold
+  PASS  10^6 -> 10^11 is exactly 5 orders of magnitude
+
+[2] the toy model, round by round (mut sd 0.30 dex, top 10% kept)
+  PASS  round  1   +0.528 dex  (3.4-fold)   page implies 0.528
+  PASS  round  2   +1.114 dex  (13.0-fold)   page implies 1.114
+  PASS  round  3   +1.696 dex  (49.6-fold)   page implies 1.696
+  PASS  round  4   +2.299 dex  (199.3-fold)   page implies 2.299
+  PASS  round  5   +2.914 dex  (819.7-fold)   page implies 2.914
+  PASS  round  6   +3.522 dex  (3324.5-fold)   page implies 3.522
+  PASS  round  7   +4.090 dex  (12313.3-fold)   page implies 4.090
+  PASS  round  8   +4.656 dex  (45304.3-fold)   page implies 4.656
+  PASS  round  9   +5.261 dex  (182420.1-fold)   page implies 5.261
+  PASS  round 10   +5.891 dex  (777735.9-fold)   page implies 5.891
+  PASS  total after 10 rounds = 5.89 dex   page says 5.89 dex = 7.8e5 fold
+  PASS  which is 7.8e+05 fold
+
+[3] the overshoot
+  PASS  the toy reaches 5.89 dex where the biology reaches 5.00   it beats the real germinal centre by 0.89 dex
+  PASS  the excess is most of an order of magnitude   0.89 dex, a factor of 7.8
+  PASS  the toy reaches the biological endpoint in 9 rounds, not 10   so something real is holding the germinal centre back
+
+[4] the claim this page dropped
+      an earlier draft asserted an OPTIMAL mutation rate. In this model there is none:
+        mut sd 0.05 dex  ->    0.98 dex total
+        mut sd 0.10 dex  ->    1.96 dex total
+        mut sd 0.20 dex  ->    3.93 dex total
+        mut sd 0.30 dex  ->    5.89 dex total
+        mut sd 0.50 dex  ->    9.82 dex total
+        mut sd 0.70 dex  ->   13.75 dex total
+        mut sd 1.00 dex  ->   19.64 dex total
+  PASS  the gain is monotone increasing in mutation size   no interior maximum -- the model has no trade-off in it
+  PASS  so the page's dropped claim is refuted by its own model, and stays dropped   sd = 1.00 beats sd = 0.30 by 13.7 dex, which is biologically absurd
+
+[5] what the outcome is sensitive to
+        keep top    2%  ->  7.91 dex
+        keep top    5%  ->  6.77 dex
+        keep top   10%  ->  5.89 dex
+        keep top   25%  ->  4.49 dex
+        keep top   50%  ->  3.07 dex
+  PASS  selection stringency matters: top 2% gives 7.91 dex, top 50% gives 3.07   a factor of 7e+04 between them
+  PASS  and stringency is the parameter the biology actually sets   T follicular helper supply is finite -- that IS the keep fraction
+
+======================================================================
+[HONESTY]
+======================================================================
+  What this establishes. The compounding arithmetic is exact: 10^6 to 10^11
+  in n rounds requires 5/n dex per round, and that is all block [1] claims. The
+  toy model's trajectory is reproducible and reaches 5.89 dex in ten rounds,
+  overshooting the biological endpoint.
+
+  What it does not establish. THE MODEL IS NOT IMMUNOLOGY. It has no receptor,
+  no antigen, no affinity ceiling, no lethal mutations, no antigen consumption,
+  and no T cells. Gaussian steps on a log scale with truncation selection is
+  the simplest thing that compounds, and its agreement with the observed order
+  of magnitude is not evidence that germinal centres work this way. The
+  overshoot in block [3] is reported as a QUESTION -- what limits the real
+  system -- and not as a finding about B cells.
+
+  Block [4] exists to keep a dropped claim refuted. An earlier draft of the
+  page asserted an optimal hypermutation rate, too little achieving nothing and
+  too much destroying the receptor. The model written to demonstrate it is
+  monotone: bigger mutations always win, up to sizes that are nonsense. The
+  trade-off is real in the literature and it is NOT shown here, so the claim
+  came off the page rather than the model being tuned until it produced one.
+
+  Nothing here bears on the index card's proposal that each selection round is
+  a step of the corpus's n-bonacci ladder converging on tau = 2. The page marks
+  that OPEN and this script does not touch it.
+
+All blocks pass.

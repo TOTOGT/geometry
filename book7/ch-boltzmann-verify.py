@@ -70,6 +70,8 @@ check(3.3e3 < dPdT < 3.8e3, 'dP/dT is of order 3.5 kPa/K')
 head(5, 'Page structure')
 page = os.path.join(HERE, 'ch-boltzmann.html')
 txt = open(page, encoding='utf-8').read() if os.path.exists(page) else ''
+# The site-wide related-links aside is generated, not authored; its titles can contain words this page's prose must not.
+txt = re.sub(r'(?s)<aside class="po-related".*?</aside>', '', txt)
 check(bool(txt), 'book7/ch-boltzmann.html exists')
 low = txt.lower()
 check('not established here' in low, 'page carries a "Not established here" block')

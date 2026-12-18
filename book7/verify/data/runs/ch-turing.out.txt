@@ -1,0 +1,69 @@
+======================================================================
+ch-turing-verify.py -- diffusion-driven instability, Schnakenberg a=0.1 b=0.9
+======================================================================
+
+[1] steady state and Jacobian
+  PASS  u* = 1   1.000000000000000
+  PASS  v* = 0.9   0.900000000000000
+  PASS  f_u = +0.8000   page says +0.8
+  PASS  f_v = +1.0000   page says +1.0
+  PASS  g_u = -1.8000   page says -1.8
+  PASS  g_v = -1.0000   page says -1.0
+
+[2] the reaction alone is stable
+  PASS  trace = -0.2 < 0   -0.200000000000
+  PASS  det = +1.0 > 0   1.000000000000
+
+[3] condition 3:  d f_u + g_v > 0
+  PASS  requires d > 1.25   1.250000000000
+
+[4] condition 4:  (d f_u + g_v)^2 > 4 d det  ->  d_c
+  PASS  d_c = 8.567627   8.567627458
+  PASS  the other root is below the condition-3 bound and is not the threshold   lower root 0.182373 < 1.25
+  PASS  condition 4 is an equality at d_c   residual 7.11e-15
+
+[5] the selected wavenumber
+  PASS  k_c^2 = 0.341641   0.341640786
+  PASS  k_c = 0.584500   0.584500459
+  PASS  h(k^2) has its minimum at k_c^2   dh/dk^2 = -1.11e-10
+
+[6] the three growth rates on the page
+  PASS  d = 0.98 d_c   max Re(lambda) = -7.861306e-03   page says -7.861e-03, at k^2 = 0.3448
+  PASS  d = 1.00 d_c   max Re(lambda) = -4.109383e-09   page says +0.000e+00, at k^2 = 0.3416
+  PASS  d = 1.02 d_c   max Re(lambda) = +7.614674e-03   page says +7.615e-03, at k^2 = 0.3385
+
+[7] below d_c, EVERY wavenumber decays
+  PASS  d = 0.50 d_c   every mode decays   max growth -1.003e-01
+  PASS  d = 0.80 d_c   every mode decays   max growth -9.252e-02
+  PASS  d = 0.95 d_c   every mode decays   max growth -2.015e-02
+  PASS  d = 0.99 d_c   every mode decays   max growth -3.899e-03
+  PASS  d = 1.01 d_c   some mode grows   max growth +3.837e-03 at k^2 = 0.3401
+  PASS  d = 1.50 d_c   some mode grows   max growth +1.402e-01 at k^2 = 0.2855
+  PASS  d = 2.33 d_c   some mode grows   max growth +2.627e-01 at k^2 = 0.2370
+
+======================================================================
+[HONESTY]
+======================================================================
+  What this establishes. For this system, at these parameters, the four
+  Turing conditions hold exactly as the page states them; d_c and k_c are
+  closed-form roots and are exact to the digits printed; and the sign of the
+  maximum growth rate flips at d_c and nowhere else in the range searched.
+
+  What it does not establish. Blocks [6] and [7] scan k^2 on a grid of 200,000
+  points up to k^2 = 20. An exhaustion over a finite grid is evidence, not
+  proof, though here the dispersion relation is a quadratic in k^2 whose
+  behaviour at large k is known, so the grid is a check on arithmetic rather
+  than a search for a counterexample.
+
+  This is LINEAR stability about the homogeneous state. It says when the flat
+  state stops being stable and which wavelength goes first. It says nothing
+  about the amplitude, the final pattern, or whether the pattern that forms is
+  the one the linear analysis picks -- all of which are nonlinear questions.
+
+  Nothing here is a claim that biological morphogenesis proceeds by Turing's
+  mechanism. The page marks that OPEN and cites both the chemical confirmation
+  (Castets et al. 1990) and one of the stronger biological cases (Sheth et al.
+  2012). The mathematics is what the corpus uses; the biology is contested and
+  the page says so.
+
+All blocks pass.
