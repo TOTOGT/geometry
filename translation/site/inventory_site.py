@@ -84,6 +84,18 @@ def euler_page(cfg, d):
         E(d["commit"][:12]), "".join('<li><span class="mono">%s</span> · output sha256 <span class="mono">%s</span> · <a href="data/euler1747/%s.out.txt">output</a></li>' % (E(k), E(v["output_sha256"][:16]), E(k[:-3])) for k, v in sorted(d["audits"].items())), E(reg["paper"]["cite"]), E(reg["paper"]["status"]), E(reg["paper"]["note"])))
     return G.shell(cfg, "Euler 1747 · " + cfg["title"], "".join(b), 0, "eu")
 
+def lean_sentence(recs):
+    """Describe, from the inventory itself, which chapters carry PHAT records and Lean-bound statements."""
+    rec = [r for r in recs if r.get("phat_records")]; withl = [r for r in recs if r.get("lean_receipt")]
+    nm = lambda rs: ", ".join(r["id"].split(".", 1)[-1] for r in rs)
+    p = ("PHAT LƎ∀N SLU records exist for %d chapter (%s): %d records supplied by the author. No other chapter has them."
+         % (len(rec), nm(rec), sum(r["phat_records"]["count"] for r in rec))) if len(rec) == 1 else (
+         "PHAT LƎ∀N SLU records exist for %d chapters (%s): %d records supplied by the author." % (len(rec), nm(rec), sum(r["phat_records"]["count"] for r in rec))) if rec else "No chapter has PHAT records yet."
+    n = sum(len(r["lean_receipt"].get("theorems", [])) for r in withl)
+    l = ("Lean-bound statements exist for %d chapter (%s): %d theorems with a stored author-side Lean replay and standard axioms only." % (len(withl), nm(withl), n)) if len(withl) == 1 else (
+        "Lean-bound statements exist for %d chapters (%s): %d theorems, each with a stored author-side Lean replay and standard axioms only." % (len(withl), nm(withl), n)) if withl else "No chapter has a Lean-bound statement yet."
+    return p + " " + l + " Independent review is pending for all of it. Euler 1747 is tracked on its own page."
+
 def build(inv, cfg, out):
     recs = sorted(inv["records"], key=lambda r: (ORDER.index(r["status"]), r["id"])); cn = inv["counts"]
     os.makedirs(os.path.join(out, "c"), exist_ok=True)
@@ -92,7 +104,7 @@ def build(inv, cfg, out):
     stats = [(len(recs), "Chapters"), (cn.get("PASS", 0), "Scripts that pass"), (cn.get("FAIL", 0) + cn.get("TIMEOUT", 0), "Scripts that fail or time out"), (cn.get("NO_SCRIPT", 0), "No script yet")]
     home = ['<div class="hero big"><span class="tag">%s · %s</span><h1>%s</h1><p class="sub">%s</p><p class="brand-line">%s · every chapter inspected, with what its script reports and what it does not</p><div class="bigstats">%s</div><p class="cta"><a class="btn" href="library.html">Open the library</a><a class="btn ghost" href="evidence.html">See what fails</a></p></div><main id="main" class="wide">' % (
         E(cfg["series"]), E(cfg["book_label"]), E(cfg["headline"]), E(cfg["tagline"]), E(cfg["brand"]), "".join("<div><b>%d</b><span>%s</span></div>" % (n, E(t)) for n, t in stats))]
-    home.append('<h2 class="sec">What this is, and is not</h2><div class="note">This is an inventory, not a translation ledger. Book VII has no PHAT records, SLU sentences or Lean-bound statements yet. Each chapter below is shown with the result of running its own verify script (%s). A passing script checks only what its HONESTY block says it checks. Nothing here is independently reviewed.</div></main>' % E(inv["repo_commit"][:8]))
+    home.append('<h2 class="sec">What this is, and is not</h2><div class="note">This is an inventory, not a translation ledger. This is not a Book VII translation ledger: it has no ledger of its own. %s Each chapter below is shown with the result of running its own verify script (%s). A passing script checks only what its HONESTY block says it checks. Nothing here is independently reviewed.</div></main>' % (E(lean_sentence(recs)), E(inv["repo_commit"][:8])))
     put("index.html", G.shell(cfg, cfg["title"], "".join(home), 0, ""))
     lib = ['<div class="hero"><span class="tag">%s</span><h1>The chapter library</h1><p class="sub">%d chapters. Search by title; filter by what their verify script reports.</p></div><main id="main" class="wide">' % (E(cfg["book_label"]), len(recs))]
     lib.append('<div class="filters lib"><input id="f-q" type="search" placeholder="Search chapters" aria-label="Search the library"><select id="f-sub" aria-label="Script result"><option value="">All results</option>%s</select><select id="f-kind" aria-label="Kind"><option value="">All kinds</option><option value="lean">Names a Lean file</option><option value="nolean">Names no Lean file</option><option value="neg">Script fails or times out</option></select><span id="f-count" class="mono"></span></div>' % "".join('<option value="%s">%s</option>' % (k, E(LABEL[k])) for k in ORDER if cn.get(k)))

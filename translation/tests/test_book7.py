@@ -339,3 +339,16 @@ class T2Correction(unittest.TestCase):
         # increasing in x, so no interior peak and below 1 on the whole stated regime
         xs = [i / 100 for i in range(1, 100)]; vals = [t ** b / (b + 1) for t in xs]
         self.assertTrue(all(a < c for a, c in zip(vals, vals[1:]))); self.assertLess(max(vals), 1)
+
+class LandingText(unittest.TestCase):
+    def test_landing_page_states_the_lean_bound_statements_that_exist(self):
+        idx = open(os.path.join(REPO, "book7/verify/index.html"), encoding="utf-8").read()
+        self.assertNotIn("no PHAT records, SLU sentences or Lean-bound statements", idx)
+        self.assertIn("Lean-bound statements exist for 1 chapter (ch-grodzins): 3 theorems", idx); self.assertIn("PHAT LƎ∀N SLU records exist for 1 chapter (ch-grodzins): 13 records", idx); self.assertNotIn("has no PHAT records", idx)
+        self.assertIn("Independent review is pending for all of it", idx)
+        src = open(os.path.join(REPO, "translation/site/inventory_site.py"), encoding="utf-8").read()
+        self.assertIn("def lean_sentence(recs)", src)
+        inv = json.load(open(os.path.join(REPO, "book7/verify/data/inventory.json"), encoding="utf-8"))
+        g = next(x for x in inv["records"] if x["id"] == "b7.ch-grodzins")
+        recs = json.load(open(os.path.join(REPO, g["phat_records"]["file"]), encoding="utf-8"))["records"]
+        self.assertEqual(g["phat_records"]["count"], len(recs))
