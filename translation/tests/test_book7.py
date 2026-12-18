@@ -352,3 +352,16 @@ class LandingText(unittest.TestCase):
         g = next(x for x in inv["records"] if x["id"] == "b7.ch-grodzins")
         recs = json.load(open(os.path.join(REPO, g["phat_records"]["file"]), encoding="utf-8"))["records"]
         self.assertEqual(g["phat_records"]["count"], len(recs))
+
+class UnevidencedClassification(unittest.TestCase):
+    """Every claim of Lean verification that names no evidence file is classified; a new one must be classified before CI passes."""
+    def test_register_equals_the_scanner_list(self):
+        sys.path.insert(0, os.path.join(REPO, "translation/book7")); import verified_claims as v
+        reg = json.load(open(os.path.join(REPO, "translation/book7/unevidenced-claims-classification.json"), encoding="utf-8"))
+        r = v.scan(REPO, os.path.join(REPO, "book7/verify/data/dm3-facts.json"))
+        now = {(x["page"], x["tag"]) for x in r["unevidenced"]}; was = {(x["page"], x["tag"]) for x in reg["claims"]}
+        self.assertEqual(sorted(now - was), [], "new claim without a class: add it to unevidenced-claims-classification.json")
+        self.assertEqual(sorted(was - now), [], "stale register entry: remove it (the claim was fixed)")
+        self.assertEqual(reg["total"], len(reg["claims"])); self.assertEqual(sum(c["count"] for c in reg["classes"].values()), reg["total"])
+        for c in reg["claims"]: self.assertIn(c["class"], reg["classes"]); self.assertTrue(c["next"])
+        self.assertIn("independent review is 0", reg["method"])

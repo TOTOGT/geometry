@@ -69,7 +69,7 @@ def scan(repo, dm3_facts=None):
             if not leans and not pys and re.search(r"zero\s+sorry|machine|kernel", tag, re.I):
                 unevidenced.append({"page": rel, "tag": tag[:140]})
     for f in findings: f["key"] = "%s|%s|%s" % (f["page"], f["kind"], f["file"] or hashlib.sha1(f["tag"].encode()).hexdigest()[:10])
-    return {"tags_examined": tags, "unevidenced_claims": len(unevidenced), "findings": findings, "lean_files_indexed": len(idx)}
+    return {"tags_examined": tags, "unevidenced_claims": len(unevidenced), "unevidenced": [{"page": u["page"], "tag": u["tag"]} for u in unevidenced], "findings": findings, "lean_files_indexed": len(idx)}
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--repo", default="."); ap.add_argument("--dm3-facts"); ap.add_argument("--baseline")
