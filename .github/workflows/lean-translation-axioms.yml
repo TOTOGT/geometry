@@ -1,9 +1,11 @@
 # Declaration-level axiom check for the Lean files that the translation ledger records.
 #
-# Covered: book7/Grodzins.lean (3 theorems, core Lean, no Mathlib) and book6/HeatLoss.lean and book6/HeatLimit.lean
-# (6 theorems, Mathlib). Each file prints `#print axioms` for its own declarations, so the compiler output IS the report; the
+# Covered: book7/Grodzins.lean (3 theorems, core Lean, no Mathlib), book6/HeatLoss.lean and book6/HeatLimit.lean
+# (6 theorems, Mathlib), and the Book VIII candidates book8/lean-candidates/tribonacci-2026-12-16/Candidate.lean (6) and
+# book8/lean-candidates/profile-audit-2026-12-16/Profile.lean (7), which imports Candidate. The Book VIII files are supplied candidates, not
+# the unmodified TribonacciMeasure.lean; a pass says only that these files compile with standard axioms. Each file prints `#print axioms` for its own declarations, so the compiler output IS the report; the
 # single gate tools/axiom_gate.py decides, and it fails on sorryAx, Lean.ofReduceBool or any axiom that is not propext,
-# Classical.choice or Quot.sound, and on a wrong theorem count. The expected counts (3, 5, 1) are checked against the
+# Classical.choice or Quot.sound, and on a wrong theorem count. The expected counts (3, 5, 1, 6, 7) are checked against the
 # `#print axioms` lines in the sources by translation/tests/test_translation_axioms.py, so they cannot drift quietly.
 #
 # What this does NOT show: that a theorem says what its name says (a person reads the statement), that the
@@ -21,6 +23,7 @@ on:
       - 'book6/HeatLoss.lean'
       - 'book6/HeatLimit.lean'
       - 'book7/Grodzins.lean'
+      - 'book8/lean-candidates/**/*.lean'
       - 'tools/axiom_gate.py'
       - 'lakefile.lean'
       - 'lean-toolchain'
@@ -73,13 +76,24 @@ jobs:
           LEAN_PATH="$LP" lake env lean -o /tmp/heat/HeatLimit.olean book6/HeatLimit.lean > /tmp/ax/heatlimit.txt 2>&1 || { cat /tmp/ax/heatlimit.txt; echo "::error::HeatLimit.lean did not compile"; exit 1; }
           cat /tmp/ax/heatlimit.txt
           python3 tools/axiom_gate.py /tmp/ax/heatlimit.txt 1
+      - name: Book VIII candidates (Mathlib)
+        run: |
+          set -u
+          mkdir -p /tmp/b8
+          lake env lean -o /tmp/b8/Candidate.olean book8/lean-candidates/tribonacci-2026-12-16/Candidate.lean > /tmp/ax/candidate.txt 2>&1 || { cat /tmp/ax/candidate.txt; echo "::error::Candidate.lean did not compile"; exit 1; }
+          cat /tmp/ax/candidate.txt
+          python3 tools/axiom_gate.py /tmp/ax/candidate.txt 6
+          LP="$(lake env printenv LEAN_PATH):/tmp/b8"
+          LEAN_PATH="$LP" lake env lean -o /tmp/b8/Profile.olean book8/lean-candidates/profile-audit-2026-12-16/Profile.lean > /tmp/ax/profile.txt 2>&1 || { cat /tmp/ax/profile.txt; echo "::error::Profile.lean did not compile"; exit 1; }
+          cat /tmp/ax/profile.txt
+          python3 tools/axiom_gate.py /tmp/ax/profile.txt 7
       - name: Receipt
         if: always()
         run: |
           set -u
           mkdir -p /tmp/receipt
           cp /tmp/ax/*.txt /tmp/receipt/ 2>/dev/null || true
-          { echo "commit: $GITHUB_SHA"; echo "run: $GITHUB_RUN_ID"; echo "toolchain pin: $(cat lean-toolchain)"; lean --version; sha256sum book7/Grodzins.lean book6/HeatLoss.lean book6/HeatLimit.lean tools/axiom_gate.py; } > /tmp/receipt/MANIFEST.txt
+          { echo "commit: $GITHUB_SHA"; echo "run: $GITHUB_RUN_ID"; echo "toolchain pin: $(cat lean-toolchain)"; lean --version; sha256sum book7/Grodzins.lean book6/HeatLoss.lean book6/HeatLimit.lean book8/lean-candidates/tribonacci-2026-12-16/Candidate.lean book8/lean-candidates/profile-audit-2026-12-16/Profile.lean tools/axiom_gate.py; } > /tmp/receipt/MANIFEST.txt
           cat /tmp/receipt/MANIFEST.txt
       - uses: actions/upload-artifact@v4
         if: always()
