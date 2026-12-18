@@ -19,7 +19,7 @@ def page(cfg, d):
     b.append('<h2 class="sec">The six Lean declarations</h2><div class="note"><b>%s</b> Toolchain line in the receipt: <span class="mono">%s</span>. Both <code class="inl">leanchecker</code> runs exited %s. A stored receipt is not a live Lean run, and nobody other than the author has replayed it. Independent review: 0.</div><table class="t"><thead><tr><th>Declaration</th><th>Source</th><th>Axioms reported</th><th>Status</th></tr></thead><tbody>%s</tbody></table>' % (
         E(L["status"]), E(L["version_line"][:90]), E(", ".join(str(x) for x in L["leanchecker_exit_codes"])),
         "".join('<tr><td class="mono">%s</td><td class="mono">%s:%d</td><td>%s</td><td>Author-verified; independent replay pending</td></tr>' % (E(x["name"]), E(x["file"]), x["line"], E(", ".join(x["axioms"] or ["none reported"]))) for x in L["declarations"])))
-    b.append('<p>Receipt sha256 <span class="mono">%s</span>; HeatLoss.lean <span class="mono">%s</span>; HeatLimit.lean <span class="mono">%s</span>.</p></main>' % (E(L["receipt_sha256"][:16]), E(L["HeatLoss.lean_sha256"][:16]), E(L["HeatLimit.lean_sha256"][:16])))
+    b.append('<p>Receipt sha256 <span class="mono">%s</span>; HeatLoss.lean <span class="mono">%s</span>; HeatLimit.lean <span class="mono">%s</span>. What each declaration reaches: <a href="dependencies.html">declaration dependencies</a>.</p></main>' % (E(L["receipt_sha256"][:16]), E(L["HeatLoss.lean_sha256"][:16]), E(L["HeatLimit.lean_sha256"][:16])))
     return G.shell(cfg, "Heat register · " + cfg["title"], "".join(b), 0, "")
 
 if __name__ == "__main__":
