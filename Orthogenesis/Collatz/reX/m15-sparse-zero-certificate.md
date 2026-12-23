@@ -1,0 +1,9 @@
+# m=15 full-key threshold certificate
+
+Status: exact computational certificate with transfer lemma (reported Lean-compiled and independently compile-replayed by Claude), base endpoint recurrence hand proof + exact DP; combined threshold not Lean verified. Not first rank-saturation depth.
+
+For m=15, M=32768,d=8192,c=11,a=27,k=8204. The script reproduces E[27,11]=V_11 and all lower V_b. 3^11=177147>=2M. All-odd transfer covers b=11..8188, hence 8178 slope classes. Remaining slopes 0..10 are supplied by V_s plus lifted B=s+d, while 8189..8191 use B=s. All 14 finish; output logs 408463 retained independently checked witnesses. The sparse-zero formula and exact run verification are as in m14-sparse-zero-certificate.md. For each accepted candidate, legal odd runs are checked by divisibility of x+1 by 2^L and exact formula; at each zero even parity is checked. The canonical witness is in [0,2^k), endpoint mod M and odd count match. Random candidate selection affects runtime, not existence proof. Six local worker processes operate on disjoint slope classes with deterministic per-class seeds; log ordering may differ on replay. The witness digest uses sorted t and lowercase hexadecimal r, newline-delimited, not the m14 decimal format.
+
+Lower certificate: geometry f0d4c7bddb2887813ddd8ae2297dbe0128e3754b, one-zero-gap-output.txt row m=15, k=8203: 2162 low missing, 7210 one-zero distinct, 1709 union missing (first missing 26283). It includes the allowed low endpoint superset and enumerates the entire lifted one-zero family, so persistence rules out every earlier k. Thus k*(15)=8204, confirming d+c+1 again.
+
+No exact universal formula yet. Independent replay and Lean threshold integration pending. The lower certificates already cover m=16..18; next upper test m=16 (prediction 16396) should use the same modular sparse-zero method with hexadecimal digests and measured resource budget. Avoid duplicate brute-force work.
