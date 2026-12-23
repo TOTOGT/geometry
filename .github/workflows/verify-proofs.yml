@@ -130,6 +130,19 @@ jobs:
           cat /tmp/collatz-pilaw.txt
           python3 tools/axiom_gate.py /tmp/collatz-pilaw.txt 3
 
+      - name: Kernel axiom check on Collatz multiples-of-three endpoint
+        run: |
+          set -e
+          cat > /tmp/collatz-three-endpoint.lean << 'EOF'
+          import Orthogenesis.Collatz.ThreeEndpoint
+          #print axioms ShortcutSelection.three_dvd_Tn_iff
+          #print axioms ShortcutSelection.three_endpoint_unique
+          EOF
+          lake env lean /tmp/collatz-three-endpoint.lean > /tmp/collatz-three-endpoint.txt
+          cat /tmp/collatz-three-endpoint.txt
+          python3 tools/axiom_gate.py /tmp/collatz-three-endpoint.txt 2
+          python3 Orthogenesis/Collatz/reX/three-endpoint-check.py
+
       # =================================================================
       # AUTHORITATIVE STEP. This is the only step that decides the job.
       # =================================================================
