@@ -117,6 +117,19 @@ jobs:
           python3 tools/axiom_gate.py /tmp/collatz-u3.txt 3
           python3 Orthogenesis/Collatz/reX/ternary-selection-check.py
 
+      - name: Kernel axiom check on the named Collatz piLaw bridge
+        run: |
+          set -e
+          cat > /tmp/collatz-pilaw.lean << 'EOF'
+          import Orthogenesis.Collatz.NamedPiLawBridge
+          #print axioms ShortcutSelection.piLaw_stp_stationary
+          #print axioms ShortcutSelection.piLaw_marginal
+          #print axioms ShortcutSelection.block_tv_sharp_piLaw
+          EOF
+          lake env lean /tmp/collatz-pilaw.lean > /tmp/collatz-pilaw.txt
+          cat /tmp/collatz-pilaw.txt
+          python3 tools/axiom_gate.py /tmp/collatz-pilaw.txt 3
+
       # =================================================================
       # AUTHORITATIVE STEP. This is the only step that decides the job.
       # =================================================================

@@ -62,6 +62,7 @@ import Orthogenesis.Collatz.ShortcutSelection
 import Orthogenesis.Collatz.SharpenedCoupling
 import Orthogenesis.Collatz.CutRankExact
 import Orthogenesis.Collatz.MarginalConsistency
+import Orthogenesis.Collatz.NamedPiLawBridge
 import Orthogenesis.Collatz.TernarySelection
 import Orthogenesis.Epilogue.EpilogueChecks
 import Orthogenesis.Overture.OvertureChecks
