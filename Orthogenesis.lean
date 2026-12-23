@@ -77,3 +77,6 @@ import Orthogenesis.NestedInfinities.EightChecks
 import Orthogenesis.Bifurcation.BifurcationDiscriminator
 import Orthogenesis.Bifurcation.AllostaticFold
 import Orthogenesis.Quantum.QubitAlgebra
+
+import Orthogenesis.Collatz.FoldedCount
+import Orthogenesis.Collatz.EventualPeriodic

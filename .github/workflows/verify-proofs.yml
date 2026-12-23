@@ -171,6 +171,26 @@ jobs:
           python3 tools/axiom_gate.py /tmp/collatz-periodic.txt 3
           python3 Orthogenesis/Collatz/reX/periodic-word-check.py
 
+      - name: Kernel axiom check on Collatz folded key arithmetic
+        run: |
+          set -e
+          lake env lean Orthogenesis/Collatz/FoldedCount.lean > /tmp/collatz-folded-count.txt
+          cat /tmp/collatz-folded-count.txt
+          python3 tools/axiom_gate.py /tmp/collatz-folded-count.txt 2
+
+      - name: Kernel axiom check on Collatz eventual periodic criterion
+        run: |
+          set -e
+          cat > /tmp/collatz-eventual.lean << 'EOF'
+          import Orthogenesis.Collatz.EventualPeriodic
+          #print axioms ShortcutSelection.prefix_endpoint_iff
+          #print axioms ShortcutSelection.prefix_endpoint_exists_iff
+          #print axioms ShortcutSelection.eventually_periodic_word_iff
+          EOF
+          lake env lean /tmp/collatz-eventual.lean > /tmp/collatz-eventual.txt
+          cat /tmp/collatz-eventual.txt
+          python3 tools/axiom_gate.py /tmp/collatz-eventual.txt 3
+
       # =================================================================
       # AUTHORITATIVE STEP. This is the only step that decides the job.
       # =================================================================
