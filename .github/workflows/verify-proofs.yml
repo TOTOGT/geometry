@@ -86,6 +86,16 @@ jobs:
       - name: Kernel axiom check on the Collatz C2 proof
         run: bash tools/verify-collatz-rex.sh c2
 
+      - name: Kernel axiom check on the imported Collatz C1 lower bound
+        run: |
+          set -e
+          lake env lean Orthogenesis/Collatz/FiniteRank.lean > /tmp/collatz-c1-lower.txt
+          cat /tmp/collatz-c1-lower.txt
+          python3 tools/axiom_gate.py /tmp/collatz-c1-lower.txt 3
+
+      - name: Kernel axiom check on the Collatz C1 exact rank
+        run: bash tools/verify-collatz-rex.sh c1
+
       # =================================================================
       # AUTHORITATIVE STEP. This is the only step that decides the job.
       # =================================================================
