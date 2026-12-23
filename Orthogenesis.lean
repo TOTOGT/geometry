@@ -58,6 +58,7 @@ import Orthogenesis.Taxonomy.FoldScaling
 import Orthogenesis.Scale.ScaleChecks
 import Orthogenesis.Polylaminin.PolylamininChecks
 import Orthogenesis.Collatz.CollatzChecks
+import Orthogenesis.Collatz.ShortcutSelection
 import Orthogenesis.Epilogue.EpilogueChecks
 import Orthogenesis.Overture.OvertureChecks
 import Orthogenesis.Hawking.HawkingConstants
