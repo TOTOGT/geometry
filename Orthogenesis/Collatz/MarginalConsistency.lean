@@ -41,7 +41,10 @@ theorem marginalWeight_sum {a : ℕ} (π : ZMod (3 ^ a) → ℝ)
 theorem reduceOdd_stp {a : ℕ} (b : ℕ) (h : ZMod (3 ^ a)) (c : Bool) (y : ZMod (3 ^ a)) :
     reduceOdd a b (stp h c y) =
       stp (reduceOdd a b h) c (reduceOdd a b y) := by
-  cases c <;> simp [stp, map_mul, map_add]
+  have h3 : reduceOdd a b (3 : ZMod (3 ^ a)) = (3 : ZMod (3 ^ (a - b))) := by
+    change reduceOdd a b (↑(3 : ℕ)) = ↑(3 : ℕ)
+    exact map_natCast (reduceOdd a b) 3
+  cases c <;> simp [stp, map_mul, map_add, h3]
 
 /-- The actual marginal in C2 is stationary for the reduced fair chain. -/
 theorem marginalWeight_stationary {a : ℕ} (h : ZMod (3 ^ a))
