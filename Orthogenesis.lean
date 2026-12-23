@@ -65,6 +65,7 @@ import Orthogenesis.Collatz.MarginalConsistency
 import Orthogenesis.Collatz.NamedPiLawBridge
 import Orthogenesis.Collatz.ThreeEndpoint
 import Orthogenesis.Collatz.StationarySupport
+import Orthogenesis.Collatz.PeriodicWord
 import Orthogenesis.Collatz.TernarySelection
 import Orthogenesis.Epilogue.EpilogueChecks
 import Orthogenesis.Overture.OvertureChecks

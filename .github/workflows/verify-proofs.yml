@@ -157,6 +157,20 @@ jobs:
           cat /tmp/collatz-support.txt
           python3 tools/axiom_gate.py /tmp/collatz-support.txt 4
 
+      - name: Kernel axiom check on Collatz periodic-word criterion
+        run: |
+          set -e
+          cat > /tmp/collatz-periodic.lean << 'EOF'
+          import Orthogenesis.Collatz.PeriodicWord
+          #print axioms ShortcutSelection.word_fixed_iff
+          #print axioms ShortcutSelection.integer_cycle_word_iff
+          #print axioms ShortcutSelection.positive_cycle_word_iff
+          EOF
+          lake env lean /tmp/collatz-periodic.lean > /tmp/collatz-periodic.txt
+          cat /tmp/collatz-periodic.txt
+          python3 tools/axiom_gate.py /tmp/collatz-periodic.txt 3
+          python3 Orthogenesis/Collatz/reX/periodic-word-check.py
+
       # =================================================================
       # AUTHORITATIVE STEP. This is the only step that decides the job.
       # =================================================================
