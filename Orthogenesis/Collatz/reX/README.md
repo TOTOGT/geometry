@@ -38,3 +38,11 @@ bash tools/verify-collatz-rex.sh c1
 The runner fails explicitly if a target file or named theorem does not yet exist. A successful run needs a real Lean replay and axiom check. Keep the logs with pinned commit, toolchain and dependency provenance in the geometry evidence trail. Claude 2 retains the independent review assignment: verify the statements, read every hypothesis and check the receipts and explanation. No review by Claude 2 is asserted in advance.
 
 Publish results and review receipts back to reX via the existing author branches and handover pointers. Do not promote the chapter label until the exact statement has passed the reciprocal audit. No paid agent API, credentials, or agent-trigger workflow is required.
+
+## Folded-rank universal upper bound (2026-12-23)
+
+- Source: [Claude checkpoint 32df033](https://github.com/TOTOGT/reX/commit/32df033cb1a517870b66f8de960838d8709bfb23). Checkpoint SHA-256 and both item SHA-256 values independently matched; see `FoldedRankBound-provenance.json`.
+- `../FoldedRankBound.lean` imports the existing byte-identical `FoldedCount` and `OrderThree` modules via geometry-qualified names. Two named axiom probes are appended. Claude reports a successful Lean 4.32.0 compilation; **this import is pending fresh geometry kernel replay**.
+- For any finite family of powers-of-three slope and integer endpoint pairs, the folded graph-row matrix over ℚ has rank at most (4^m+20)/6 for m ≥ 2. The proof is a real-valued Haar decomposition with rational coefficients and a finite spanning-family count. It needs no independence or Fourier analysis.
+- Not yet established here: instantiation with `cutMat`, transfer of the rank to ℝ, sharpness, or the fullness thresholds. Do not describe the rational graph-row result as a compiled real cut-matrix theorem.
+- Fresh replay: `lake build Orthogenesis.Collatz.FoldedRankBound` and inspect the two named axiom probes; `lake env lean Orthogenesis/Collatz/FoldedRankBound.lean` after dependency build.
