@@ -143,6 +143,20 @@ jobs:
           python3 tools/axiom_gate.py /tmp/collatz-three-endpoint.txt 2
           python3 Orthogenesis/Collatz/reX/three-endpoint-check.py
 
+      - name: Kernel axiom check on Collatz stationary support and frequency
+        run: |
+          set -e
+          cat > /tmp/collatz-support.lean << 'EOF'
+          import Orthogenesis.Collatz.StationarySupport
+          #print axioms ShortcutSelection.stationary_halved_zero
+          #print axioms ShortcutSelection.piLaw_zero_mod_three
+          #print axioms ShortcutSelection.piWindowFreq_abs_le_sharp
+          #print axioms ShortcutSelection.piWindowFreq_le_sharp_enclosure
+          EOF
+          lake env lean /tmp/collatz-support.lean > /tmp/collatz-support.txt
+          cat /tmp/collatz-support.txt
+          python3 tools/axiom_gate.py /tmp/collatz-support.txt 4
+
       # =================================================================
       # AUTHORITATIVE STEP. This is the only step that decides the job.
       # =================================================================
