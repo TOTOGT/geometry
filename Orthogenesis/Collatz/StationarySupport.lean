@@ -32,7 +32,10 @@ theorem stationary_halved_zero {X : Type*} [Fintype X]
 
 /-- Reduction modulo 3 at any positive tower level. -/
 def modThree (a : ℕ) (ha : 1 ≤ a) : ZMod (3 ^ a) →+* ZMod 3 :=
-  ZMod.castHom (by simpa using (pow_dvd_pow 3 ha)) _
+  ZMod.castHom (show (3 : ℕ) ∣ 3 ^ a from by
+    have h : (3 : ℕ) ^ 1 ∣ 3 ^ a := pow_dvd_pow 3 ha
+    rw [pow_one] at h
+    exact h) (ZMod 3)
 
 /-- In the named stationary law, multiples of three have zero mass. -/
 theorem piLaw_zero_mod_three (a : ℕ) (ha : 1 ≤ a) (x : ZMod (3 ^ a))
