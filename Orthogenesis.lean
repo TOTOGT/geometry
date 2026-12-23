@@ -80,3 +80,6 @@ import Orthogenesis.Quantum.QubitAlgebra
 
 import Orthogenesis.Collatz.FoldedCount
 import Orthogenesis.Collatz.EventualPeriodic
+
+import Orthogenesis.Collatz.OrderThree
+import Orthogenesis.Collatz.EventualCombined

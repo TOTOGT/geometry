@@ -191,6 +191,25 @@ jobs:
           cat /tmp/collatz-eventual.txt
           python3 tools/axiom_gate.py /tmp/collatz-eventual.txt 3
 
+      - name: Kernel axiom check on Collatz order of three
+        run: |
+          set -e
+          lake env lean Orthogenesis/Collatz/OrderThree.lean > /tmp/collatz-order-three.txt
+          cat /tmp/collatz-order-three.txt
+          python3 tools/axiom_gate.py /tmp/collatz-order-three.txt 1
+
+      - name: Kernel axiom check on Collatz combined eventual criterion
+        run: |
+          set -e
+          cat > /tmp/collatz-combined.lean << 'EOF'
+          import Orthogenesis.Collatz.EventualCombined
+          #print axioms ShortcutSelection.period_denominator_coprime
+          #print axioms ShortcutSelection.eventual_combined_iff
+          EOF
+          lake env lean /tmp/collatz-combined.lean > /tmp/collatz-combined.txt
+          cat /tmp/collatz-combined.txt
+          python3 tools/axiom_gate.py /tmp/collatz-combined.txt 2
+
       # =================================================================
       # AUTHORITATIVE STEP. This is the only step that decides the job.
       # =================================================================
