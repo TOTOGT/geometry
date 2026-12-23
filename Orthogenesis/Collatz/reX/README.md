@@ -46,3 +46,7 @@ Publish results and review receipts back to reX via the existing author branches
 - For any finite family of powers-of-three slope and integer endpoint pairs, the folded graph-row matrix over ℚ has rank at most (4^m+20)/6 for m ≥ 2. The proof is a real-valued Haar decomposition with rational coefficients and a finite spanning-family count. It needs no independence or Fourier analysis.
 - Not yet established here: instantiation with `cutMat`, transfer of the rank to ℝ, sharpness, or the fullness thresholds. Do not describe the rational graph-row result as a compiled real cut-matrix theorem.
 - Fresh replay: `lake build Orthogenesis.Collatz.FoldedRankBound` and inspect the two named axiom probes; `lake env lean Orthogenesis/Collatz/FoldedRankBound.lean` after dependency build.
+
+## Stationary-law integer denominator (2026-12-23)
+
+`stationary_denominator.md`: general divisor upper bound and gcd reduction (hand proof); `stationary_denominator.py` and `stationary_denominator-output.txt`: exact finite replay through level 10. `../StationaryCycle.lean` is a generic real recurrence lemma candidate, pending fresh geometry CI; it does not prove the full modular denominator theorem or identify piLaw.

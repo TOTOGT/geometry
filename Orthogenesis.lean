@@ -84,3 +84,4 @@ import Orthogenesis.Collatz.EventualPeriodic
 import Orthogenesis.Collatz.OrderThree
 import Orthogenesis.Collatz.EventualCombined
 import Orthogenesis.Collatz.FoldedRankBound
+import Orthogenesis.Collatz.StationaryCycle
