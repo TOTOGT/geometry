@@ -96,6 +96,19 @@ jobs:
       - name: Kernel axiom check on the Collatz C1 exact rank
         run: bash tools/verify-collatz-rex.sh c1
 
+      - name: Kernel axiom check on the Collatz marginal bridge
+        run: |
+          set -e
+          cat > /tmp/collatz-marginal.lean << 'EOF'
+          import Orthogenesis.Collatz.MarginalConsistency
+          #print axioms ShortcutSelection.marginalWeight_stationary
+          #print axioms ShortcutSelection.block_tv_sharp_of_consistent
+          #print axioms ShortcutSelection.sharp_bound_le_binomial
+          EOF
+          lake env lean /tmp/collatz-marginal.lean > /tmp/collatz-marginal.txt
+          cat /tmp/collatz-marginal.txt
+          python3 tools/axiom_gate.py /tmp/collatz-marginal.txt 3
+
       # =================================================================
       # AUTHORITATIVE STEP. This is the only step that decides the job.
       # =================================================================

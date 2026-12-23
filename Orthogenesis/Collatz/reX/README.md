@@ -8,7 +8,7 @@ This is the chapter attachment for the public C1 and C2 proof obligations. The w
 - **C1:** `C1-rank-certificate.md` establishes the exact cut rank for (2^m \ge 3^k), and the signed-projection rank and lower bound for arbitrary positive suffix length. `C1-review.md` is Claude's independent hand review. `C1-check.py` and its run log provide finite exact-arithmetic checks.
 - **C2:** the Coupling section of `C1-C2-original-proof.md`, `C2-explainability.md`, and `C2-review.md` give the sharpened total-variation bound, its interpretation, and independent review. `C2-check.py` provides finite exact-rational checks.
 - `provenance.json` binds the copied files to their public source commits and byte hashes. Source reports are labelled as reported; test logs are from the replay of the copied Python files in this preparation environment.
-- C1 and C2 remain independently reviewed hand proofs pending actual Lean compilation. Neither is a proof of Collatz convergence. The earlier enclosure bridge retains its explicit hypotheses.
+- C1's sharper lower bound was compiled by Claude at reX 7554d68 and replayed as the imported geometry FiniteRank module in CI run 51242254444 (all three printed axioms permitted). The exact-rank extension had two Lean errors in that run; the corrected candidate is pending replay. C2's actual pushforward-marginal bound and exact disagreement formula compiled and passed the two-name kernel axiom gate in geometry run 51241684229. The marginal stationarity and comparison-with-binomial extension remains pending replay. Neither is a proof of Collatz convergence. The earlier enclosure bridge retains its explicit hypotheses.
 
 ## Run in geometry
 

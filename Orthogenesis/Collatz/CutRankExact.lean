@@ -85,7 +85,8 @@ theorem endpointPairs_card (k : ℕ) :
       have hb : odd (itin k r) = b := (congrArg Prod.fst he).trans hpb
       refine Finset.mem_image.2 ⟨Tn k r, Finset.mem_image.2
         ⟨r, Finset.mem_filter.2 ⟨hr, hb⟩, rfl⟩, ?_⟩
-      exact Prod.ext hpb.symm (congrArg Prod.snd he)
+      have hs : Tn k r = p.2 := congrArg Prod.snd he
+      exact Prod.ext hpb.symm hs
   rw [← hset, Finset.card_image_of_injective _ (fun a b h => (Prod.mk.inj h).2 :
     Function.Injective (fun t : ℤ => (b, t)))]
 
@@ -104,9 +105,9 @@ theorem cut_rank_exact (k m : ℕ) (hm : 3 ^ k ≤ 2 ^ m) :
       simp at h hm
       omega
     subst k
-    have hsingle : Finset.Ico (0 : ℤ) (2 ^ (0 : ℕ)) = {0} := by
+    have hsingle : Finset.Ico (0 : ℤ) 1 = {0} := by
       ext x
-      simp only [pow_zero, Finset.mem_Ico, Finset.mem_singleton]
+      simp only [Finset.mem_Ico, Finset.mem_singleton]
       omega
     have he := cut_rank_ge 0 0 hm
     simpa [endpointPairs, hsingle] using he
