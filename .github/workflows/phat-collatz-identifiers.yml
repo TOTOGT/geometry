@@ -1,0 +1,35 @@
+name: PHAT Collatz identifier index
+on:
+  push:
+    branches: [chatgpt/collatz-chapter-rex]
+    paths:
+      - 'Orthogenesis/Collatz/reX/**'
+      - 'tools/phat_identifiers.py'
+      - 'tools/test_phat_identifiers.py'
+      - 'phat/spec-v0.2/**'
+      - '.github/workflows/phat-collatz-identifiers.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  identifier-index:
+    if: github.ref == 'refs/heads/chatgpt/collatz-chapter-rex'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: python3 tools/test_phat_identifiers.py
+      - name: Generate and compare identifier delta index
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          while IFS= read -r -d '' p; do args+=(--mapping "$p"); done < <(find Orthogenesis/Collatz/reX -name SLU-PHAT-collatz-delta.json -print0)
+          test "${#args[@]}" -gt 0
+          python3 tools/phat_identifiers.py "${args[@]}" --ckfu phat/spec-v0.2/examples/arith.ckfu --out "$RUNNER_TEMP/phat-identifiers.json"
+          python3 tools/phat_identifiers.py "${args[@]}" --ckfu phat/spec-v0.2/examples/arith.ckfu --out Orthogenesis/Collatz/reX/phat-identifiers.json --check
+      - name: Publish generated index
+        uses: actions/upload-artifact@v4
+        with:
+          name: phat-collatz-identifiers
+          path: ${{ runner.temp }}/phat-identifiers.json
