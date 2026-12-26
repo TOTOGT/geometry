@@ -159,7 +159,8 @@ def b6():
             ok(tgt.exists(), f"{page.name} -> {u}")
         txt = re.sub(r"<[^>]+>", " ", s)
         ok(not re.search(r"LAW3M|CADASTRO|AI4[- ]?ME", txt, re.I), f"{page.name} names no private project")
-        ok(not re.search(r"Lean[- ](checked|verified|compiled)(?!\W+(none|no|not|nothing))", txt, re.I) or "nothing is Lean" in txt, f"{page.name} makes no Lean-checked claim")
+        claims = [m for m in re.finditer(r"Lean[- ](checked|verified|compiled)", txt, re.I) if not re.search(r"\b(nothing|not|no|never|none|neither)\b", txt[max(0, m.start() - 60):m.start()], re.I)]
+        ok(not claims, f"{page.name} makes no unnegated Lean-checked claim")
     c = ch.read_text(encoding="utf8")
     ok(("not legal advice" in c.lower()) and ("model" in c.lower()), "chapter carries the not-legal-advice and model-only statements")
     ok("al-Khw" not in re.sub(r"<[^>]+>", " ", c) or "unverified" in c.lower(), "any al-Khwarizmi mention is marked unverified")
