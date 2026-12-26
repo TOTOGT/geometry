@@ -41,7 +41,7 @@
 <ol>
 <li>\(\sum_i a_i = (E/T)\sum_i f_i = E\): the estate is conserved.</li>
 <li>\(a_i \le E f_i\) because \(T > 1\): nobody receives more than their stated share of \(E\).</li>
-<li>\(a_i / a_j = f_i / f_j\) when \(f_j > 0\): the ratios are preserved.</li>
+<li>\(a_i f_j = a_j f_i\) for all \(i, j\): the ratios are preserved. This cross-multiplied form is valid for every \(E \ge 0\), including \(E = 0\). When \(E > 0\) and \(f_j > 0\) it reads \(a_i / a_j = f_i / f_j\).</li>
 <li><em>Scale invariance.</em> Replacing \(f\) by \(kf\) with \(k > 0\) gives the same \(a\), since \(kf_i / (kT) = f_i/T\).</li>
 <li><em>Idempotence.</em> Dividing the shares by \(T\) first gives a vector summing to 1, and abating that changes nothing.</li>
 <li><em>Uniqueness.</em> Among allocations of the form \(a = \lambda f\) (proportional to the stated shares), \(\sum_i a_i = \lambda T = E\) forces \(\lambda = E/T\). So proportional abatement is the only proportional rule that conserves \(E\).</li>
@@ -49,13 +49,13 @@
 <p>Item 6 is the precise sense in which this rule is forced. It does not say a legal system must be proportional. Rules that serve some claims before others are not proportional, and they are not modelled here.</p>
 
 <h3>L7c. Shares summing to less than 1: the residue</h3>
-<p>If \(T < 1\) and \(a_i = E f_i\), then \(\sum_i a_i = E T < E\), so the rule falls short by exactly \(E(1-T)\). Conservation is restored by adding an explicit <em>residue recipient</em> that receives \(E(1-T)\). The model must name such a recipient or declare the shortfall unallocated. A rule that says nothing is not conserving.</p>
+<p>If \(T < 1\) and \(a_i = E f_i\), then \(\sum_i a_i = E T < E\), so the rule falls short by exactly \(E(1-T)\). The inequality \(ET \le E\) always holds, and it is strict exactly when \(E > 0\); for \(E = 0\) the shortfall is 0. Conservation is restored by adding an explicit <em>residue recipient</em> that receives \(E(1-T)\). The model must name such a recipient or declare the shortfall unallocated. A rule that says nothing is not conserving.</p>
 
 <h3>L7d. Whole cents: largest remainder</h3>
-<p>Let \(E\) be a whole number of cents and \(w_i\) positive integer weights with \(W = \sum_i w_i\). Put \(q_i = E w_i / W\), so \(\sum_i q_i = E\). Set \(a_i = \lfloor q_i \rfloor\) and let \(r = E - \sum_i \lfloor q_i \rfloor\). Then \(r = \sum_i (q_i - \lfloor q_i \rfloor)\) is a whole number. Give one extra cent to each of the \(r\) recipients with the largest fractional parts, breaking ties by position.</p>
+<p>Let \(E \ge 0\) be a whole number of cents and \(w_i\) non-negative integer weights with \(W = \sum_i w_i > 0\) (zero weights are allowed and always receive 0). Put \(q_i = E w_i / W\), so \(\sum_i q_i = E\). Set \(a_i = \lfloor q_i \rfloor\) and let \(r = E - \sum_i \lfloor q_i \rfloor\). Then \(r = \sum_i (q_i - \lfloor q_i \rfloor)\) is a whole number. Give one extra cent to each of the \(r\) recipients with the largest fractional parts, breaking ties by position.</p>
 <ol>
 <li><em>Conservation.</em> The parts sum to \(\sum_i \lfloor q_i \rfloor + r = E\).</li>
-<li><em>Within one cent.</em> Each \(a_i\) is either \(\lfloor q_i \rfloor\) or \(\lfloor q_i \rfloor + 1\). Let \(m\) be the number of \(i\) with positive fractional part. Each such part is below 1, so \(r < m\), which means the \(r\) extra cents all go to recipients whose fractional part is positive. Hence \(|a_i - q_i| < 1\) for every \(i\).</li>
+<li><em>Within one cent.</em> Each \(a_i\) is either \(\lfloor q_i \rfloor\) or \(\lfloor q_i \rfloor + 1\). Let \(m\) be the number of \(i\) with positive fractional part. If \(m = 0\), every quota is a whole number, \(r = 0\), and no extra cent is awarded. If \(m > 0\), each positive part is below 1, so \(r < m\), which means the \(r\) extra cents all go to recipients whose fractional part is positive. In both cases \(|a_i - q_i| < 1\) for every \(i\). The proof does not depend on how ties among equal positive remainders are broken.</li>
 </ol>
 <p><strong>Negative result.</strong> Ties matter. With \(E = 4\) cents the weights \((3,5)\) give \((2,2)\), while the weights \((5,3)\), the same two people in the other order, give \((3,1)\). Both conserve, but the individual outcome depends on position. So a tie-break rule is part of the model and is a policy choice that mathematics does not make. Rounding each share separately is not a substitute: 100 cents split in three equal parts and rounded separately gives \(33+33+33 = 99\).</p>
 
@@ -63,7 +63,7 @@
 <p>Take a finite rooted tree. Each node is either <em>alive</em> or not. A node is <em>live-bearing</em> if it or some descendant is alive. Define \(\mathrm{split}(v, x)\) as follows. If \(v\) is alive, it receives \(x\). Otherwise let \(k\) be the number of live-bearing children of \(v\). If \(k = 0\), the amount \(x\) is left unallocated. If \(k \ge 1\), each live-bearing child receives \(\mathrm{split}(\cdot, x/k)\). Start at the root with \(x = E\) and take the root as not alive.</p>
 <p><em>Claim A (conservation).</em> The allocations plus the unallocated amount equal \(x\). <em>Proof</em>, by induction on the height of the subtree: an alive node allocates \(x\); a node with no live-bearing child leaves \(x\) unallocated; otherwise the \(k\) children each conserve \(x/k\) by the induction hypothesis, and \(k \cdot (x/k) = x\). &#8718;</p>
 <p><em>Claim B (path product).</em> A recipient at the end of a path whose ancestors have \(k_1,\dots,k_m\) live-bearing children receives exactly \(E/(k_1 k_2 \cdots k_m)\). <em>Proof:</em> unroll the recursion. &#8718;</p>
-<p>The algebra here is that of a weighted tree in which, at every internal node, the weights going down sum to 1. The weight of a leaf is the product of the edge weights on its path, and the leaf weights sum to 1 when at least one leaf is alive. This is conservation of flow. It is a statement about the model above. How a given legal system actually passes shares down a family is a separate and jurisdiction-specific question, and nothing here answers it.</p>
+<p>The algebra here is that of a weighted tree in which, at every internal node, the weights going down sum to 1. A <em>recipient</em> is an alive node; it need not be a structural leaf of the family tree, because an alive internal node receives its share and the descent stops there. The weight of a recipient is the product of the edge weights on its path, and the recipient weights sum to 1 when at least one node is alive. This is conservation of flow. It is a statement about the model above. How a given legal system actually passes shares down a family is a separate and jurisdiction-specific question, and nothing here answers it.</p>
 
 <h2>4. What the exact replay shows <span class="chip">AUTHOR-RUN</span></h2>
 <p>The script <a href="ch04-verify.py">ch04-verify.py</a> uses exact rational arithmetic (no floating point) with a fixed seed. It was written and run before this section was written. Its results:</p>
@@ -72,10 +72,10 @@
 <tr><td>L7a, shares sum to 1</td><td>20,000 random</td><td>sum equals \(E\) exactly in all</td></tr>
 <tr><td>L7b, \(T > 1\)</td><td>19,682 with \(T > 1\)</td><td>conservation, \(a_i \le E f_i\), ratios, scale invariance, idempotence, uniqueness: all hold</td></tr>
 <tr><td>L7c, \(T < 1\)</td><td>10,000</td><td>shortfall is exactly \(E(1-T)\); with an explicit residue recipient conservation holds in all</td></tr>
-<tr><td>L7d, whole cents</td><td>20,000 random</td><td>sum equals \(E\) exactly; each part within one cent; deterministic</td></tr>
-<tr><td>L7e, trees</td><td>5,000 random trees</td><td>allocations plus unallocated equal \(E\) exactly; each leaf equals the path product. 3,491 trees had at least one recipient and 1,509 had nobody alive, so \(E\) stayed unallocated</td></tr>
+<tr><td>L7d, whole cents</td><td>20,000 random, plus 50,700 exhaustive (\(n \le 5\), weights 0 to 4, \(E = 0\) to 12)</td><td>sum equals \(E\) exactly; each part strictly within one cent; non-negative; an extra cent never goes to an integer quota; zero weights receive 0; deterministic</td></tr>
+<tr><td>L7e, trees</td><td>5,000 random trees</td><td>allocations plus unallocated equal \(E\) exactly; each recipient equals the path product. 3,491 trees had at least one recipient and 1,509 had nobody alive, so \(E\) stayed unallocated; in 3,102 trees a living internal node was a recipient</td></tr>
 </table>
-<p><strong>Controls.</strong> Rounding each share separately lost conservation in 7,472 of 20,000 cases, so the conservation check can fail. A planted bug in the divisor makes the script exit with failure on the conservation, scale-invariance, idempotence and both tree checks. A passing run is a replay of finite random cases. It is not a proof, and the proofs above are not made stronger by it.</p>
+<p><strong>Regression cases</strong> (added after the first review): zero estate, zero weights and entirely integral quotas are tested by name, and the script contains no floating-point sampling or rounding call. <strong>Controls.</strong> Rounding each share separately lost conservation in 7,472 of 20,000 cases, so the conservation check can fail. A planted bug in the divisor makes the script exit with failure on the conservation, scale-invariance, idempotence and both tree checks. A passing run is a replay of finite random cases. It is not a proof, and the proofs above are not made stronger by it.</p>
 
 <h2>5. Limits and what is not modelled</h2>
 <ul>
@@ -102,13 +102,19 @@ theorem l7a {ι : Type*} [Fintype ι] (E : ℚ) (f : ι → ℚ)
 <p>Phase I (section 7) records a recalled premise: that the early history of algebra is connected to partition and inheritance problems, as in the stated aims and worked examples of al-Khw&#257;rizm&#299;'s <em>al-jabr</em> (about 820). That recollection has <strong>not been checked</strong> against a primary translation or a scholarly source, and Phase I recommends phrasing it as "in the motivation and worked examples of" and not as "born out of". Phase I likewise records the so-called <em>'awl</em> (proportional reduction) idea in inheritance law as recalled and jurisdiction-specific. Nothing in sections 2 to 5 depends on either. They are kept separate from the mathematics on purpose.</p>
 
 <h2>8. Review status</h2>
-<div class="card"><strong>L7d only, reviewed 2026-12-26 by GPT, reported to the author and recorded here as relayed.</strong> Reviewed text: commit <code>b4de44a1</code>. Dispositions:
+<div class="card"><strong>Review 1, L7d only, 2026-12-26, GPT, reported to the author and recorded as relayed.</strong> Reviewed text: commit <code>b4de44a1</code>.
 <ul>
-<li><strong>GPT-ANALYTICAL:</strong> the L7d statement (exact conservation and strict within-one-cent bound) was accepted under the stated assumptions, with an independently written proof. The reviewer notes that the proof holds for any tie-break rule among equal positive remainders, and for non-negative weights with positive total (the chapter's statement uses positive integer weights; the wider case is the reviewer's observation, not yet written into section 3).</li>
-<li><strong>GPT-REPRODUCED (reported):</strong> a separately written exact-rational allocator, run on 86,676 exhaustive finite cases and 20,000 seeded random cases, reproduced conservation, the strict bound, non-negativity, extra cents only to positive remainders, scale invariance, and the tie-order counterexample. The author has not seen that code or its output.</li>
-<li><strong>Not yet reviewed:</strong> L7a, L7b, L7c, L7e; the author's script at source level (a source-level replay of <a href="ch04-verify.py">ch04-verify.py</a> is pending); the section 6 specification text. No Lean verification of any statement exists.</li>
-<li>Legal interpretation is outside the review and outside this chapter.</li>
-</ul></div>
+<li><strong>GPT-ANALYTICAL:</strong> the L7d statement (exact conservation and strict within-one-cent bound) was accepted under the stated assumptions, with an independently written proof valid for any tie-break rule.</li>
+<li><strong>GPT-REPRODUCED (reported):</strong> a separately written exact-rational allocator, run on 86,676 exhaustive finite cases and 20,000 seeded random cases, reproduced conservation, the strict bound, non-negativity, extra cents only to positive remainders, scale invariance and the tie-order counterexample. The author has not seen that code or its output.</li>
+</ul>
+<strong>Review 2, Chapter IV as a whole, 2026-12-26, GPT, reported to the author and recorded as relayed.</strong> Reviewed text: files supplied from commit <code>b4de44a1</code>; the reviewer records SHA-256 prefixes <code>b2d9a475641f31c2</code> (ch04-verify.py) and <code>0f71b7b370cc0609</code> (chapter HTML) and states it cannot itself tie those bytes to the Git commit.
+<ul>
+<li><strong>GPT-REPRODUCED:</strong> the author's script, run unmodified, reproduced blocks 1 to 5 (74,682 cases in all), the 7,472 of 20,000 naive-rounding failures, and the 3,491 and 1,509 tree counts. The planted-error run produced five mathematical failures. The final page-validation block could not complete because the repository pages were not supplied. This is not a validation of the whole repository.</li>
+<li><strong>GPT-ANALYTICAL:</strong> L7a accepted; L7b and L7c accepted with minor amendments; L7d accepted with a proof edge case; L7e accepted with a terminology clarification.</li>
+<li><strong>Findings, all addressed in the commit after <code>0ce44657</code>:</strong> CJ-01 (L7b ratio needs \(E > 0\); now stated by cross-multiplication). CJ-02 (L7c: \(ET < E\) is false at \(E = 0\); now \(\le\), strict for \(E > 0\)). CJ-03 (L7d: the case \(m = 0\) was not handled; now explicit). CJ-04 (L7e: recipients versus structural leaves; wording changed, and the script counts trees where a living internal node is a recipient). CJ-05 (regression cases for zero estates, zero weights and integral quotas added, an exhaustive small grid added, and floating-point calls removed from the script).</li>
+<li><strong>Not yet independently replayed:</strong> the amended script and chapter. The amendments are the author's, made in response to the findings. No independent reader has seen them.</li>
+</ul>
+Legal interpretation is outside both reviews and outside this chapter. <strong>No statement has been Lean-checked.</strong></div>
 
 <footer>Principia Orthogona &middot; Book XXXI (reserved) &middot; Chapter IV draft &middot; G6 LLC, Newark, NJ &middot; version 2026-12-26</footer>
 </div>

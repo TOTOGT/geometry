@@ -19,6 +19,7 @@ what any statute or court provides, and it is not Lean-checked.
                                              per-share rounding loses conservation
   [5] L7e  per-stirpes tree split:           sum of allocations + unallocated == E; each leaf equals E times the
                                              product of 1/k along its path (flow conservation)
+  [4b] regression cases (CJ-05): zero estate, zero weights, all-integral quotas, exhaustive small grid
   [6] pages: chapter and index exist, links resolve, tags balance, no private-project names, no Lean claim
 Standard library only. Exit 0 iff every block holds. --control plants bugs; the planted run must exit 1.
 """
@@ -66,6 +67,9 @@ def b2():
         k = F(r.randint(1, 9), r.randint(1, 9)); c["scale"] += (abate(E, [k * x for x in f]) != abate(E, f))
         g = [x / sum(f) for x in f]; c["idem"] += (abate(E, g) != abate(E, f))     # normalising first changes nothing
         lam = E / sum(f); c["uniq"] += (sum(lam * x for x in f) != E)               # lambda*f sums to E only at lambda=E/T
+    z = abate(F(0), [F(3), F(2)]); ok(z == [0, 0] and sum(z) == 0, "regression E = 0: abated allocations are all 0 and conserve E (CJ-01)")
+    fz = [F(3), F(2), F(5)]; az = abate(F(0), fz)
+    ok(all(az[i] * fz[j] == az[j] * fz[i] for i in range(3) for j in range(3)), "regression E = 0: ratio preservation holds in the cross-multiplied form a_i f_j = a_j f_i")
     ok(c["used"] > 1000, f"{c['used']} cases with T > 1")
     ok(c["sum"] == 0, "sum of abated allocations == E exactly")
     ok(c["le"] == 0, "no recipient receives more than E*f_i")
@@ -82,10 +86,11 @@ def b3():
         if T >= 1: f = [x / (T + F(r.randint(1, 5), r.randint(1, 5))) for x in f]; T = sum(f)
         if T >= 1: continue
         used += 1; E = F(r.randint(1, 10**6), r.randint(1, 50)); a = [E * x for x in f]
-        short += (E - sum(a) == E * (1 - T) and E * (1 - T) > 0)           # the shortfall is exactly the residue
+        short += (E - sum(a) == E * (1 - T) and E * (1 - T) > 0 and E * T < E)           # the shortfall is exactly the residue
         withres += (sum(a) + E * (1 - T) == E)
     ok(used > 1000 and short == used, f"{used} cases: without a residue recipient the sum is short by exactly E(1-T) in all")
     ok(withres == used, "with an explicit residue recipient of E(1-T), conservation holds in all")
+    ok(not (F(0) * F(1, 2) < F(0)) and F(0) * F(1, 2) <= F(0), "regression E = 0, T = 1/2: E*T < E is false and E*T <= E is true, so the statement needs <= (strict only for E > 0) (CJ-02)")
 
 def lr_cents(E, w, tie="index"):
     W = sum(w); q = [F(E * x, 1) / W for x in w]; a = [floor(x) for x in q]; left = E - sum(a)
@@ -105,19 +110,40 @@ def b4():
     ok(c["near"] == 0, "every part is within one cent of its exact share (strictly less than 1)")
     ok(c["det"] == 0, "deterministic: same input, same output")
     ok(c["naive"] > 0, f"CONTROL: naive per-share rounding loses conservation in {c['naive']} of {c['naive_n']} cases (so the check can fail)")
-    ok(sum(round(100 / 3) for _ in range(3)) != 100, "CONTROL: 100 cents in three equal parts, rounded separately, gives 99")
+    ok(3 * int(F(100, 3) + F(1, 2)) != 100, "CONTROL: 100 cents in three equal parts, rounded separately (exact arithmetic), gives 99")
     # negative result: with tied remainders the outcome depends on position, so the allocation is not permutation-invariant
     x, _ = lr_cents(4, [3, 5]); y, _ = lr_cents(4, [5, 3])
     ok(x == [2, 2] and y == [3, 1] and sum(x) == sum(y) == 4, "NEGATIVE: E=4 cents, weights (3,5) gives (2,2) but (5,3) gives (3,1): tied remainders make the result depend on order, so a tie-break rule must be part of the model")
     t1, _ = lr_cents(5, [1, 1, 1, 1]); ok(sorted(t1) == [1, 1, 1, 2], "E=5, four equal weights: one recipient gets 2 cents; the model must name who (here: lowest index)")
 
+def b4r():
+    print("[4b] regression cases and exhaustive small grid (CJ-03, CJ-05)")
+    a, q = lr_cents(0, [1, 2, 3]); ok(a == [0, 0, 0], "regression E = 0: all allocations are 0")
+    a, q = lr_cents(7, [0, 3, 0, 4]); ok(a == [0, 3, 0, 4] and sum(a) == 7, "regression zero weights: zero-weight recipients get 0; the rest are exact here")
+    a, q = lr_cents(6, [1, 2, 3]); ok(a == [1, 2, 3] and all(x.denominator == 1 for x in q), "regression all-integral quotas (m = 0, r = 0): no extra cent is awarded, conservation holds (CJ-03)")
+    cases = bad = badbound = badneg = badextra = badzero = integral = 0
+    for n in range(1, 6):
+        for w in __import__("itertools").product(range(0, 5), repeat=n):
+            if sum(w) == 0: continue
+            for E in range(0, 13):
+                a, q = lr_cents(E, list(w)); cases += 1
+                fl = [floor(x) for x in q]
+                bad += (sum(a) != E); badbound += any(abs(a[i] - q[i]) >= 1 for i in range(n)); badneg += any(x < 0 for x in a)
+                badextra += any(a[i] > fl[i] and q[i] == fl[i] for i in range(n)); badzero += any(w[i] == 0 and a[i] != 0 for i in range(n))
+                integral += all(x.denominator == 1 for x in q)
+    ok(cases > 30000, f"{cases} exhaustive cases (n <= 5, weights 0..4 with positive total, E = 0..12)")
+    ok(bad == 0 and badbound == 0 and badneg == 0, "conservation, strict one-cent bound and non-negativity hold in all")
+    ok(badextra == 0, "an extra cent never goes to a recipient whose quota is an integer")
+    ok(badzero == 0, "a zero weight always receives 0")
+    ok(integral > 0, f"non-vacuous: {integral} of these cases have all quotas integral (m = 0)")
+
 def tree(r, depth):
-    alive = r.random() < 0.5
+    alive = r.randint(0, 1) == 1
     kids = [] if depth == 0 else [tree(r, depth - 1) for _ in range(r.randint(0, 3))]
     return dict(alive=alive, kids=kids)
 def has_alive(n): return n["alive"] or any(has_alive(k) for k in n["kids"])
 def split(n, amt, out, path):
-    if n["alive"]: out.append((tuple(path), amt)); return F(0)
+    if n["alive"]: out.append((tuple(path), amt, bool(n["kids"]))); return F(0)
     ks = [k for k in n["kids"] if has_alive(k)]
     if not ks: return amt
     un = F(0)
@@ -125,18 +151,19 @@ def split(n, amt, out, path):
     return un
 def b5():
     print("[5] L7e: per-stirpes tree")
-    r = random.Random(SEED + 4); N = 5000; bad = badprod = 0; nonempty = 0; unall = 0
+    r = random.Random(SEED + 4); N = 5000; bad = badprod = 0; nonempty = 0; unall = 0; internal = 0
     for _ in range(N):
         t = tree(r, 4); t["alive"] = False; E = F(r.randint(1, 10**6), r.randint(1, 20)); out = []
         un = split(t, E, out, [])
-        bad += (sum(a for _, a in out) + un != E)
+        bad += (sum(x[1] for x in out) + un != E); internal += any(x[2] for x in out)
         nonempty += bool(out); unall += (un > 0)
-        for path, amt in out:
+        for path, amt, _int in out:
             p = F(1)
             for k in path: p /= k
             badprod += (amt != E * p)
     ok(bad == 0, f"{N} random trees: sum of allocations + unallocated == E exactly in all")
     ok(badprod == 0, "each allocation equals E times the product of 1/k over the ancestors on its path")
+    ok(internal > 0, f"{internal} trees where a living INTERNAL node (one with children) is a recipient: recipients are not only structural leaves (CJ-04)")
     ok(nonempty > 1000 and unall > 0, f"non-vacuous: {nonempty} trees with at least one recipient; {unall} trees where nobody is alive and E stays unallocated")
 
 class P(HTMLParser):
@@ -166,7 +193,9 @@ def b6():
     ok("al-Khw" not in re.sub(r"<[^>]+>", " ", c) or "unverified" in c.lower(), "any al-Khwarizmi mention is marked unverified")
 
 def main():
-    for b in (b1, b2, b3, b4, b5, b6): b()
+    src = Path(__file__).read_text()
+    ok(("r.rand" + "om()") not in src and ("rou" + "nd(") not in src, "script contains no floating-point sampling or rounding call (CJ-05)")
+    for b in (b1, b2, b3, b4, b4r, b5, b6): b()
     print("\nall blocks hold." if not fails else f"\n{len(fails)} block(s) failed.")
     sys.exit(1 if fails else 0)
 main()
