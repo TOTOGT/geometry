@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter IV · The Algebra of Inheritance: Share Conservation (L7) — Book XXXI — Principia Orthogona</title>
+<meta name="description" content="Draft chapter. Share conservation (Phase I statement L7) as a first mathematical case study: five precisely stated model results with hand proofs and an exact replay. Models only; not legal advice; nothing Lean-checked.">
+<meta name="author" content="Pablo Nogueira Grossi / G6 LLC">
+<meta name="date" content="2026-12-26">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../research/research.css">
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]]},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+</head>
+<body>
+<div class="w">
+<div class="crumb"><a href="../index.html">Principia Orthogona</a> &rsaquo; <a href="index.html">Book XXXI</a> &rsaquo; Chapter IV</div>
+<div class="k">Book XXXI &middot; Chapter IV &middot; draft</div>
+<h1>The Algebra of Inheritance: Share Conservation as a First Case Study</h1>
+<div class="meta"><div>Author: Pablo Nogueira Grossi / G6 LLC &middot; Phase I analysis and this draft assisted by Claude (Sonnet 5.5)</div><div>Version date: 2026-12-26 &middot; Status: draft, unreviewed, local only</div></div>
+
+<div class="status"><strong>What this chapter is.</strong> It studies finite <em>models</em> of how a fixed estate can be divided by stated shares. It is not legal advice and says nothing about what any statute, will or court provides. Nothing here is Lean-checked: the proofs are by hand and unreviewed, and the numerical statements were replayed in exact arithmetic by the author-run script <a href="ch04-verify.py">ch04-verify.py</a>.</div>
+
+<h2>Evidence key</h2>
+<div class="card"><strong>HAND PROOF, UNREVIEWED</strong>: written by hand, no independent reader yet. <strong>AUTHOR-RUN</strong>: computed by the author's script, not yet replayed by anyone else. <strong>PROPOSED</strong>: a definition or statement with no result. <strong>HISTORICAL, UNVERIFIED</strong>: recalled, not checked against a source. No block in this chapter carries a Lean-checked or independently reviewed tag, because none has been earned.</div>
+
+<h2>1. What is being asked</h2>
+<p>Phase I (section 6) lists seven specification-only statements. The seventh, <strong>L7, share conservation</strong>, is the simplest: if an estate \(E\) is divided by shares, the parts should add back to \(E\). The statement is trivial when the shares sum to 1. It becomes a real piece of mathematics at the edges: shares that sum to more than 1, shares that sum to less than 1, amounts counted in whole cents, and shares that pass down a family tree. This chapter splits L7 into five statements, L7a to L7e, so that each can be proved and checked on its own.</p>
+
+<h2>2. Definitions <span class="chip">PROPOSED</span></h2>
+<p>An <em>estate</em> is a rational number \(E \ge 0\). A <em>share vector</em> is \(f = (f_1,\dots,f_n)\) with each \(f_i \in \mathbb{Q}_{\ge 0}\) and \(T = \sum_i f_i\). An <em>allocation</em> is a vector \(a = (a_1,\dots,a_n)\) of non-negative rationals. An allocation rule <em>conserves</em> when \(\sum_i a_i + u = E\), where \(u \ge 0\) is the amount, if any, that the rule explicitly leaves unallocated. Conservation is a statement about a rule in a model. It is not a statement that any real distribution is correct or lawful.</p>
+
+<h2>3. Five statements and their proofs <span class="chip">HAND PROOF, UNREVIEWED</span></h2>
+
+<h3>L7a. Shares summing to 1</h3>
+<p>If \(T = 1\) and \(a_i = E f_i\), then \(\sum_i a_i = E \sum_i f_i = E\). &#8718;</p>
+
+<h3>L7b. Shares summing to more than 1: proportional abatement</h3>
+<p>If \(T > 1\), define \(a_i = E f_i / T\). Then:</p>
+<ol>
+<li>\(\sum_i a_i = (E/T)\sum_i f_i = E\): the estate is conserved.</li>
+<li>\(a_i \le E f_i\) because \(T > 1\): nobody receives more than their stated share of \(E\).</li>
+<li>\(a_i / a_j = f_i / f_j\) when \(f_j > 0\): the ratios are preserved.</li>
+<li><em>Scale invariance.</em> Replacing \(f\) by \(kf\) with \(k > 0\) gives the same \(a\), since \(kf_i / (kT) = f_i/T\).</li>
+<li><em>Idempotence.</em> Dividing the shares by \(T\) first gives a vector summing to 1, and abating that changes nothing.</li>
+<li><em>Uniqueness.</em> Among allocations of the form \(a = \lambda f\) (proportional to the stated shares), \(\sum_i a_i = \lambda T = E\) forces \(\lambda = E/T\). So proportional abatement is the only proportional rule that conserves \(E\).</li>
+</ol>
+<p>Item 6 is the precise sense in which this rule is forced. It does not say a legal system must be proportional. Rules that serve some claims before others are not proportional, and they are not modelled here.</p>
+
+<h3>L7c. Shares summing to less than 1: the residue</h3>
+<p>If \(T < 1\) and \(a_i = E f_i\), then \(\sum_i a_i = E T < E\), so the rule falls short by exactly \(E(1-T)\). Conservation is restored by adding an explicit <em>residue recipient</em> that receives \(E(1-T)\). The model must name such a recipient or declare the shortfall unallocated. A rule that says nothing is not conserving.</p>
+
+<h3>L7d. Whole cents: largest remainder</h3>
+<p>Let \(E\) be a whole number of cents and \(w_i\) positive integer weights with \(W = \sum_i w_i\). Put \(q_i = E w_i / W\), so \(\sum_i q_i = E\). Set \(a_i = \lfloor q_i \rfloor\) and let \(r = E - \sum_i \lfloor q_i \rfloor\). Then \(r = \sum_i (q_i - \lfloor q_i \rfloor)\) is a whole number. Give one extra cent to each of the \(r\) recipients with the largest fractional parts, breaking ties by position.</p>
+<ol>
+<li><em>Conservation.</em> The parts sum to \(\sum_i \lfloor q_i \rfloor + r = E\).</li>
+<li><em>Within one cent.</em> Each \(a_i\) is either \(\lfloor q_i \rfloor\) or \(\lfloor q_i \rfloor + 1\). Let \(m\) be the number of \(i\) with positive fractional part. Each such part is below 1, so \(r < m\), which means the \(r\) extra cents all go to recipients whose fractional part is positive. Hence \(|a_i - q_i| < 1\) for every \(i\).</li>
+</ol>
+<p><strong>Negative result.</strong> Ties matter. With \(E = 4\) cents the weights \((3,5)\) give \((2,2)\), while the weights \((5,3)\), the same two people in the other order, give \((3,1)\). Both conserve, but the individual outcome depends on position. So a tie-break rule is part of the model and is a policy choice that mathematics does not make. Rounding each share separately is not a substitute: 100 cents split in three equal parts and rounded separately gives \(33+33+33 = 99\).</p>
+
+<h3>L7e. A family tree, divided per stirpes in the pure model</h3>
+<p>Take a finite rooted tree. Each node is either <em>alive</em> or not. A node is <em>live-bearing</em> if it or some descendant is alive. Define \(\mathrm{split}(v, x)\) as follows. If \(v\) is alive, it receives \(x\). Otherwise let \(k\) be the number of live-bearing children of \(v\). If \(k = 0\), the amount \(x\) is left unallocated. If \(k \ge 1\), each live-bearing child receives \(\mathrm{split}(\cdot, x/k)\). Start at the root with \(x = E\) and take the root as not alive.</p>
+<p><em>Claim A (conservation).</em> The allocations plus the unallocated amount equal \(x\). <em>Proof</em>, by induction on the height of the subtree: an alive node allocates \(x\); a node with no live-bearing child leaves \(x\) unallocated; otherwise the \(k\) children each conserve \(x/k\) by the induction hypothesis, and \(k \cdot (x/k) = x\). &#8718;</p>
+<p><em>Claim B (path product).</em> A recipient at the end of a path whose ancestors have \(k_1,\dots,k_m\) live-bearing children receives exactly \(E/(k_1 k_2 \cdots k_m)\). <em>Proof:</em> unroll the recursion. &#8718;</p>
+<p>The algebra here is that of a weighted tree in which, at every internal node, the weights going down sum to 1. The weight of a leaf is the product of the edge weights on its path, and the leaf weights sum to 1 when at least one leaf is alive. This is conservation of flow. It is a statement about the model above. How a given legal system actually passes shares down a family is a separate and jurisdiction-specific question, and nothing here answers it.</p>
+
+<h2>4. What the exact replay shows <span class="chip">AUTHOR-RUN</span></h2>
+<p>The script <a href="ch04-verify.py">ch04-verify.py</a> uses exact rational arithmetic (no floating point) with a fixed seed. It was written and run before this section was written. Its results:</p>
+<table>
+<tr><th>Statement</th><th>Cases</th><th>Result</th></tr>
+<tr><td>L7a, shares sum to 1</td><td>20,000 random</td><td>sum equals \(E\) exactly in all</td></tr>
+<tr><td>L7b, \(T > 1\)</td><td>19,682 with \(T > 1\)</td><td>conservation, \(a_i \le E f_i\), ratios, scale invariance, idempotence, uniqueness: all hold</td></tr>
+<tr><td>L7c, \(T < 1\)</td><td>10,000</td><td>shortfall is exactly \(E(1-T)\); with an explicit residue recipient conservation holds in all</td></tr>
+<tr><td>L7d, whole cents</td><td>20,000 random</td><td>sum equals \(E\) exactly; each part within one cent; deterministic</td></tr>
+<tr><td>L7e, trees</td><td>5,000 random trees</td><td>allocations plus unallocated equal \(E\) exactly; each leaf equals the path product. 3,491 trees had at least one recipient and 1,509 had nobody alive, so \(E\) stayed unallocated</td></tr>
+</table>
+<p><strong>Controls.</strong> Rounding each share separately lost conservation in 7,472 of 20,000 cases, so the conservation check can fail. A planted bug in the divisor makes the script exit with failure on the conservation, scale-invariance, idempotence and both tree checks. A passing run is a replay of finite random cases. It is not a proof, and the proofs above are not made stronger by it.</p>
+
+<h2>5. Limits and what is not modelled</h2>
+<ul>
+<li>Priority among claims (some claims paid before others) is a different structure from proportional abatement. It connects to L4, deterministic priority resolution, and is not treated here.</li>
+<li>Reserved portions, collation, partial wills and survivor rights are not modelled. The Phase I roadmap lists per stirpes, per capita, legitime and collation as the structures to be studied. Only a pure per-stirpes-style tree split is treated here.</li>
+<li>The rounding and tie-break rules in L7d are policy, as the negative result shows.</li>
+<li>Whether a real system applies any of these rules is a question for the law of that jurisdiction. This chapter answers none of it and is not legal advice.</li>
+</ul>
+
+<h2>6. Specification text for a future formalization <span class="chip">PROPOSED</span></h2>
+<p>The following is specification text only. It has <strong>never been compiled</strong> and nothing is Lean-checked. It is written to be checked, not to be believed.</p>
+<pre><code>-- L7a, never compiled
+theorem l7a {ι : Type*} [Fintype ι] (E : ℚ) (f : ι → ℚ)
+    (h : ∑ i, f i = 1) : ∑ i, E * f i = E
+
+-- L7b, never compiled: stated for T &gt; 1, with a_i = E * f_i / T
+-- (conservation; a_i ≤ E * f_i; uniqueness among proportional rules)
+
+-- L7c, never compiled: for T &lt; 1 the shortfall equals E * (1 - T)
+-- L7d, L7e: statements as in section 3, to be written after review of the model</code></pre>
+<p>Which of the series' verification tracks should carry each statement is for the author to decide. This chapter does not assign them.</p>
+
+<h2>7. Historical note <span class="chip">HISTORICAL, UNVERIFIED</span></h2>
+<p>Phase I (section 7) records a recalled premise: that the early history of algebra is connected to partition and inheritance problems, as in the stated aims and worked examples of al-Khw&#257;rizm&#299;'s <em>al-jabr</em> (about 820). That recollection has <strong>not been checked</strong> against a primary translation or a scholarly source, and Phase I recommends phrasing it as "in the motivation and worked examples of" and not as "born out of". Phase I likewise records the so-called <em>'awl</em> (proportional reduction) idea in inheritance law as recalled and jurisdiction-specific. Nothing in sections 2 to 5 depends on either. They are kept separate from the mathematics on purpose.</p>
+
+<h2>8. Review status</h2>
+<div class="card">No independent review has taken place. Planned: independent mathematical review of sections 3 and 5, and an independent replay of <a href="ch04-verify.py">ch04-verify.py</a>, each recorded in its own review class when done. Until then every proof here is HAND PROOF, UNREVIEWED and every number is AUTHOR-RUN.</div>
+
+<footer>Principia Orthogona &middot; Book XXXI (reserved) &middot; Chapter IV draft &middot; G6 LLC, Newark, NJ &middot; version 2026-12-26</footer>
+</div>
+</body>
+</html>
