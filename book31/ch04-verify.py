@@ -56,7 +56,7 @@ def b1():
 
 def b2():
     print("[2] L7b: shares sum to T > 1, proportional abatement")
-    r = random.Random(SEED + 1); N = 20000; c = dict(sum=0, le=0, ratio=0, scale=0, idem=0, uniq=0, used=0)
+    r = random.Random(SEED + 1); N = 20000; c = dict(sum=0, le=0, ratio=0, scale=0, idem=0, uniq=0, uniq2=0, used=0); r2 = random.Random(SEED + 101)
     for _ in range(N):
         n = r.randint(2, 8); f = rnd_fracs(r, n, 1, 9)
         if sum(f) <= 1: continue
@@ -66,7 +66,8 @@ def b2():
         c["ratio"] += any(a[i] * f[j] != a[j] * f[i] for i in range(n) for j in range(n))
         k = F(r.randint(1, 9), r.randint(1, 9)); c["scale"] += (abate(E, [k * x for x in f]) != abate(E, f))
         g = [x / sum(f) for x in f]; c["idem"] += (abate(E, g) != abate(E, f))     # normalising first changes nothing
-        lam = E / sum(f); c["uniq"] += (sum(lam * x for x in f) != E)               # lambda*f sums to E only at lambda=E/T
+        lam = E / sum(f); c["uniq"] += (sum(lam * x for x in f) != E)
+        lam2 = lam + F(r2.choice([-5, -3, -2, -1, 1, 2, 3, 5]), r2.randint(1, 9)); c["uniq2"] += (sum(lam2 * x for x in f) == E)               # witness: lambda=E/T gives sum E; the next line tests rivals
     z = abate(F(0), [F(3), F(2)]); ok(z == [0, 0] and sum(z) == 0, "regression E = 0: abated allocations are all 0 and conserve E (CJ-01)")
     fz = [F(3), F(2), F(5)]; az = abate(F(0), fz)
     ok(all(az[i] * fz[j] == az[j] * fz[i] for i in range(3) for j in range(3)), "regression E = 0: ratio preservation holds in the cross-multiplied form a_i f_j = a_j f_i")
@@ -76,7 +77,8 @@ def b2():
     ok(c["ratio"] == 0, "ratios a_i/a_j == f_i/f_j for all pairs")
     ok(c["scale"] == 0, "scale invariance: abating k*f equals abating f")
     ok(c["idem"] == 0, "idempotence: pre-normalising shares changes nothing")
-    ok(c["uniq"] == 0, "lambda = E/T is the value with sum(lambda*f) == E (unique, since sum(f) > 0)")
+    ok(c["uniq"] == 0, "witness: lambda = E/T gives sum(lambda*f) == E in every case (existence)")
+    ok(c["uniq2"] == 0, "rival lambda != E/T never gives sum(lambda*f) == E (finite check of uniqueness; the proof is GPT-ANALYTICAL, CJ-09)")
 
 def b3():
     print("[3] L7c: shares sum to T < 1")
