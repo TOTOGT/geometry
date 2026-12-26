@@ -23,7 +23,7 @@ what any statute or court provides, and it is not Lean-checked.
   [6] pages: chapter and index exist, links resolve, tags balance, no private-project names, no Lean claim
 Standard library only. Exit 0 iff every block holds. --control plants bugs; the planted run must exit 1.
 """
-import random, re, sys
+import hashlib, random, re, sys
 from fractions import Fraction as F
 from html.parser import HTMLParser
 from pathlib import Path
@@ -166,6 +166,12 @@ def b5():
     ok(internal > 0, f"{internal} trees where a living INTERNAL node (one with children) is a recipient: recipients are not only structural leaves (CJ-04)")
     ok(nonempty > 1000 and unall > 0, f"non-vacuous: {nonempty} trees with at least one recipient; {unall} trees where nobody is alive and E stays unallocated")
 
+PRIVATE_HASHES = set(['1b522736a9294392b1a6fb9bb012914eac0cfadf54cc57bfd06f91dcae8c5de1', 'a6541c8ce931876c9b2f6198f954e6624f5f7a165919fe55bc3d62df80f8d3e9', 'dd64642e2be56e71d55ef11c666ec426b80f44b641d27cbabc31d251e00a270f', 'de71292b22fa263f39fcc8a5816f7cd641ffc00604a8ba0463e9335452f09300', 'deb90661707704cfaba5ffeb115009fcc1015b0fa32f1042bb620690830c64b3'])
+def private_hits(txt):
+    """Hashed check: the confidential project names are kept as hashes so this file does not publish them."""
+    t = txt.lower(); words = re.findall(r"[a-z0-9]+", t); toks = re.findall(r"[a-z0-9]+(?:[-_][a-z0-9]+)*", t)
+    cands = set(toks) | {x.replace("-", "").replace("_", "") for x in toks} | {a + " " + b for a, b in zip(words, words[1:])}
+    return sorted(c for c in cands if hashlib.sha256(c.encode()).hexdigest() in PRIVATE_HASHES)
 class P(HTMLParser):
     def __init__(s): super().__init__(); s.st = []; s.bad = []
     def handle_starttag(s, t, a):
@@ -175,6 +181,8 @@ class P(HTMLParser):
         else: s.st.pop()
 def b6():
     print("[6] pages")
+    planted = [("".join(["law", "3m"]) + " notes"), ("see " + "".join(["cad", "astro"])), ("the " + "-".join(["ai4", "me"]) + " code"), ("AI4 " + "ME")]
+    ok(all(private_hits(x) for x in planted) and not private_hits("share conservation of an estate"), "CONTROL: the hashed check catches each planted private name and passes ordinary text")
     ch = H / "ch04-algebra-of-inheritance.html"; ix = H / "index.html"
     if not ch.exists(): ok(False, "ch04-algebra-of-inheritance.html missing"); return
     for page in (ix, ch):
@@ -185,7 +193,7 @@ def b6():
             tgt = (page.parent / u.split("#")[0]).resolve()
             ok(tgt.exists(), f"{page.name} -> {u}")
         txt = re.sub(r"<[^>]+>", " ", s)
-        ok(not re.search(r"LAW3M|CADASTRO|AI4[- ]?ME", txt, re.I), f"{page.name} names no private project")
+        ok(not private_hits(txt), f"{page.name} names no private project (hashed check)")
         claims = [m for m in re.finditer(r"Lean[- ](checked|verified|compiled)", txt, re.I) if not re.search(r"\b(nothing|not|no|never|none|neither)\b", txt[max(0, m.start() - 60):m.start()], re.I)]
         ok(not claims, f"{page.name} makes no unnegated Lean-checked claim")
     c = ch.read_text(encoding="utf8")
