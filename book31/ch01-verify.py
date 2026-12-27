@@ -90,6 +90,7 @@ def b3_5():
     if CONTROL:
         r0 = re.search(r"<tr><td>\[H2\]</td>.*?</tr>", s, re.S).group(0); s = s.replace("</tbody>", r0 + "</tbody>", 1)   # planted: an identical duplicate row
         r5 = re.search(r"<tr><td>\[H5\]</td>.*?</tr>", s, re.S).group(0); s = s.replace("</tbody>", r5.replace("VERIFIED-SECONDARY", "UNVERIFIED") + "</tbody>", 1)   # planted: a conflicting duplicate row
+        r2 = re.search(r"<tr><td>\[H2\]</td>.*?</tr>", s, re.S).group(0); s = s.replace("</tbody>", r2.replace("<tr><td>", "<tr class=\"x\">\n <td> ", 1) + "</tbody>", 1)   # planted: a whitespace and attribute padded duplicate row
     if CONTROL: s = s.replace("<td>PRIMARY-IN-TRANSLATION</td>", "<td>VERIFIED-SECONDARY</td>", 1)   # planted: a table row whose class differs from the ledger (CJ-17)
     txt = re.sub(r"<[^>]+>", " ", s)
     print("[3] chapter and ledger agree")
@@ -98,7 +99,11 @@ def b3_5():
     hrefs = set(re.findall(r'href="([^"]+)"', s)); urls = {x["url"] for c in L["claims"] for x in c["sources"]}
     ok(urls <= hrefs, f"all {len(urls)} ledger URLs are linked in the chapter")
     cls = dict((c["id"], c["cls"]) for c in L["claims"])
-    rowlist = [m.groups() for m in re.finditer(r"<tr><td>\[(H\d+)\]</td><td>([A-Z-]+)</td><td>(.*?)</td><td>(.*?)</td></tr>", s, re.S)]
+    rowlist = []                                                      # structural parse: whitespace and attributes in the markup do not hide a row (CJ-17)
+    for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr\s*>", s, re.S | re.I):
+        cells = re.findall(r"<td\b[^>]*>(.*?)</td\s*>", tr, re.S | re.I)
+        if len(cells) == 4 and re.fullmatch(r"\s*\[(H\d+)\]\s*", re.sub(r"<[^>]+>", "", cells[0])):
+            rowlist.append((re.sub(r"[^H\d]", "", re.sub(r"<[^>]+>", "", cells[0])), re.sub(r"<[^>]+>", "", cells[1]).strip(), cells[2].strip(), cells[3].strip()))
     rids = [r[0] for r in rowlist]; rows = {r[0]: r for r in rowlist}
     ok(len(rids) == len(set(rids)) and len(rids) == len(L["claims"]), f"{len(rids)} table rows, no duplicate id, one per ledger claim (CJ-17)")
     import html as _h

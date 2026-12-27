@@ -43,23 +43,28 @@ def sorted_neighbours(fam):
     s = sorted(fam)
     return all(s[i][1] <= s[i + 1][0] for i in range(len(s) - 1))
 DOM = range(0, 6)
-def valid_counts(fam): return [sum(a <= t < b for a, b in fam) for t in DOM]
+ALLT = range(-1, 8)
+def count_at(fam, t): return sum(a <= t < b for a, b in fam)
+def clip(fam, lo=0, hi=6): return [(max(a, lo), min(b, hi)) for a, b in fam if max(a, lo) < min(b, hi)]
 def b1():
-    print("[1] validity intervals, half-open; disjointness gives at most one sense, coverage gives at least one")
-    ivs = [(a, b) for a in range(0, 6) for b in range(a + 1, 7)]
-    n = agree = disj = exact = cover_only = 0
+    print("[1] validity intervals, half-open; disjointness gives at most one sense, coverage of the domain gives at least one")
+    ivs = [(a, b) for a in range(-1, 7) for b in range(a + 1, 8)]          # ends from -1 to 7: intervals may reach outside the domain 0 to 5
+    n = agree = disj = exact = cover_only = out_overlap = domain_agree = 0
     for k in range(1, 5):
         for fam in itertools.combinations(ivs, k):
-            n += 1; p = disjoint_pairs(fam); q = sorted_neighbours(fam); vc = valid_counts(fam)
-            r = max(vc) <= 1
+            n += 1; p = disjoint_pairs(fam); q = sorted_neighbours(fam); r = max(count_at(fam, t) for t in ALLT) <= 1
             if CONTROL: q = q or (len(fam) == 3)                          # planted: a wrong neighbour test
             agree += (p == q == r); disj += p
-            covered = min(vc) >= 1
-            exact += (p and covered); cover_only += (covered and not p)
-            assert (p and covered) == (vc == [1] * 6)                     # exactly one at every time iff disjoint and covering
-    ok(n > 7000 and agree == n, f"{n} families of 1 to 4 intervals: pairwise disjoint == sorted-neighbour test == at most one valid at each integer time, in all")
+            vc = [count_at(fam, t) for t in DOM]; one = (vc == [1] * 6)
+            cov = min(vc) >= 1
+            claim = disjoint_pairs(clip(fam)) and cov                      # disjoint inside the domain, and covering it
+            domain_agree += (one == claim)
+            exact += one; cover_only += (cov and not one); out_overlap += (one and not p)
+    ok(n > 60000 and agree == n, f"{n} families of 1 to 4 intervals with ends from -1 to 7: pairwise disjoint == sorted-neighbour test == at most one valid at every integer time, in all")
     ok(0 < disj < n, f"non-vacuous: {disj} disjoint families and {n - disj} overlapping ones")
-    ok(exact > 0 and cover_only > 0, f"existence needs coverage as well: {exact} families have exactly one valid sense at every time of the domain; {cover_only} cover the domain but overlap; disjoint families with a gap give no sense at some time")
+    ok(domain_agree == n, f"domain 0 to 5: exactly one valid sense at every time <=> disjoint after clipping to the domain and covering it, in all {n} families")
+    ok(out_overlap > 0, f"overlap outside the domain does not break uniqueness inside it: {out_overlap} families overlap somewhere yet have exactly one valid sense at every time of the domain (CJ-18)")
+    ok(exact > 0 and cover_only > 0, f"existence needs coverage as well: {exact} families have exactly one valid sense at every time of the domain; {cover_only} cover the domain but have two valid at some time")
     ok(disjoint_pairs([(0, 2), (2, 4)]) and not disjoint_pairs([(0, 2), (2, 4)], closed=True), "convention matters: [0,2) and [2,4) are disjoint, [0,2] and [2,4] share the time 2")
 
 # ---------- [2] jurisdiction trees ----------
@@ -108,7 +113,7 @@ def b2():
             app = [a for i, a in enumerate(A) if mask >> i & 1]
             mx = [a for a in app if not any(b != a and a in an(b) for b in app)]
             tot += 1; amb += (len(mx) > 1)
-    ok(amb > 0 and tot > 1000, f"{tot} (DAG, applicable set) cases on 5 nodes, {amb} with more than one most specific: uniqueness needs the tree assumption")
+    ok(amb > 0 and tot - amb > 0 and tot > 1000, f"{tot} (DAG, applicable set) cases on 5 nodes: {amb} have more than one most specific node and {tot - amb} still have exactly one, so a tree is sufficient for uniqueness and not necessary (CJ-20)")
 
 # ---------- [3] similarity measures as distances ----------
 def jacc(A, B, empty=F(0)):
@@ -118,9 +123,11 @@ def jacc(A, B, empty=F(0)):
 def dice(A, B):
     s = len(A) + len(B)
     return F(0) if s == 0 else 1 - F(2 * len(A & B), s)
-def overlap(A, B):
+def overlap(A, B, one_empty=F(0)):
+    if not A and not B: return F(0)
     m = min(len(A), len(B))
-    return F(0) if m == 0 else 1 - F(len(A & B), m)
+    if m == 0: return one_empty                                             # exactly one set empty: an explicit convention
+    return 1 - F(len(A & B), m)
 def check_metric(d, sets):
     ident = sym = tri = 0; worst = None
     for A in sets:
@@ -146,9 +153,10 @@ def b3():
     A, B, C = frozenset({1}), frozenset({2}), frozenset({1, 2})
     ok(dice(A, B) == 1 and dice(A, C) == F(1, 3) and dice(C, B) == F(1, 3) and dice(A, B) > dice(A, C) + dice(C, B), "Dice counterexample by hand: d({1},{2}) = 1 > 1/3 + 1/3")
     io, so, to, _ = check_metric(overlap, s4)
-    ok(io > 0 and so == 0, f"overlap distance: identity fails in {io} ordered pairs (distance 0 between different sets), symmetry holds, the triangle fails in {to} triples")
-    ok(overlap(A, C) == 0 and A != C, "overlap counterexample: d({1},{1,2}) = 0 although the sets differ")
-
+    ok(io > 0 and so == 0, f"overlap distance, convention d(empty, A) = 0 for A nonempty: identity fails in {io} ordered pairs (distance 0 between different sets), symmetry holds, the triangle fails in {to} triples")
+    i1, s1, t1, w1 = check_metric(lambda X, Y: overlap(X, Y, one_empty=F(1)), s4)
+    ok(i1 > 0 and io - i1 == 2 * (len(s4) - 1) and s1 == 0 and t1 > 0, f"overlap distance, convention d(empty, A) = 1 for A nonempty: identity still fails in {i1} ordered pairs (the {io - i1} pairs with an empty set are repaired, the pairs of nested nonempty sets are not), symmetry holds, the triangle fails in {t1} triples, for example {w1}: the failure does not depend on the convention (CJ-19)")
+    ok(overlap(A, C) == 0 and A != C, "overlap counterexample under both conventions: d({1},{1,2}) = 0 although the sets differ, and d({1},{2}) = 1 > 0 + 0 via {1,2}")
 # ---------- [4] sense graphs ----------
 def dijkstra(adj, s):
     dist = {s: 0}; todo = {s}; done = set()
