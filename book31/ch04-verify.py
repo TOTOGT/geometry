@@ -200,7 +200,7 @@ def b6():
         ok(not claims, f"{page.name} makes no unnegated Lean-checked claim")
     c = ch.read_text(encoding="utf8")
     ok(("not legal advice" in c.lower()) and ("model" in c.lower()), "chapter carries the not-legal-advice and model-only statements")
-    ok("al-Khw" not in re.sub(r"<[^>]+>", " ", c) or "unverified" in c.lower(), "any al-Khwarizmi mention is marked unverified")
+    ok("al-Khw" not in re.sub(r"<[^>]+>", " ", c) or ("not supported" in c.lower() and "source-checked" in c.lower()), "any al-Khwarizmi mention separates the source-checked purpose and patronage from the origin claim, which is marked not supported (CJ-16)")
 
 def main():
     src = Path(__file__).read_text()
