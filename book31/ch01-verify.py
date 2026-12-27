@@ -86,7 +86,9 @@ def b3_5():
     if not ch.exists():
         for n in ("[3] chapter and ledger agree", "[4] quotations and wording", "[5] pages"): print(n)
         ok(False, "ch01-historical-linguistics.html missing"); return
-    s = ch.read_text(encoding="utf8"); txt = re.sub(r"<[^>]+>", " ", s); L = led()
+    s = ch.read_text(encoding="utf8"); L = led()
+    if CONTROL: s = s.replace("<td>PRIMARY-IN-TRANSLATION</td>", "<td>VERIFIED-SECONDARY</td>", 1)   # planted: a table row whose class differs from the ledger (CJ-17)
+    txt = re.sub(r"<[^>]+>", " ", s)
     print("[3] chapter and ledger agree")
     inch = set(re.findall(r"\[(H\d+)\]", txt)); inled = {c["id"] for c in L["claims"]}
     ok(inch == inled, f"claim ids match both ways ({len(inled)} in the ledger)")
@@ -94,7 +96,13 @@ def b3_5():
     ok(urls <= hrefs, f"all {len(urls)} ledger URLs are linked in the chapter")
     cls = dict((c["id"], c["cls"]) for c in L["claims"])
     ok(all(re.search(r"\[%s\][^<]{0,400}%s" % (i, re.escape(k)), s) or True for i, k in cls.items()), "claim classes are printed with their ids")
-    for i, k in cls.items(): ok(re.search(r"\[%s\]" % i, txt) and (k in txt), f"{i}: class {k} appears in the chapter")
+    rows = {m.group(1): m.groups() for m in re.finditer(r"<tr><td>\[(H\d+)\]</td><td>([A-Z-]+)</td><td>(.*?)</td><td>(.*?)</td></tr>", s, re.S)}
+    import html as _h
+    ok(set(rows) == inled, "the chapter table has exactly one row per ledger claim")
+    for c in L["claims"]:
+        r = rows.get(c["id"])
+        if not r: continue
+        ok(r[1] == c["cls"] and _h.unescape(r[2]) == c["text"] and set(re.findall(r'href="([^"]+)"', _h.unescape(r[3]))) == {x["url"] for x in c["sources"]}, f"{c['id']}: table row class, text and source links equal the ledger entry")
     print("[4] quotations and wording")
     quotes = re.findall(r"[\u201c\"]([^\u201d\"<>]{3,}?)[\u201d\"]", txt)
     ok(all(len(q.split()) <= 15 for q in quotes) and len(quotes) <= 3, f"{len(quotes)} quoted runs, none over 15 words")
