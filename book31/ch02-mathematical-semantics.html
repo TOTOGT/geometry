@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter II · Mathematical Semantics: Which Notions of Similarity Are Metrics — Book XXXI — Principia Orthogona</title>
+<meta name="description" content="Draft chapter. Finite models for the meaning of a term in a context: validity intervals, jurisdiction trees, and which similarity measures are metrics. Models only; not legal advice; nothing Lean-checked.">
+<meta name="author" content="Pablo Nogueira Grossi / G6 LLC">
+<meta name="date" content="2026-12-27">
+<link rel="stylesheet" href="../research/research.css">
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]]},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+</head>
+<body>
+<div class="w">
+<div class="crumb"><a href="../index.html">Principia Orthogona</a> &rsaquo; <a href="index.html">Book XXXI</a> &rsaquo; Chapter II</div>
+<div class="k">Book XXXI &middot; Chapter II &middot; draft</div>
+<h1>Mathematical Semantics: Which Notions of Similarity Are Metrics</h1>
+<div class="meta"><div>Author: Pablo Nogueira Grossi / G6 LLC &middot; Phase I analysis and this draft assisted by Claude (Sonnet 5.5)</div><div>Version date: 2026-12-27 &middot; Status: draft, unreviewed, local only</div></div>
+
+<div class="status"><strong>What this chapter is.</strong> It studies small finite <em>models</em> of how the sense of a term can depend on a time, a jurisdiction and a context, and it asks which measures of similarity between senses are metrics. It is not legal advice and says nothing about what any statute or court provides. It uses no dictionary or corpus text: every example is an abstract integer or symbol. Nothing here is Lean-checked. The proofs are by hand and unreviewed, and the numerical statements were checked in exact arithmetic by the author-run script <a href="ch02-verify.py">ch02-verify.py</a>.</div>
+
+<h2>Evidence key</h2>
+<div class="card"><strong>HAND PROOF, UNREVIEWED</strong>: written by hand, no independent reader yet. <strong>AUTHOR-RUN</strong>: computed by the author's script, not yet replayed by anyone else. <strong>PROPOSED</strong>: a definition or statement with no result. <strong>STATED, NOT PROVED</strong>: a claim for which this chapter gives only finite checks and no proof. No block in this chapter is Lean-checked, because none has been earned.</div>
+
+<h2>1. What is being asked</h2>
+<p>Phase I proposes that the meaning of a term be a finite relation among a term, a context, a jurisdiction, a time and a sense, and says that any talk of a geometry of meaning waits until a metric is defined. This chapter does two things. It states when such a relation answers the question which sense applies, with exactly one answer. It then tests, in small exact cases, which candidate notions of distance between senses are metrics, so that a later claim about geometry rests on a distance that satisfies the axioms. A sense here is only a label with a set of features. No claim is made that a set of features captures meaning.</p>
+
+<h2>2. Validity intervals <span class="chip">PROPOSED</span></h2>
+<p>Give each sense a half-open validity interval \([a,b)\) with \(a &lt; b\). At time \(t\) the sense is valid when \(a \le t < b\).</p>
+<p><em>Statement M1.</em> For a finite family of such intervals: (a) at most one interval is valid at every time if and only if the intervals are pairwise disjoint, and this holds if and only if, after sorting by start, each end is at most the next start; (b) exactly one interval is valid at every time of a domain \(D\) if and only if the intervals are pairwise disjoint and their union contains \(D\). <span class="chip">HAND PROOF, UNREVIEWED</span></p>
+<p><em>Proof.</em> If two intervals \([a,b)\) and \([c,d)\) overlap, then \(\max(a,c) < \min(b,d)\), so the time \(\max(a,c)\) lies in both. Conversely if some time lies in two intervals they overlap. This gives the first equivalence. For the second, sort by start. If each end is at most the next start, then for \(i &lt; j\) we have \(b_i \le a_{i+1} < b_{i+1} \le a_{i+2}\) and so on, so \(b_i \le a_j\) and the intervals are disjoint. If two sorted neighbours are disjoint, then either \(b_i \le a_{i+1}\) or \(b_{i+1} \le a_i \le a_{i+1} < b_{i+1}\), and the second is impossible. Part (b) combines disjointness (at most one) with coverage (at least one). \(\square\)</p>
+<p>The script checks M1 on all 7,546 families of one to four intervals with integer ends from 0 to 6: the three conditions agree in every case, 220 families are disjoint and 7,326 overlap. It finds 26 families with exactly one valid sense at every time of the domain 0 to 5 and 3,636 that cover the domain but overlap. A disjoint family with a gap gives no sense at some time, so disjointness alone does not give existence. The convention matters: \([0,2)\) and \([2,4)\) are disjoint, while the closed intervals \([0,2]\) and \([2,4]\) share the time 2. <span class="chip">AUTHOR-RUN</span></p>
+
+<h2>3. Jurisdictions <span class="chip">PROPOSED</span></h2>
+<p>Let jurisdictions form a rooted tree and let a term have senses defined at some nodes. For a case in node \(j\), only definitions at \(j\) and its ancestors apply.</p>
+<p><em>Statement M2.</em> In a rooted tree the ancestors of a node are totally ordered by depth, so among any nonempty set of applicable nodes there is a unique most specific one. The resolved sense is unique if and only if that node carries exactly one definition. <span class="chip">HAND PROOF, UNREVIEWED</span></p>
+<p><em>Proof.</em> The ancestors of \(j\) are the nodes on the path from \(j\) to the root, and distinct nodes on a path have distinct depths. A nonempty finite set of depths has a unique maximum. The node with the maximum depth is the most specific one. If it carries one definition the resolved sense is that definition, and if it carries two or more the model has a conflict at that node. \(\square\)</p>
+<p>The assumption that jurisdictions form a tree is doing the work. If a node can have two parents, with neither parent above the other, both parents can apply and there is no unique most specific one. The script confirms this with a four-node example, and over all 5,929 choices of a five-node parent structure and an applicable set it finds 300 with more than one most specific node. In 5,000 random trees (3,837 usable cases) the most specific node was unique every time, and 986 of those cases met two conflicting definitions at it, which is why the second clause of M2 is needed. <span class="chip">AUTHOR-RUN</span></p>
+
+<h2>4. Similarity measures as distances <span class="chip">PROPOSED</span></h2>
+<p>Represent a sense by a finite set \(A\) of features. Three common ways to turn overlap into a distance are the Jaccard distance \(1-|A\cap B|/|A\cup B|\), the Dice distance \(1-2|A\cap B|/(|A|+|B|)\) and the overlap distance \(1-|A\cap B|/\min(|A|,|B|)\). Each needs a convention when the denominator is zero. This chapter fixes \(d(\varnothing,\varnothing)=0\) for all three.</p>
+<p><em>Statement M3a.</em> The Dice distance is not a metric: with \(A=\{1\}\), \(B=\{2\}\), \(C=\{1,2\}\) we get \(d(A,B)=1\) but \(d(A,C)+d(C,B)=\tfrac13+\tfrac13\). <span class="chip">HAND PROOF, UNREVIEWED</span></p>
+<p><em>Statement M3b.</em> The overlap distance is not a metric: \(d(\{1\},\{1,2\})=0\) although the sets differ, so identity of indiscernibles fails. <span class="chip">HAND PROOF, UNREVIEWED</span></p>
+<p><em>Statement M3c.</em> The Jaccard distance with \(d(\varnothing,\varnothing)=0\) is a metric on finite sets. Identity and symmetry follow at once from the definition. The triangle inequality was checked on all 32,768 triples of subsets of a five-element universe, with no failure, and this chapter gives <strong>no proof</strong> for every universe and cites no source for one. <span class="chip">STATED, NOT PROVED</span> <span class="chip">AUTHOR-RUN</span></p>
+<p>On the other conventions: if \(d(\varnothing,\varnothing)\) is set to 1, identity of indiscernibles fails, so the convention is part of the definition. On a four-element universe the Dice distance fails the triangle inequality in 302 triples, for example \((\{0\},\{0,1\},\{1\})\), and the overlap distance fails identity in 130 ordered pairs and the triangle inequality in 604 triples. <span class="chip">AUTHOR-RUN</span></p>
+
+<h2>5. Sense graphs <span class="chip">PROPOSED</span></h2>
+<p>Let senses be the vertices of a graph whose edges carry positive lengths, for instance cross-references. Take \(d(a,b)\) to be the least total length of a path between \(a\) and \(b\), and \(\infty\) when there is no path.</p>
+<p><em>Statement M4.</em> If edges are undirected with positive lengths, \(d\) satisfies identity, symmetry and the triangle inequality on every connected component, and distances between components are infinite, so \(d\) is an extended metric. If edges are directed, symmetry fails in general. <span class="chip">HAND PROOF, UNREVIEWED</span></p>
+<p><em>Proof.</em> A path of length 0 has no edges because every edge has positive length, so \(d(a,b)=0\) only for \(a=b\). Reversing an undirected path gives symmetry. Joining a shortest path from \(a\) to \(b\) to one from \(b\) to \(c\) gives a walk from \(a\) to \(c\), whose length bounds \(d(a,c)\). With a single directed edge from \(a\) to \(b\), \(d(a,b)\) is finite and there is no path back. \(\square\)</p>
+<p>The script confirmed identity, symmetry and the triangle inequality on 39,912 connected ordered pairs in 2,000 random weighted graphs, and found the directed distance asymmetric in 1,744 of the 2,000. It also shows that a zero-length edge breaks identity: two different senses would sit at distance 0, so lengths must be positive. Because Phase I describes cross-references as directed edges, a metric needs an explicit step that symmetrizes them. <span class="chip">AUTHOR-RUN</span></p>
+
+<h2>6. Limits and what is not claimed</h2>
+<ul>
+<li>These are statements about finite mathematical models. They say nothing about what any word means in any law.</li>
+<li>No dictionary, corpus, pilot data or sense record is used. The examples are abstract, and no populated ontology exists.</li>
+<li>A feature set is a modelling choice. That Jaccard distance on a set of features is a metric does not show that it measures meaning.</li>
+<li>M3c has finite evidence only. A reviewer should supply a proof or a source before it is relied on.</li>
+<li>Hohfeldian and deontic structure, which Phase I proposes for rights and duties, is outside this chapter.</li>
+</ul>
+
+<h2>7. Specification text for a future formalization <span class="chip">PROPOSED</span></h2>
+<pre>-- Specification only, never compiled.
+-- M1: for a finite family of half-open intervals, (at most one valid at every t) iff pairwise disjoint.
+-- M2: in a rooted tree the ancestors of a node form a chain; a nonempty set of applicable nodes has a unique deepest one.
+-- M3a, M3b: explicit counterexamples (decide on Finset Nat).
+-- M3c: Jaccard triangle inequality for Finset; proof not yet written.
+-- M4: shortest-path distance on a finite undirected graph with positive edge lengths is an extended metric.</pre>
+
+<h2>8. Review status</h2>
+<div class="card"><strong>Nothing has been reviewed.</strong> The proofs in sections 2, 3, 4 and 5 are the author's and no independent reader has seen them. The script <a href="ch02-verify.py">ch02-verify.py</a> was written and run before this text, and its planted-fault control must fail. It checks finite cases only. The chapter is a companion to <a href="ch04-algebra-of-inheritance.html">Chapter IV</a> and shares its conventions. Legal interpretation is outside this chapter. <strong>No statement has been Lean-checked.</strong></div>
+
+<footer>Principia Orthogona &middot; Book XXXI (reserved) &middot; Chapter II draft &middot; G6 LLC, Newark, NJ &middot; version 2026-12-27</footer>
+</div>
+</body>
+</html>

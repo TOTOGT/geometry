@@ -1,0 +1,96 @@
+-- PHAT / SLU records for Book XXXI, Chapter II, "Mathematical Semantics: Which Notions of Similarity Are Metrics"
+-- Same illustrative .ckfu-style text as ch04-l7.ckfu and book6/ch-geometry-of-information-loss.ckfu. Not a PHAT specification.
+-- script ch02-verify.py sha256 ce347dc42fa612be6983f2b10abacfd8ddc053eb139e60a72ac58d3fd22dafce
+-- page   ch02-mathematical-semantics.html sha256 014faaa5c5aead1c1dc487bda94e4692e4556536821b3f25d3c64eb7080747a2
+-- Models only. Not legal advice. Nothing here is kernel-checked. No Lean declaration exists for any record.
+
+object sem-01
+    slu:         At most one validity interval is valid at every time iff the half-open intervals are pairwise disjoint; exactly one at every time of a domain iff they are also covering.
+    math:        pairwise disjoint <=> sorted ends <= next starts <=> max_t #{[a,b) : a <= t < b} <= 1
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 2 (hand proof, unreviewed); script block [1]
+    depends:     none
+    calc:        python3 ch02-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  7546 families of 1 to 4 intervals; 220 disjoint, 26 exactly one at every time of 0 to 5
+    not established: Says nothing about whether a real rule has such intervals.
+end
+
+object sem-02
+    slu:         In a rooted tree of jurisdictions the applicable ancestors have a unique most specific node, and the sense is unique iff that node carries one definition.
+    math:        ancestors of j lie on one path, depths distinct, max depth unique
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 3 (hand proof, unreviewed); script block [2]
+    depends:     none
+    calc:        python3 ch02-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  3837 random cases; 986 with two conflicting definitions at the most specific node
+    not established: Not a statement about any real jurisdiction hierarchy.
+end
+
+object sem-03
+    slu:         With two parents and both applicable, no unique most specific node need exist (DAG counterexample).
+    math:        parents {1,2} of node 3, neither above the other: two maximal
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 3; script block [2]
+    depends:     sem-02
+    calc:        python3 ch02-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  explicit example; 300 of 5929 five-node cases ambiguous
+    not established: Counterexample only.
+end
+
+object sem-04
+    slu:         Dice distance is not a metric: d({1},{2}) = 1 > 1/3 + 1/3 = d({1},{1,2}) + d({1,2},{2}).
+    math:        1 - 2|A n B| / (|A| + |B|)
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 4 (hand proof, unreviewed); script block [3]
+    depends:     none
+    calc:        python3 ch02-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  302 failing triples on a 4-element universe, explicit case checked by hand and by code
+    not established: Not a statement about which measure suits any application.
+end
+
+object sem-05
+    slu:         Overlap distance is not a metric: d({1},{1,2}) = 0 for different sets.
+    math:        1 - |A n B| / min(|A|, |B|)
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 4 (hand proof, unreviewed); script block [3]
+    depends:     none
+    calc:        python3 ch02-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  130 ordered pairs fail identity
+    not established: Counterexample only.
+end
+
+object sem-06
+    slu:         Jaccard distance with d(empty, empty) = 0 satisfies the triangle inequality on finite sets.
+    math:        1 - |A n B| / |A u B|
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 4: STATED, NOT PROVED; script block [3]
+    depends:     none
+    calc:        python3 ch02-verify.py
+    tier:        sampled-evidence
+    status:      NOT CHECKED HERE
+    run:         finite check only: all 32768 triples on a 5-element universe pass
+    not established: No proof for every universe and no source cited. A reviewer should supply one.
+end
+
+object sem-07
+    slu:         Shortest-path distance on a finite undirected graph with positive edge lengths is an extended metric; with directed edges symmetry fails; a zero-length edge breaks identity.
+    math:        d(a,b) = least total length of a path, infinity if none
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 5 (hand proof, unreviewed); script block [4]
+    depends:     none
+    calc:        python3 ch02-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  2000 random weighted graphs, 39912 connected ordered pairs; directed asymmetric in 1744
+    not established: Finite sample; not a statement about any real sense graph.
+end
