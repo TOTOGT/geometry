@@ -1,8 +1,8 @@
 -- PHAT / SLU records for Book XXXI, Chapter IV, "The Algebra of Inheritance: Share Conservation"
 -- Same illustrative .ckfu-style text as book6/ch-geometry-of-information-loss.ckfu (PHAT-SLU-DESIGN-NOTE v4, section 3). Not a PHAT specification.
 -- Field names, tier and status values are copied from that file; ids follow its pattern (chapter slug plus number). No new vocabulary.
--- script ch04-verify.py sha256 7ea73a7c68e1ccf48628266ee84f904e82f243814b475ee3a9704b349e7e1327
--- page   ch04-algebra-of-inheritance.html sha256 71b6043bf72d137d33b40ae4868815e20f742ea9eba8038fb636f0f5e403897f
+-- script ch04-verify.py sha256 88959b2f72694da7b5f05f48cf62c8ef72d2238584abf9dbb49f270236fac431
+-- page   ch04-algebra-of-inheritance.html sha256 2afcd4bb4cd3639c475a8422ba94bde846683a489102d289557dab0e349a8f14
 -- lean draft lean/L7.lean sha256 16dc079ba11cef49ebf5985ee98a1fbb23954d9c2f456f8673df56132b696548  (NEVER COMPILED; no Lean toolchain was available)
 -- Models of allocation rules only. Not legal advice. Nothing here is kernel-checked.
 
@@ -10,7 +10,7 @@ object inh-01
     slu:         If shares sum to one, the allocations E times each share add back to the estate.
     math:        sum_i E f_i = E when sum_i f_i = 1
     lean:        draft only (lean/L7.lean, never compiled; no kernel-checked theorem); draft theorem l7a
-    provenance:  Book XXXI Ch IV section 3 (hand proof, unreviewed); Phase I section 6, L7; script block [1]
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [1]
     depends:     none
     calc:        python3 ch04-verify.py
     tier:        script-checked
@@ -22,8 +22,8 @@ end
 object inh-02
     slu:         If shares sum to more than one, dividing each by the total conserves the estate, and nobody receives more than their stated share.
     math:        a_i = E f_i / T, T > 1: sum a_i = E, a_i <= E f_i, a_i f_j = a_j f_i
-    lean:        draft only (lean/L7.lean, never compiled; no kernel-checked theorem); draft theorems l7b_sum, l7b_le
-    provenance:  Book XXXI Ch IV section 3 (hand proof, unreviewed); Phase I section 6, L7; script block [2]; amended after review finding CJ-01 (zero estate)
+    lean:        draft only, partial coverage: l7b_sum and l7b_le in lean/L7.lean (never compiled; no kernel-checked theorem); ratio preservation and uniqueness not drafted
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [2]; amended after review finding CJ-01 (zero estate)
     depends:     inh-01
     calc:        python3 ch04-verify.py
     tier:        script-checked
@@ -35,13 +35,13 @@ end
 object inh-03
     slu:         Among allocations proportional to the stated shares, the abated one is the only one that sums to the estate.
     math:        a = lambda f and sum a = E imply lambda = E / T
-    lean:        draft only (lean/L7.lean, never compiled; no kernel-checked theorem)
-    provenance:  Book XXXI Ch IV section 3 (hand proof, unreviewed); Phase I section 6, L7; script block [2]
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [2]
     depends:     inh-02
     calc:        python3 ch04-verify.py
     tier:        script-checked
     status:      PASS
-    run:         PASS  uniqueness, scale invariance and idempotence hold in all cases
+    run:         PASS  witness lambda = E/T and one perturbed rival per retained case (finite checks); uniqueness is a hand proof, GPT-ANALYTICAL. Scale invariance and idempotence hold in all cases
     not established: Says nothing about whether any legal system is proportional.
 end
 
@@ -49,7 +49,7 @@ object inh-04
     slu:         If shares sum to less than one, the allocations fall short by exactly the estate times one minus the total, so a residue recipient must be named.
     math:        sum_i E f_i = E T <= E, strict iff E > 0; shortfall E (1 - T)
     lean:        none (specification only, no draft; never compiled)
-    provenance:  Book XXXI Ch IV section 3 (hand proof, unreviewed); Phase I section 6, L7; script block [3]; amended after review finding CJ-02
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [3]; amended after review finding CJ-02
     depends:     inh-01
     calc:        python3 ch04-verify.py
     tier:        script-checked
@@ -61,8 +61,8 @@ end
 object inh-05
     slu:         Splitting whole cents by the largest-remainder rule conserves the estate exactly and puts every part strictly within one cent of its exact share.
     math:        sum_i a_i = E and |a_i - q_i| < 1, with q_i = E w_i / W, W > 0
-    lean:        draft only (lean/L7.lean, never compiled; no kernel-checked theorem); draft theorems l7d_strict, l7d_sum (counting lemma not yet drafted)
-    provenance:  Book XXXI Ch IV section 3 (hand proof, unreviewed); Phase I section 6, L7; script blocks [4] and [4b]; amended after review finding CJ-03 (case m = 0)
+    lean:        draft only, partial coverage: l7d_strict and l7d_sum in lean/L7.lean (never compiled; no kernel-checked theorem); counting lemma, selection existence and allocator not drafted
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script blocks [4] and [4b]; amended after review finding CJ-03 (case m = 0)
     depends:     none
     calc:        python3 ch04-verify.py
     tier:        script-checked
@@ -74,8 +74,8 @@ end
 object inh-06
     slu:         Negative result: when remainders tie, which recipient gets the extra cent depends on order, so a tie-break rule is part of the model.
     math:        E = 4, w = (3,5) gives (2,2); w = (5,3) gives (3,1)
-    lean:        draft only (lean/L7.lean, never compiled; no kernel-checked theorem)
-    provenance:  Book XXXI Ch IV section 3 (hand proof, unreviewed); Phase I section 6, L7; script block [4]; reproduced by the reviewer (reported)
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [4]; reproduced by the reviewer (reported)
     depends:     inh-05
     calc:        python3 ch04-verify.py
     tier:        script-checked
@@ -87,8 +87,8 @@ end
 object inh-07
     slu:         Control: rounding each share separately does not conserve the estate.
     math:        100 cents in three equal parts rounded separately gives 99
-    lean:        draft only (lean/L7.lean, never compiled; no kernel-checked theorem)
-    provenance:  Book XXXI Ch IV section 3 (hand proof, unreviewed); Phase I section 6, L7; script block [4]
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [4]
     depends:     none
     calc:        python3 ch04-verify.py
     tier:        control
@@ -101,7 +101,7 @@ object inh-08
     slu:         In the pure family-tree model, the allocations plus the unallocated amount equal the estate.
     math:        sum of recipients + unallocated = E, by induction on tree height
     lean:        none (specification only, no draft; never compiled)
-    provenance:  Book XXXI Ch IV section 3 (hand proof, unreviewed); Phase I section 6, L7; script block [5]; amended after review finding CJ-04 (recipients versus structural leaves)
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [5]; amended after review finding CJ-04 (recipients versus structural leaves)
     depends:     none
     calc:        python3 ch04-verify.py
     tier:        script-checked
@@ -113,8 +113,8 @@ end
 object inh-09
     slu:         In that model each recipient receives the estate times the product of one over the number of live-bearing children along its path.
     math:        amt(v) = E / (k_1 ... k_m)
-    lean:        draft only (lean/L7.lean, never compiled; no kernel-checked theorem)
-    provenance:  Book XXXI Ch IV section 3 (hand proof, unreviewed); Phase I section 6, L7; script block [5]
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [5]
     depends:     inh-08
     calc:        python3 ch04-verify.py
     tier:        script-checked
@@ -126,12 +126,12 @@ end
 object inh-10
     slu:         Independent review of the chapter's mathematics has been reported by GPT and is not yet replayed from source by anyone else.
     math:        Review 1 (L7d) and Review 2 (blocks 1 to 5 reproduced, findings CJ-01 to CJ-05)
-    lean:        draft only (lean/L7.lean, never compiled; no kernel-checked theorem)
-    provenance:  Book XXXI Ch IV section 3 (hand proof, unreviewed); Phase I section 6, L7; chapter section 8, reported to the author
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch IV section 8; REVIEW-LEDGER.md Reviews 1 to 4 (reported); DISPOSITIONS-REVIEW-3.md and DISPOSITIONS-REVIEW-4.md
     depends:     inh-01 to inh-09
     calc:        none (review record)
     tier:        stated-not-checked
     status:      NOT CHECKED HERE
-    run:         GPT-REPRODUCED (reported) for blocks 1 to 5; GPT-ANALYTICAL for the proofs; the amended script and chapter are not yet re-reviewed
+    run:         HISTORICAL: Reviews 1 and 2 (GPT-REPRODUCED reported; GPT-ANALYTICAL). CURRENT: Reviews 3 and 4 (GPT, from the private repository) replayed the script at their pinned checkpoints and accepted the five models analytically; the amended bytes of this record are not yet re-reviewed. Kernel-checked: none
     not established: The author has not seen the reviewer's code. No Lean verification exists.
 end

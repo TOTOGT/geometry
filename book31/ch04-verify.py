@@ -74,7 +74,7 @@ def b2():
     ok(c["used"] > 1000, f"{c['used']} cases with T > 1")
     ok(c["sum"] == 0, "sum of abated allocations == E exactly")
     ok(c["le"] == 0, "no recipient receives more than E*f_i")
-    ok(c["ratio"] == 0, "ratios a_i/a_j == f_i/f_j for all pairs")
+    ok(c["ratio"] == 0, "cross-multiplied ratios a_i*f_j == a_j*f_i for all pairs")
     ok(c["scale"] == 0, "scale invariance: abating k*f equals abating f")
     ok(c["idem"] == 0, "idempotence: pre-normalising shares changes nothing")
     ok(c["uniq"] == 0, "witness: lambda = E/T gives sum(lambda*f) == E in every case (existence)")

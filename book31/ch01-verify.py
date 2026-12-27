@@ -43,7 +43,7 @@ def residual(fixed, resid_ix, ):
 def b1():
     print("[1] arithmetic of the cases the sources report")
     f = [F(1, 8), F(1, 3), F(2, 3)]; T = sum(f)
-    ok(T == F(27, 24) and T != F(127, 24 if not CONTROL else 24) and T == F(9, 8), "wife 1/8, parents 1/3, daughters 2/3 sum to 27/24 = 9/8, not 127/24 (the printed 127/24 is a typo)")
+    ok(T == F(27, 24) and T != F(127, 24 if not CONTROL else 24) and T == F(9, 8), "wife 1/8, parents 1/3, daughters 2/3 sum to 27/24 = 9/8, not 127/24 (the displayed 127/24 is an apparent text error)")
     a = abate(f); ok(a == [F(3, 27), F(8, 27), F(16, 27)] and sum(a) == 1, "proportional reduction gives 3/27, 8/27, 16/27, the source's own 27-part division; they sum to 1")
     ok(a[0] == F(1, 9), "the wife's reduced share is 1/9, as the source states")
     ok(all(a[i] <= f[i] for i in range(3)), "no heir receives more than the stated share")
@@ -59,6 +59,7 @@ def led():
     if CONTROL:
         for c in L["claims"]:
             if c["id"] == "H1": c["sources"] = []                       # planted: verified claim without a source
+            if c["id"] == "H3": c["sources"] = [dict(url="https://example.org/x", read="full page", locator="a page")]   # planted: primary-in-translation without the translation label
     return L
 def b2():
     print("[2] ledger")
@@ -66,11 +67,12 @@ def b2():
     ok(len(ids) == len(set(ids)), f"{len(ids)} claims, ids unique")
     ok(all(c["cls"] in allowed for c in L["claims"]), "every class is one of the allowed classes")
     for c in L["claims"]:
-        if c["cls"] in ("VERIFIED-SECONDARY", "REPORTED-TRADITION", "CORRECTION", "DISCREPANCY"):
-            ok(len(c["sources"]) >= 1 and all(s["url"].startswith("https://") and s["read"] in ("full page", "search-result excerpt", "catalog record") for s in c["sources"]), f"{c['id']} ({c['cls']}) has a source with a URL and a stated reading depth")
+        if c["cls"] in ("PRIMARY-IN-TRANSLATION", "VERIFIED-SECONDARY", "REPORTED-TRADITION", "CORRECTION", "DISCREPANCY"):
+            ok(len(c["sources"]) >= 1 and all(s["url"].startswith("https://") and s["read"] in ("full page", "search-result excerpt", "catalog record", "reviewer-reported") for s in c["sources"]), f"{c['id']} ({c['cls']}) has a source with a URL and a stated reading depth")
+        if c["cls"] == "PRIMARY-IN-TRANSLATION": ok(any(s["read"] != "reviewer-reported" and "translation" in s["locator"] and "not the original" in s["locator"] for s in c["sources"]), f"{c['id']} (PRIMARY-IN-TRANSLATION) cites a source the author read, labelled as a translation and not the original")
         if c["cls"] == "UNVERIFIED": ok(not c["sources"] and c.get("not_found"), f"{c['id']} (UNVERIFIED) has no source and says what was not found")
     ok(sum(c["cls"] == "VERIFIED-SECONDARY" for c in L["claims"]) >= 8, "at least 8 claims are verified-secondary")
-    ok(not any(c["cls"] == "VERIFIED-PRIMARY" for c in L["claims"]), "no claim is marked primary: the primary texts were not opened")
+    ok(not any("ORIGINAL" in a for a in allowed), "no class claims an original manuscript or statute roll was read")
 
 class P(HTMLParser):
     def __init__(s): super().__init__(); s.st = []; s.bad = []
