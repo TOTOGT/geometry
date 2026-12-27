@@ -87,6 +87,9 @@ def b3_5():
         for n in ("[3] chapter and ledger agree", "[4] quotations and wording", "[5] pages"): print(n)
         ok(False, "ch01-historical-linguistics.html missing"); return
     s = ch.read_text(encoding="utf8"); L = led()
+    if CONTROL:
+        r0 = re.search(r"<tr><td>\[H2\]</td>.*?</tr>", s, re.S).group(0); s = s.replace("</tbody>", r0 + "</tbody>", 1)   # planted: an identical duplicate row
+        r5 = re.search(r"<tr><td>\[H5\]</td>.*?</tr>", s, re.S).group(0); s = s.replace("</tbody>", r5.replace("VERIFIED-SECONDARY", "UNVERIFIED") + "</tbody>", 1)   # planted: a conflicting duplicate row
     if CONTROL: s = s.replace("<td>PRIMARY-IN-TRANSLATION</td>", "<td>VERIFIED-SECONDARY</td>", 1)   # planted: a table row whose class differs from the ledger (CJ-17)
     txt = re.sub(r"<[^>]+>", " ", s)
     print("[3] chapter and ledger agree")
@@ -95,10 +98,11 @@ def b3_5():
     hrefs = set(re.findall(r'href="([^"]+)"', s)); urls = {x["url"] for c in L["claims"] for x in c["sources"]}
     ok(urls <= hrefs, f"all {len(urls)} ledger URLs are linked in the chapter")
     cls = dict((c["id"], c["cls"]) for c in L["claims"])
-    ok(all(re.search(r"\[%s\][^<]{0,400}%s" % (i, re.escape(k)), s) or True for i, k in cls.items()), "claim classes are printed with their ids")
-    rows = {m.group(1): m.groups() for m in re.finditer(r"<tr><td>\[(H\d+)\]</td><td>([A-Z-]+)</td><td>(.*?)</td><td>(.*?)</td></tr>", s, re.S)}
+    rowlist = [m.groups() for m in re.finditer(r"<tr><td>\[(H\d+)\]</td><td>([A-Z-]+)</td><td>(.*?)</td><td>(.*?)</td></tr>", s, re.S)]
+    rids = [r[0] for r in rowlist]; rows = {r[0]: r for r in rowlist}
+    ok(len(rids) == len(set(rids)) and len(rids) == len(L["claims"]), f"{len(rids)} table rows, no duplicate id, one per ledger claim (CJ-17)")
     import html as _h
-    ok(set(rows) == inled, "the chapter table has exactly one row per ledger claim")
+    ok(set(rids) == inled, "the chapter table rows carry exactly the ledger ids")
     for c in L["claims"]:
         r = rows.get(c["id"])
         if not r: continue
