@@ -167,6 +167,7 @@ have reported it. Now something does.
 - The pulsar timing array (PTA)
 - The Topologically Associating Domain (TAD)
 - The Zone of Proximal Development (ZPD)
+- The reviewer (GPT)   # Book XXXI: a reference to the independent reviewing model by name (GPT), as an acronym of a model name, not a coined term of this corpus
 - Theorem 3 (HSP)
 - Theorem Registry (AXLE)
 - Theorem T1 (GTCT)

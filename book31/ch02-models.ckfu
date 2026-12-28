@@ -1,0 +1,96 @@
+-- PHAT / SLU records for Book XXXI, Chapter II, "Mathematical Semantics: Which Notions of Similarity Are Metrics"
+-- Same illustrative .ckfu-style text as ch04-l7.ckfu and book6/ch-geometry-of-information-loss.ckfu. Not a PHAT specification.
+-- script ch02-verify.py sha256 9bf7197229e6aaf8ad599d3a0510a5636defd9de7e19109114f1be66c004c5bf
+-- page   ch02-mathematical-semantics.html sha256 f478582bbc0d68d03a864badf74fa5ad02446b3c3ae0109c25e2d361662dcad7
+-- Models only. Not legal advice. Nothing here is kernel-checked. No Lean declaration exists for any record.
+
+object sem-01
+    slu:         At most one validity interval is valid at every time iff the half-open intervals are pairwise disjoint; exactly one at every time of a domain D iff their restrictions to D are pairwise disjoint and cover D.
+    math:        global: pairwise disjoint <=> sorted ends <= next starts <=> max_t #{[a,b) : a <= t < b} <= 1; on D: for t in D, #{i : t in I_i} = 1 iff the I_i meet D in disjoint sets covering D
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 2 (hand proof; M1b amended after Review 9, not re-read); script block [1]
+    depends:     none
+    calc:        python3 ch02-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  66711 families of 1 to 4 intervals with ends -1 to 7; 256 with exactly one valid at every time of 0 to 5, 82 of them overlapping outside the domain
+    not established: Says nothing about whether a real rule has such intervals. Domain coverage is a separate condition from disjointness.
+end
+
+object sem-02
+    slu:         In a rooted tree of jurisdictions the applicable ancestors have a unique most specific node, and the sense is unique iff that node carries one definition.
+    math:        ancestors of j lie on one path, depths distinct, max depth unique
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 3 (hand proof; GPT-ANALYTICAL, Reviews 8 and 9); script block [2]
+    depends:     none
+    calc:        python3 ch02-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  3837 random cases; 986 with two conflicting definitions at the most specific node
+    not established: Not a statement about any real jurisdiction hierarchy.
+end
+
+object sem-03
+    slu:         With two parents and both applicable, no unique most specific node need exist (DAG counterexample).
+    math:        parents {1,2} of node 3, neither above the other: two maximal
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 3; script block [2]
+    depends:     sem-02
+    calc:        python3 ch02-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  explicit example; 300 of 5929 five-node cases ambiguous and 5629 unique, so a tree is sufficient and not necessary
+    not established: Counterexample only.
+end
+
+object sem-04
+    slu:         Dice distance is not a metric: d({1},{2}) = 1 > 1/3 + 1/3 = d({1},{1,2}) + d({1,2},{2}).
+    math:        1 - 2|A n B| / (|A| + |B|)
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 4 (hand proof; GPT-ANALYTICAL, Reviews 8 and 9); script block [3]
+    depends:     none
+    calc:        python3 ch02-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  302 failing triples on a 4-element universe, explicit case checked by hand and by code
+    not established: Not a statement about which measure suits any application.
+end
+
+object sem-05
+    slu:         Overlap distance is not a metric under either convention for one empty set: d({1},{1,2}) = 0 for different sets, and the triangle inequality fails.
+    math:        1 - |A n B| / min(|A|, |B|)
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 4 (hand proof; GPT-ANALYTICAL, Reviews 8 and 9); script block [3]
+    depends:     none
+    calc:        python3 ch02-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  130 ordered pairs fail identity with d(empty, A) = 0, 100 with d(empty, A) = 1; triangle fails in 604 and 494 triples
+    not established: Counterexample only.
+end
+
+object sem-06
+    slu:         Jaccard distance with d(empty, empty) = 0 satisfies the triangle inequality on finite sets.
+    math:        1 - |A n B| / |A u B|
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 4: hand proof (minwise ordering), GPT-ANALYTICAL, author-reproduced; script block [3]
+    depends:     none
+    calc:        python3 ch02-verify.py
+    tier:        stated-not-checked
+    status:      NOT CHECKED HERE
+    run:         finite corroboration only: the min-order identity on all pairs of subsets of a 4-element universe over all 24 orders, and all 32768 triples on a 5-element universe
+    not established: No Lean declaration; the general proof is a hand proof, reviewed analytically, not kernel-checked.
+end
+
+object sem-07
+    slu:         Shortest-path distance on a finite undirected graph with positive edge lengths is an extended metric; with directed edges symmetry need not hold (symmetrizing is one sufficient construction); a zero-length edge between distinct senses breaks identity, a zero self-loop does not.
+    math:        d(a,b) = least total length of a path, infinity if none
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch II section 5 (hand proof; GPT-ANALYTICAL, Reviews 8 and 9); script block [4]
+    depends:     none
+    calc:        python3 ch02-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  2000 random weighted graphs, 39912 connected ordered pairs; directed asymmetric in 1744 and symmetric in 256
+    not established: Finite sample; not a statement about any real sense graph.
+end
