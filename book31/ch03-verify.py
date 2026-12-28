@@ -63,7 +63,10 @@ def b1():
     ok(OC["R"] == "P" and OC["D"] == "N" and OC["W"] == "I" and OC["L"] == "B", "the composite maps right to privilege and duty to no-right (and power to immunity, liability to disability); the source table gives this diagonal no name")
     ok({frozenset((x, O[x])) for x in POS} == TABLE_OPP and {frozenset((x, C[x])) for x in POS} == TABLE_COR, "the maps equal the table entered in this script, with the two tables not swapped (this compares the code to its own literal input; the input was checked against a transcription of the 1913 article by reading, not by this script)")
     Gdeg = {tuple(sorted(m.items())) for m in (ident, O, compose(O, O), O)}
-    ok(len(Gdeg) == 2 and OC != ident and all(OC[x] != x for x in POS), "two commuting fixed-point-free involutions are not enough for a group of order four (O = C generates only 2 permutations); the table has O different from C and OC fixed-point-free, which is what gives four and a free action (CJ-21)")
+    ok(len(Gdeg) == 2 and all(O[x] != x and C[x] != x and OC[x] != x for x in POS), "two commuting fixed-point-free involutions are not enough for a group of order four (O = C generates only 2 permutations); the table has O, C and OC all fixed-point-free and distinct, which gives four permutations and a free action (CJ-21, CJ-25)")
+    Z = {x: x for x in POS}; Cp = {POS[i]: POS[i ^ 1] for i in range(8)}
+    Gz = {tuple(sorted(m.items())) for m in (Z, Cp, compose(Z, Cp), compose(Cp, Z))}
+    ok(Z != Cp and all(compose(Z, Cp)[x] != x for x in POS) and compose(Z, Cp) == compose(Cp, Z) and len(Gz) == 2, "counterexample for the weaker specification: O = identity and C a fixed-point-free involution give O != C, OC fixed-point-free, commuting, yet a group of order 2; O must be fixed-point-free too (CJ-25)")
     ok(not (TABLE_OPP & TABLE_COR), "no pair is both an opposite pair and a correlative pair")
 
 # ---------- [2] first-order model ----------
