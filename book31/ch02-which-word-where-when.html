@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter II · Which Word, Where, and When — Book XXXI — Principia Orthogona</title>
+<meta name="description" content="Draft reading edition. Small exact models of how the meaning of a term depends on time and place, and which measures of similarity are metrics. Not legal advice.">
+<meta name="author" content="Pablo Nogueira Grossi / G6 LLC">
+<meta name="date" content="2026-12-27">
+<link rel="stylesheet" href="../research/research.css">
+<style>.w{max-width:44rem}p{line-height:1.7}.lede{font-size:1.1em}.eg{border-left:3px solid #8a8;padding:.2em 1em;margin:1em 0}.how{margin-top:2.5em}</style>
+</head>
+<body>
+<div class="w">
+<div class="crumb"><a href="../index.html">Principia Orthogona</a> &rsaquo; <a href="index.html">Book XXXI</a> &rsaquo; Chapter II</div>
+<div class="k">Book XXXI &middot; Chapter II</div>
+<h1>Which Word, Where, and When</h1>
+<div class="meta"><div>Pablo Nogueira Grossi / G6 LLC &middot; drafted with Claude (Sonnet 5.5)</div><div>Reading edition &middot; 2026-12-27 &middot; draft, private</div></div>
+
+<p class="lede">The same word can mean different things in different laws, in different places, and in different years. Anyone building a machine to read law has to decide what "the meaning of a word" is, and when two meanings count as close. This chapter does not look at any real word. It builds small, exact models of the question and asks what can be proved about them.</p>
+
+<h2>One word, many years</h2>
+<p>Suppose a term is defined one way from the start of 2000 until the start of 2010, and another way afterwards. We want to say which definition is in force on any given day, and to be sure that there is never a day with two.</p>
+<p>The first decision looks fussy and turns out to matter. We give each definition a <em>half-open</em> period: it includes its first day and excludes the day it ends. Then a definition that ends on 1 January 2010 and one that starts on 1 January 2010 meet without overlapping. Under this convention, at most one definition is in force at any time exactly when no two periods overlap, and you can check that by sorting the periods by start date and comparing neighbours only. Each period must end no later than the next one begins.</p>
+<p>The subtle part comes from asking about a window. If we only care about the years 2000 to 2005, two definitions may overlap in 2008 without causing any trouble in the window. The accurate statement is about the periods cut down to the window: exactly one definition is in force on every day of the window if and only if the cut-down periods do not overlap and together cover it. An earlier, stronger wording of this statement was corrected in review. An exhaustive check of 66,711 small families of periods now contains 82 families that overlap outside the window and still give exactly one definition inside it. That is the reason for checking rather than assuming.</p>
+
+<h2>One word, many places</h2>
+<p>Now fix the day and vary the place. Jurisdictions nest: a city sits in a county, in a state, in a country. For a case in the city, the definitions that could apply are those at the city and at every level above it. Those levels line up in a single chain from the most specific to the most general, so there is always one most specific level, and the natural rule is that the most specific definition wins. The sense of the word is then unique if that level carries exactly one sense.</p>
+<p>The tree shape is what guarantees this. If a body can answer to two authorities, neither above the other, then both may apply and there is no single most specific one. A check over 5,929 small cases of that kind found 300 with more than one most specific level, and 5,629 with exactly one. So a tree is enough for a unique answer and is not strictly necessary, and a model of real jurisdictions has to say which shape it assumes.</p>
+
+<h2>How alike are two meanings?</h2>
+<p>To talk about the distance between two meanings, describe each by a set of features, and measure how much the sets overlap. Three popular ways of turning overlap into a distance are the Jaccard distance (one minus the shared features divided by all features used), the Dice distance (one minus twice the shared features divided by the sum of the sizes) and the overlap distance (one minus the shared features divided by the size of the smaller set).</p>
+<p>A distance in the mathematical sense, a <em>metric</em>, must obey a triangle rule: going from A to B directly can never be longer than going via a third point C. This is what makes geometry work, and if we ever want to speak of the "geometry of meaning", the measure must pass.</p>
+<div class="eg">Let A = {1}, B = {2} and C = {1, 2}. The Dice distance from A to B is 1, because they share nothing. But from A to C it is one third, and from C to B it is one third. The detour through C is shorter than the direct road, so the Dice distance is not a metric. The overlap distance fails differently: it says {1} and {1, 2} are at distance 0, though they are different sets, so two different meanings can look identical.</div>
+<p>The Jaccard distance does pass, and the proof is short enough to tell. Shuffle all the features into a random order. For any set, look at its first feature in that order. Two sets have the same first feature exactly when the first feature of their union lies in both, and that happens with probability equal to their Jaccard similarity. So the Jaccard distance is the probability that two sets disagree. Now, if A and B agree and B and C agree, then A and C agree, so the chance that A and C disagree is at most the chance that A and B disagree plus the chance that B and C disagree. That is the triangle rule. The argument is a standard one; the reviewer supplied it and I re-derived it by hand. An exhaustive check of all 256 pairs of subsets of a four-element universe against all 24 orderings agrees with it. I also had to say what the distance between two empty sets is, and what the overlap distance is when exactly one set is empty. The conventions change the counts, and the chapter's technical edition gives both.</p>
+
+<h2>Meanings as a map</h2>
+<p>A different picture treats the senses of a word as places on a map, joined by cross-references with a length attached. The distance between two senses is the length of the shortest route. If the roads are two-way and every length is positive, this is a metric on each connected region, and senses in different regions are infinitely far apart. If a cross-reference runs only one way, the distance from A to B can be finite while there is no way back, so the distance need not be symmetric. In 2,000 random maps, the one-way version came out asymmetric in 1,744 and symmetric in the other 256. A road of length zero between two different senses would make them identical for every purpose, so lengths have to be positive.</p>
+
+<h2>What this chapter does not claim</h2>
+<ul>
+<li>It says nothing about what any word means in any law. No dictionary, corpus or real sense record is used.</li>
+<li>That the Jaccard distance on a set of features is a metric does not show that it measures meaning. The choice of features is a modelling decision.</li>
+<li>It is not legal advice.</li>
+</ul>
+
+<h2 class="how">How this was checked</h2>
+<div class="card">Each statement has a short hand proof. A script, written before the text, checks them on exhaustive or seeded finite cases in exact arithmetic, with no floating point, and a planted-fault control must fail. The reviewer accepted the proofs analytically at a checkpoint, including the Jaccard proof, which it supplied and which I re-derived. Statements that were reworded during review are noted as such in the technical edition. Nothing in this chapter is checked by a proof assistant. The technical edition is <a href="ch02-mathematical-semantics.html">Chapter II, technical edition</a>, and the script is <a href="ch02-verify.py">ch02-verify.py</a>.</div>
+
+<p><a href="ch01-the-languages-of-law.html">&larr; Chapter I</a> &middot; <a href="ch03-rights-and-duties.html">Next: Chapter III, Rights and Duties &rarr;</a></p>
+
+<footer>Principia Orthogona &middot; Book XXXI (reserved) &middot; Reading edition, draft &middot; G6 LLC, Newark, NJ &middot; version 2026-12-27</footer>
+</div>
+</body>
+</html>
