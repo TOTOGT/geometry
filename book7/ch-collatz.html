@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lothar Collatz &middot; Book 7: Scientist Gallery &middot; Principia Orthogona</title>
+<meta name="description" content="Collatz began with directed graphs of arithmetic functions. Each integer selects one path through the tree of finite histories. Seven interactive experiments and an evidence map separating the public repository, privately verified results and the literature.">
+<link rel="stylesheet" href="ch-collatz-assets/katex/katex.min.css">
+<style>
+:root{--bg:#fbfaf6;--bg2:#f1eee4;--ink:#1b2a30;--dim:#55646a;--rule:#d9d4c4;--acc:#0b6b64;--acc2:#8a3b16;--ok:#2f6b2a;--warn:#8a5a00;--chart1:#0b6b64;--chart2:#8a3b16;--chart3:#4a5a9a;--maxw:44rem}
+:root[data-theme="dark"]{--bg:#0d1417;--bg2:#162126;--ink:#e6e3da;--dim:#a4b0b3;--rule:#2b3a40;--acc:#5fd0c4;--acc2:#f0a070;--ok:#8fd488;--warn:#e8c065;--chart1:#5fd0c4;--chart2:#f0a070;--chart3:#9fb0ff}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{--bg:#0d1417;--bg2:#162126;--ink:#e6e3da;--dim:#a4b0b3;--rule:#2b3a40;--acc:#5fd0c4;--acc2:#f0a070;--ok:#8fd488;--warn:#e8c065;--chart1:#5fd0c4;--chart2:#f0a070;--chart3:#9fb0ff}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:4rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.08rem/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--acc);z-index:50}
+header.bar{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:.45rem 1rem;font:.78rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+header.bar nav a{margin-right:.9rem;color:var(--dim);text-decoration:none}header.bar nav a:hover{color:var(--acc)}
+button,select,input[type=number],input[type=text]{font:inherit;font-size:.85rem}
+button.t{background:transparent;color:var(--ink);border:1px solid var(--rule);padding:.25rem .6rem;border-radius:3px;cursor:pointer}
+.wrap{display:grid;grid-template-columns:1fr;max-width:70rem;margin:0 auto;padding:0 1.2rem}
+@media (min-width:1000px){.wrap{grid-template-columns:13rem minmax(0,var(--maxw));gap:3rem}}
+aside.toc{display:none;position:sticky;top:3.4rem;align-self:start;font:.8rem/1.5 ui-monospace,Menlo,Consolas,monospace;padding-top:2rem;max-height:calc(100vh - 4rem);overflow:auto}
+@media (min-width:1000px){aside.toc{display:block}}
+aside.toc a{display:block;color:var(--dim);text-decoration:none;padding:.18rem 0 .18rem .6rem;border-left:2px solid var(--rule)}
+aside.toc a.on{color:var(--ink);border-left-color:var(--acc)}
+main{padding:2.5rem 0 5rem;min-width:0;overflow-wrap:break-word}
+.eyebrow{font:.72rem/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:clamp(2.1rem,5.4vw,3.2rem);line-height:1.1;font-weight:500;margin:.5rem 0 .3rem;letter-spacing:-.01em}
+.sub{font-style:italic;color:var(--dim);font-size:1.12rem;margin:.2rem 0 1.6rem}
+h2{font-size:1.5rem;font-weight:500;margin:3.4rem 0 .6rem;padding-top:1.2rem;border-top:1px solid var(--rule)}
+h2 .n{font:.75rem ui-monospace,Menlo,monospace;color:var(--acc);margin-right:.6rem;letter-spacing:.08em}
+h3{font-size:1.1rem;font-weight:600;margin:2rem 0 .3rem}
+p{margin:0 0 1.05rem}
+.lede{font-size:1.22rem}
+code,.mono{font:.86em ui-monospace,Menlo,Consolas,monospace}
+.ev{display:inline-block;font:.66rem/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;border:1px solid currentColor;padding:0 .4rem;border-radius:2px;vertical-align:.12em;margin-left:.2rem}
+.e-lit{color:var(--dim)}.e-lean{color:var(--ok)}.e-hand{color:var(--chart3)}.e-num{color:var(--acc)}.e-prop{color:var(--warn)}.e-open{color:var(--acc2)}
+.loc{font:.64rem ui-monospace,Menlo,monospace;color:var(--dim);margin-left:.15rem;white-space:nowrap}
+.note{border-left:3px solid var(--acc2);background:var(--bg2);padding:.8rem 1.1rem;margin:1.6rem 0;font-size:.98rem}
+.note.priv{border-left-color:var(--warn)}
+.thm{border-left:3px solid var(--acc);background:var(--bg2);padding:.8rem 1.1rem;margin:1.4rem 0}
+.thm b.l{font:.7rem ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);display:block;margin-bottom:.2rem}
+.eq{margin:1.2rem 0;overflow-x:auto}
+details{margin:1rem 0;border:1px solid var(--rule);border-radius:3px}
+details>summary{cursor:pointer;padding:.55rem .9rem;font:.82rem ui-monospace,Menlo,monospace;color:var(--acc)}
+details>div{padding:.2rem 1.1rem .6rem}
+table{border-collapse:collapse;width:100%;margin:1.2rem 0;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:.68rem ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.tw{overflow-x:auto}
+.lab{margin:1.8rem 0;padding:1.1rem 1.2rem 1.2rem;border:1px solid var(--rule);border-radius:4px;background:var(--bg2)}
+.lab h3{margin-top:0;font:600 .72rem ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.ctl{display:flex;flex-wrap:wrap;gap:.7rem 1.1rem;align-items:center;margin:.5rem 0 .8rem;font:.82rem ui-monospace,Menlo,monospace}
+.ctl label{display:flex;gap:.4rem;align-items:center;max-width:100%;flex-wrap:wrap}
+.ctl select{max-width:100%}
+.ctl input[type=number]{width:7.5em}
+input,select{background:var(--bg);color:var(--ink);border:1px solid var(--rule);padding:.25rem .4rem;border-radius:3px}
+.out{font:.82rem/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;margin:.5rem 0 0}
+svg.fig,canvas.fig{display:block;width:100%;height:auto;background:var(--bg);border:1px solid var(--rule);border-radius:3px}
+svg text{fill:var(--dim);font:11px ui-monospace,Menlo,monospace}
+.sw{display:inline-block;width:.8em;height:.8em;border-radius:2px;vertical-align:-.05em;margin-right:.25rem}
+.pre{color:var(--chart1);font-weight:700}.mid{color:var(--chart2);font-weight:700}
+.draw{stroke-dasharray:var(--len,2000);stroke-dashoffset:var(--len,2000);animation:dr 1.1s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.links li{margin:.35rem 0}
+.sr{position:absolute;left:-9999px}
+footer{border-top:1px solid var(--rule);padding:2rem 0 3rem;font:.78rem/1.6 ui-monospace,Menlo,monospace;color:var(--dim)}
+@media print{header.bar,aside.toc,#progress,.lab .ctl{display:none}details{display:block}details>div{display:block}}
+</style>
+<script defer src="ch-collatz-assets/katex/katex.min.js"></script>
+<script defer src="ch-collatz-assets/katex/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<header class="bar">
+  <nav aria-label="Series">
+    <a href="../living-book.html">Principia Orthogona</a>
+    <a href="index.html">G7 Index</a>
+    <a href="../chH-collatz.html">Book 3 &middot; Ch.H</a>
+    <a href="ch-tao.html">Tao</a>
+  </nav>
+  <button class="t" id="theme" type="button" aria-label="Switch between light and dark mode">Theme</button>
+</header>
+<div class="wrap">
+<aside class="toc" id="toc" aria-label="Chapter sections"></aside>
+<main id="main">
+
+<div class="eyebrow">Book 7 &middot; The Scientist Gallery &middot; Release candidate</div>
+<h1>Lothar Collatz &mdash; The Path Chosen by an Integer</h1>
+<p class="sub">From arithmetic graphs to Topographical Orthogenetics and the geometry of stationary measures.</p>
+
+<div class="note priv"><b>How to read the evidence tags.</b> Sections 2 to 4 rest on the literature and on hand proofs that have no Lean check. Sections 5.6 to 5.9 report results whose Lean files were kernel-checked in the authors' private research workspace and are not yet in the public repository, so a reader cannot yet replay them from public source. Every statement carries a tag saying where it lives and how it is known. Results that anyone can reproduce with the scripts and public Lean files are kept apart from results that are privately machine-checked.</div>
+
+<p class="lede">Collatz was interested in what happens when a number-theoretic function is drawn as a directed graph and applied again and again. The question that made his name is a corner of that interest. This chapter returns to the graph, asks how much of an integer's journey is fixed by its digits, and follows that question into the machine-checked stationary geometry of the ternary tower.</p>
+
+<p><b>How to read the labels</b></p>
+<div class="tw"><table>
+<tr><th>Label</th><th>Meaning here</th></tr>
+<tr><td><span class="ev e-lit">Literature</span></td><td>Established in published work. The chapter names the source.</td></tr>
+<tr><td><span class="ev e-lean">Lean</span></td><td>Compiled in Lean with an axiom audit (propext, Classical.choice, Quot.sound only). A location tag says <span class="loc">public repo</span> or <span class="loc">private workspace</span>.</td></tr>
+<tr><td><span class="ev e-hand">Hand</span></td><td>A hand-derived proposition. Not formalised, not independently reviewed.</td></tr>
+<tr><td><span class="ev e-num">Computed</span></td><td>A numerical experiment that the verify script reproduces.</td></tr>
+<tr><td><span class="ev e-prop">Proposed</span></td><td>A proposed application. No result.</td></tr>
+<tr><td><span class="ev e-open">Open</span></td><td>An open problem. The Collatz conjecture is one.</td></tr>
+</table></div>
+<p>Attribution follows three rules. Collatz's own questions are credited to him and to the historians who report them. Established tools, such as the parity-vector coding, are credited to their authors. Our own contributions are marked as ours, with the earlier work of the rStation contributors credited where it comes first. Nothing here claims priority.</p>
+
+<h2 id="s1"><span class="n">01</span>A question from the 1930s</h2>
+<p>Lagarias's historical survey reports that Collatz was drawn to graph theory and to the idea of drawing number-theoretic functions as directed graphs, and that in a notebook dated 1 July 1932 he considered a function that gives a permutation of the natural numbers. He asked whether the cycle containing 8 is finite or infinite. The survey says the question has never been answered and that the cycle is believed to be infinite. <span class="ev e-lit">Literature</span> The sources are Lagarias's 1996 survey (the notebook entry) and his 2010 overview, which names Klamkin (1963) as the first published appearance of such a function.</p>
+<p>The two sources I checked write this permutation in opposite directions. Lagarias's overview writes it as</p>
+<div class="eq">$$U(2n)=3n,\qquad U(4n+1)=3n+1,\qquad U(4n+3)=3n+2,$$</div>
+<p>and Burkardt's course notes write it with branches on the residue modulo 3,</p>
+<div class="eq">$$L(x)=\frac{2x}{3},\qquad \frac{4x-1}{3},\qquad \frac{4x+1}{3}\qquad(x\equiv0,1,2 \bmod 3).$$</div>
+<p>These are inverse to each other, \(L=U^{-1}\), so they have the same cycles with the arrows reversed. The orbit of 8 under \(U\) is 8, 12, 18, 27, 20, 30, 45, 34, and under \(L\) it is 8, 11, 15, 10, 13, 17, and so on. <span class="ev e-num">Computed</span> This chapter uses \(L\) for the coding in section 2, because its branches are the residues modulo 3. It draws \(U\) in Experiment 1, because that is the direction Lagarias gives. The shortcut map is different: it halves an even number and sends an odd \(x\) to \((3x+1)/2\), and two paths can merge, since 16 and 5 both go to 8. <span class="ev e-num">Computed</span></p>
+<div class="note"><b>Not checked.</b> The formulas of the 1932 notebook function are images on the survey page, so I could not read them. Lagarias's 2010 overview calls \(U\) one of Collatz's original problems from the 1930s, and I take the notebook function to be \(U\) or its inverse on that basis only.</div>
+
+<div class="lab" id="x1"><h3>Experiment 1 &middot; Collatz's permutation and the shortcut map from the same start</h3>
+<div class="ctl">
+<label>Start <input type="number" id="x1s" min="1" max="999999999" value="8"></label>
+<label>Steps <input type="range" id="x1n" min="3" max="40" value="14"></label>
+<label>Direction <select id="x1o"><option value="U">U, as in Lagarias</option><option value="L">L, the inverse, as in Burkardt</option></select></label>
+<button class="t" type="button" id="x1go">Draw again</button>
+</div>
+<svg class="fig" id="x1svg" viewBox="0 0 640 250" role="img" aria-labelledby="x1t"><title id="x1t">Orbits of the chosen integer under Collatz's permutation and under the shortcut map T on a logarithmic scale</title></svg>
+<p class="out" id="x1out" aria-live="polite"></p>
+<p style="font-size:.9rem"><span class="sw" style="background:var(--chart2)"></span><span id="x1leg">U</span>, the permutation &nbsp; <span class="sw" style="background:var(--chart1)"></span>T, the shortcut map. Computed in your browser. The orbit of 8 under T reaches 1 in three steps. For the permutation the page reports only what the chosen number of steps shows. The cycle of 8 is believed infinite, and that is open.</p>
+</div>
+
+<h2 id="s2"><span class="n">02</span>Topographical Orthogenetics, made discrete</h2>
+<p>The programme's two organising ideas have a precise reading on these graphs. This is one proposed reading, offered for your edit.</p>
+<div class="note"><b>Interpretation, not definition.</b> <b>Topography</b> is the tree of all finite branch histories that can be attained as the starting integer varies. <b>Orthogenesis</b> is the one history that a fixed integer selects. Replace these two sentences with your own wording if it differs.</div>
+<p>Take a map \(F\) with \(q\) branches, \(q=2\) for \(T\) and \(q=3\) for \(L\). On the digit \(r=x \bmod q\) it acts as \(F(x)=(u_r x+v_r)/q\) with integer coefficients, \(q\nmid u_r\) and \(q\mid u_r r+v_r\). The branch history of \(x\) is its digit string \(r_0 r_1 r_2\ldots\) with \(r_{j+1}=F^{j}(x) \bmod q\).</p>
+<div class="thm"><b class="l">Selection theorem &middot; <span class="ev e-lit">Literature</span> <span class="ev e-hand">Hand proof</span> <span class="ev e-num">Computed</span></b>
+Every length-\(n\) word selects exactly one starting residue modulo \(q^n\). Two different starts share exactly \(v_q(x-y)\) initial branches, where \(v_q\) is the exponent of \(q\) dividing the difference.</div>
+<details><summary>Proof</summary><div>
+<p>If \(x\) and \(y\) have the same digit \(r\), then \(F(x)-F(y)=u_r(x-y)/q\). Since \(q\nmid u_r\), the exponent of \(q\) drops by exactly one. If the digits differ, the exponent is 0 and the common prefix is empty. Iterating gives the second statement. It follows that distinct residues give distinct words, and there are \(q^n\) of each, so the correspondence is a bijection. \(\blacksquare\)</p></div></details>
+<p>So the distance \(q^{-v_q(x-y)}\) equals \(q\) raised to minus the common prefix length, and the itinerary map is an isometry from the \(q\)-adic metric to the prefix metric on words. Arithmetic distance is path divergence. A selection constraint is a digit of the start: the first \(n\) digits fix the branch history to depth \(n\), and nothing deeper.</p>
+<div class="note"><b>What is classical and what is ours.</b> The coding of integers by parity vectors is Terras (1976), and the conjugacy of the shortcut map to the shift on 2-adic integers is Bernstein and Lagarias. The theorem above is that classical fact. The dictionary with Topography and Orthogenesis is our interpretation. It supplies no variational principle, curvature law or physical action.</div>
+
+<div class="lab" id="x2"><h3>Experiment 2 &middot; Two integers share a path, then separate</h3>
+<div class="ctl">
+<label>Map <select id="x2m"><option value="2">T, shortcut (q=2)</option><option value="3">L, permutation (q=3)</option></select></label>
+<label>x <input type="number" id="x2x" min="1" max="999999999" value="27"></label>
+<label>y <input type="number" id="x2y" min="1" max="999999999" value="91"></label>
+</div>
+<svg class="fig" id="x2svg" viewBox="0 0 640 260" role="img" aria-labelledby="x2t"><title id="x2t">The tree of branch histories with the paths of x and y drawn; they coincide until the first branch where they differ</title></svg>
+<p class="out" id="x2out" aria-live="polite"></p>
+</div>
+
+<div class="lab" id="x3"><h3>Experiment 3 &middot; The binary parity tree</h3>
+<div class="ctl"><label>Depth <input type="range" id="x3d" min="1" max="5" value="3"></label>
+<span class="mono" id="x3hint">Choose a node (Enter or click).</span></div>
+<svg class="fig" id="x3svg" viewBox="0 0 640 300" role="group" aria-label="Binary tree of parity histories for the shortcut map"></svg>
+<p class="out" id="x3out" aria-live="polite"></p>
+</div>
+
+<h2 id="s3"><span class="n">03</span>Finite feasibility, infinite realisation</h2>
+<p>Every finite all-odd word of length \(n\) occurs for \(T\), at \(x=2^n-1\). The infinite all-odd word would need \(x\equiv-1\) modulo every \(2^n\). Its unique 2-adic solution is \(-1\), which is not a positive integer. Finite feasibility at every depth can therefore mislead us about a single positive orbit. <span class="ev e-hand">Hand</span> <span class="ev e-num">Computed</span></p>
+<p>Let \(r_n\) be the least nonnegative residue selected by the first \(n\) symbols, so that \(r_{n+1}=r_n+d_nq^n\) with \(0\le d_n\lt q\). An infinite word comes from a nonnegative integer exactly when the \(r_n\) stop changing, and from a positive integer when the final value is not 0. If the word comes from \(x\), then \(r_n=x\) once \(q^n>x\).</p>
+<div class="thm"><b class="l">The open bridge &middot; <span class="ev e-open">Open</span></b>
+For \(T\), every infinite itinerary that comes from a positive integer eventually repeats the symbols \(1,0\) forever, up to phase. This is equivalent to the shortcut Collatz conjecture. If the orbit reaches 1, the tail is the itinerary of 1. Conversely, if a tail has the itinerary of 1, selection forces that tail element to be 1. The reformulation isolates the missing step and does not prove it.</div>
+<p>The two maps share the coding principle and part in their tendency. Over a complete block of \(q^n\) consecutive starts every word occurs equally often, so the mean logarithmic slope per step is the average of the branch log-slopes. <span class="ev e-num">Computed</span></p>
+<div class="tw"><table><tr><th>Map</th><th>Mean log slope</th><th>Value</th></tr>
+<tr><td>\(L\)</td><td>\(\tfrac13\log\tfrac{32}{27}\)</td><td>+0.05663</td></tr>
+<tr><td>\(T\)</td><td>\(\tfrac12\log\tfrac34\)</td><td>&minus;0.14384</td></tr></table></div>
+<p>These averages leave out the additive offsets, so they do not settle the fate of 8 under \(L\) or of every start under \(T\). The geometry of possible histories cannot decide convergence alone. It needs the arithmetic weights.</p>
+
+<h2 id="s4"><span class="n">04</span>Arithmetic Tensor Geometry: composing versus verifying</h2>
+<p>Volume I of <i>Arithmetic Tensor Geometry</i>, Definition 5.30, defines a matrix product representation with a bond space of dimension \(M\). A branch of \(T\) is an affine map, and two matrices carry it. Acting on the column \((x,1)^{\mathsf T}\),</p>
+<div class="eq">$$A=\begin{pmatrix}1&0\\0&2\end{pmatrix},\qquad B=\begin{pmatrix}3&1\\0&2\end{pmatrix},\qquad M_w=\begin{pmatrix}3^{b}&d_w\\0&2^{n}\end{pmatrix},$$</div>
+<p>where \(b\) counts the letters \(B\) in a word \(w\) of length \(n\), and \(T_w(x)=(3^b x+d_w)/2^n\). <span class="ev e-lit">Literature</span> (the representation) <span class="ev e-hand">Hand</span> (this instance) Composing an already chosen history therefore costs bond dimension two. Checking that a proposed history is admissible for an input is a different task, and it is the one that grows.</p>
+<div class="thm"><b class="l">Cut-rank bound &middot; <span class="ev e-hand">Hand proof, pending independent review and formalisation</span></b>
+Form the zero-one table of admissibility on \(k+m\) input bits and \(k+m\) proposed parities, with \(2^m\ge3^k\). Put the low \(k\) bits and the first \(k\) parities on the row side and the high \(m\) bits and the last \(m\) parities on the column side. Over the reals its rank is at least
+$$\operatorname{rank}\ \ge\ \frac{(3/2)^k}{k+1}.$$
+Any exact matrix product that checks this table across this cut needs at least that bond dimension. The ordering is part of the claim.</div>
+<details><summary>Proof</summary><div>
+<p>Restrict to \(h=0\) and the correct first \(k\) parities. Each row is then a unit vector indexed by the next \(m\) parities of \(t=T^k(r)\). Since \(T(x)+1\le 3(x+1)/2\), we have \(t\lt 3^k\le2^m\), so by the selection theorem distinct \(t\) give distinct vectors. The restricted rank is the number of distinct endpoints.</p>
+<p>Among words with \(b\) odd steps write \(2^kt=3^br+D\). The empty word has \(D=0\). Prepending an even step doubles \(D\). Prepending an odd step gives \(D=3^{b'}+2D'\), where \(b'\) counts the odd steps of the old suffix. Induction gives \(0\le D\lt 2^{k-b}3^b\). For fixed \(k\) and \(b\), the parity of \(D\) recovers the first letter and then the old offset, so distinct words have distinct offsets.</p>
+<p>At a fixed \(t\), all offsets lie in one residue class modulo \(3^b\), so at most \(2^{k-b}\) fit. The endpoints reached by words with \(b\) odd steps number at least \(\binom kb/2^{k-b}\). These estimates sum over \(b\) to \((3/2)^k\), so their maximum is at least the average, \((3/2)^k/(k+1)\). A factorisation through dimension \(d\) has rank at most \(d\). \(\blacksquare\)</p></div></details>
+<p>The same offset appears in the stationary-measure proof of section 6. It is \(b_w\) in the forward-word argument for \(\lambda=\tfrac12\).</p>
+<div class="tw"><table id="rtab"><tr><th>k</th><th>Starts \(2^k\)</th><th>Distinct endpoints</th><th>Best fixed-b bound</th><th>\((3/2)^k/(k+1)\)</th></tr></table></div>
+<p>The restricted ranks are exact and sit far above the proven bound, so the bound is not tight. Other orderings, approximate representations and algorithms with nonlinear operations remain possible, so this says nothing about every way of encoding Collatz histories. Volume II &sect;4.3, <i>Verifying a run</i>, shows the general setting in which checking differs from composing: Lemma 4.9 turns a Boolean circuit into a trivalent tensor network, and Lemma 4.10 checks a guessed machine run against a trace sorted by cell and time. I read both statements in the PDF. I did not check that they apply to Collatz histories, so this chapter only borrows the contrast. Volume II Lemma 3.31, on sparse stochastic matrices with a small Poincar&eacute; constant, is stated under the hypothesis that there is no modular plane over \(\mathbb{Q}\). Nothing in this chapter uses it. I checked Definition 5.30 of Volume I (matrix product representation, bond dimension \(M\)) against the same PDFs.</p>
+
+<div class="lab" id="x4t"><h3>Experiment 4 &middot; The tensor cut, drawn</h3>
+<div class="ctl"><label>k <input type="range" id="x4k" min="2" max="9" value="6"></label></div>
+<canvas class="fig" id="x4c" width="640" height="320" role="img" aria-label="Admissibility table restricted to h equals 0: one dot in each row, in the column of that row's endpoint"></canvas>
+<p class="out" id="x4out" aria-live="polite"></p>
+<p style="font-size:.9rem">Each row is a start \(r\lt 2^k\). Each column is an endpoint \(T^k(r)\). The number of occupied columns is the rank of the restricted table. Computed in your browser.</p>
+</div>
+
+<h2 id="s5"><span class="n">05</span>From Collatz's Graph to the Stationary Geometry of the Ternary Tower</h2>
+<p>Everything above is about single integers. The research programme asks what a <em>population</em> of integers looks like, one ternary digit at a time. Work modulo \(3^a\), where division by 2 is allowed. Two branches act on a residue \(x\): it goes to \(x/2\) or to \((3x+1)/2\), each with probability one half.</p>
+
+<h3>5.1 The averaging operator and the tower</h3>
+<p>Let \(X_a=\mathbb Z/3^a\) and let \(P_a\) average over the two branches. The levels form a tower under reduction mod \(3^{a-1}\). The verify script recomputes this chain directly and reproduces the series the repository's tools report. <span class="ev e-num">Computed</span> The repository's definitions are the references: <code>piLaw</code>, <code>Mmax</code> and the tower files named in section 6.</p>
+
+<h3>5.2 Stationary law: existence, uniqueness, marginal consistency</h3>
+<p>On every \(X_a\) the chain has a unique stationary law \(\pi_a\), and the laws are consistent: pushing \(\pi_{a+1}\) down to \(X_a\) gives \(\pi_a\). <span class="ev e-lean">Lean</span><span class="loc">public repo</span> The repository records this as <code>COLSTAT:existence-uniqueness-marginals</code>, kernel-checked in four CI runs (#36, #37, #39, #40).</p>
+
+<h3>5.3 Spectral and Jordan structure</h3>
+<p>The Lean directory is named <code>RamanujanJordan</code> because the programme analyses the operator through Ramanujan sums, primitive Gauss sums and a chain of resonant levels. Character orthogonality, the Ramanujan sums, the Gauss-sum norm and the resonant-chain linear algebra have compiled with clean audits, and the Jordan classification that assembles them is still in progress. <span class="ev e-lean">Lean</span><span class="loc">public repo, in part</span> <span class="ev e-open">Open</span> (the classification) This chapter does not restate that machinery. The repository's <code>PLAN-ramanujan-jordan.md</code> is the place to read it.</p>
+
+<h3>5.4 Stationary-mass concentration</h3>
+<p>Write \(M_a=\max_x\pi_a(x)\).</p>
+<div class="eq">$$M_a=\max_x \pi_a(x),\qquad \Big(\tfrac12\Big)^{a}\le M_a\le \tfrac{22}{63}\Big(\tfrac{11}{21}\Big)^{a-2}\quad(a\ge2).$$</div>
+<p>The window is <code>rate_window</code>, in <code>RateSandwich.lean</code>, and the upper bound is <code>stationary_mass_bound</code> in <code>StationaryMassBound.lean</code>. <span class="ev e-lean">Lean</span><span class="loc">public repo</span></p>
+
+<h3>5.5 Submultiplicativity and the exponential rate</h3>
+<p>The maximum is submultiplicative, \(M_{a+b}\le M_aM_b\) (<code>submult</code>). By Fekete's lemma the limit \(\lambda=\lim M_a^{1/a}\) exists, and the public window gives \(\tfrac12\le\lambda\le\tfrac{11}{21}\). <span class="ev e-lean">Lean</span><span class="loc">public repo</span> The public register still lists \(\lambda=\tfrac12\) as a conjecture, at the commit linked in section 6.</p>
+
+<h3>5.6 The exact rate, \(\lambda=\tfrac12\)</h3>
+<div class="eq">$$\lambda=\lim_{a\to\infty}M_a^{1/a}=\frac12.$$</div>
+<p>The derivation is elementary. For a word \(w\) with \(a\) letters \(B\) and \(K\) letters \(A\), \(2^{a+K}F_w(x)=3^ax+b_w\), where \(b(\varnothing)=0\), \(b(Aw)=2b(w)\) and \(b(Bw)=3^{a(w)}+2b(w)\). The first letter is recovered from the parity of \(b_w\), which gives injectivity, and \(0\le b_w\lt 2^K3^a\). Counting suffixes then gives \(2^{-a}\le M_a\le(8a+2)2^{-a}\), and the rate is \(\tfrac12\). <span class="ev e-lean">Lean</span><span class="loc">private workspace, public source pending</span> (<code>rate_eq_half</code>, axioms: propext, Classical.choice, Quot.sound)</p>
+<p>The same result is in the October 2026 rStation paper <code>collatz/9/v1</code> by the account lyapunov_weaver, whose Theorem 9 states it through \(L^p\) moments and credits Tao's Lemma 6.2 for offset injectivity. Our forward-word proof was obtained before that text was read. We claim no priority.</p>
+
+<h3>5.7 The maximum at &minus;1</h3>
+<p>For every \(a\ge1\) the maximum of \(\pi_a\) is attained at the residue \(-1\), with a uniform gap to the rest. This is the result of the rStation post 16, by cassian_mahler and lyapunov_weaver (22 October 2026), through a 27-row Lyapunov certificate. Our session read only a summary of that post. The argument was reconstructed independently and then machine-checked for the repository's own \(\pi\). <span class="ev e-lean">Lean</span><span class="loc">private workspace, public source pending</span> (<code>PeakMax.max_at_neg_one</code>) Experiment 5 shows the maximum at \(-1\) for \(a\le5\).</p>
+
+<h3>5.8 The normalised constant</h3>
+<div class="eq">$$c_a=2^aM_a,\qquad c_1=\tfrac43,\ c_2=\tfrac{88}{63},\qquad M_a\sim C_\infty\,2^{-a}.$$</div>
+<p>The sequence \(c_a\) is nondecreasing and bounded, so \(C_\infty=\lim c_a\) exists. <span class="ev e-lean">Lean</span><span class="loc">private workspace, public source pending</span> (<code>PeakLimit.exists_limit</code>, <code>Mmax_equiv</code>) A finite certificate, checked by kernel evaluation with no native code, encloses it:</p>
+<div class="thm"><b class="l">Two-sided enclosure &middot; <span class="ev e-lean">Lean</span><span class="loc">private workspace, public source pending</span></b>
+If \(c_a\to C\), then \(1.462\le C\le 1.497\).</div>
+<p>This is <code>PeakEnc.C_enclosure</code>. I recompiled its dependency chain on 22 December and audited it: its axioms are propext, Classical.choice and Quot.sound, and the upper side is the 523-node certificate. Earlier certificates with 4 and 59 nodes give \(1.597\) and \(1.521\), and the 523-node lower side gives \(1.462\). The receipt, with source hashes, is the file <code>ch-collatz-lean-receipt.txt</code> that sits beside this page. The exact value of \(C_\infty\) is open. <span class="ev e-open">Open</span></p>
+<div class="note"><b>The older constant.</b> The public repository and earlier notes state \(c_a\le1.613\). The enclosure above replaces it in this chapter, because it has an audit receipt and the older bound does not need to be cited.</div>
+
+<h3>5.9 Convergence speed</h3>
+<p>The normalised maximum converges geometrically: for \(n\ge8\),</p>
+<div class="eq">$$0\le C_\infty-2^nM_n\le \tfrac{27}{100}\Big(\tfrac{1411}{1500}\Big)^{n+1}.$$</div>
+<p>This is <code>PeakSpeed.normalized_speed</code>. <span class="ev e-lean">Lean</span><span class="loc">private workspace, public source pending</span> The proved ratio is \(1411/1500\approx0.941\). Numerically the increments \(c_a-c_{a-1}\) shrink, by the numbers, faster than that, but no sharper rate is proved. <span class="ev e-num">Computed</span> <span class="ev e-open">Open</span> (the true rate)</p>
+<p>Two further observations are numerical only. The second-largest stationary probability is about 0.752 of the largest from \(a=6\) on, and the limit of that ratio is open. Chapter H.3 records a proved uniform gap between the maximum and the rest, with the constant \(24/25\). <span class="ev e-num">Computed</span> <span class="ev e-open">Open</span> (the limit of the ratio)</p>
+
+<h3>5.10 What the numbers look like</h3>
+<div class="lab" id="x5"><h3>Experiment 5 &middot; The ternary stationary law</h3>
+<div class="ctl"><label>Level a <input type="range" id="x5a" min="1" max="5" value="4"></label></div>
+<svg class="fig" id="x5svg" viewBox="0 0 640 240" role="img" aria-labelledby="x5t"><title id="x5t">Bar chart of the stationary probability of each residue modulo 3 to the a, with the residue minus 1 highlighted</title></svg>
+<p class="out" id="x5out" aria-live="polite"></p>
+</div>
+<div class="lab" id="x6"><h3>Experiment 6 &middot; The normalised maximum and its convergence</h3>
+<svg class="fig" id="x6svg" viewBox="0 0 640 270" role="img" aria-labelledby="x6t"><title id="x6t">The normalised maximum c sub a against a, with the certified interval from 1.462 to 1.497 shaded</title></svg>
+<p class="out" id="x6out"></p>
+<p style="font-size:.9rem">Values for \(a\le12\) are from the chapter H.3 data tool. The script recomputes \(a\le7\) in pure Python and \(a\le12\) with numpy when it is installed. The shaded band is the Lean enclosure from the private workspace.</p>
+</div>
+<div class="lab" id="x7"><h3>Experiment 7 &middot; A population of actual orbits against the stationary law</h3>
+<div class="ctl">
+<label>Steps n <input type="range" id="x7n" min="8" max="20" value="16"></label>
+<label>Level a <input type="range" id="x7a" min="1" max="5" value="3"></label>
+<label>First start <input type="number" id="x7s" min="1" max="1000000000" value="1"></label>
+</div>
+<svg class="fig" id="x7svg" viewBox="0 0 640 240" role="img" aria-labelledby="x7t"><title id="x7t">Distribution of the residues modulo 3 to the a of T to the n of a block of consecutive integers, against the stationary law</title></svg>
+<p class="out" id="x7out" aria-live="polite"></p>
+</div>
+<p>Experiment 7 is the bridge between a population and the stationary law. On a block of \(2^n\) consecutive starts, the first \(n\) parity symbols are exactly each word once. Couple each word to the same word applied to an independent stationary start modulo \(3^a\). If \(b\ge a\), the term \(3^br\) vanishes modulo \(3^a\) and \(2^n\) is invertible there, so both endpoints agree. The distance to the stationary law is then at most the chance of fewer than \(a\) successes in \(n\) fair tosses:</p>
+<div class="eq">$$\Big\|\mathcal L\big(T^n(X)\bmod 3^a\big)-\pi_a\Big\|_{\mathrm{TV}}\ \le\ 2^{-n}\sum_{j=0}^{a-1}\binom nj .$$</div>
+<p><span class="ev e-hand">Hand</span> <span class="ev e-num">Computed</span> For \(n=20\) and \(a=4\) on starts 1 to 1,048,576 the distance is 0.00085736, against the bound \(1351/1048576\approx0.00128841\). The largest residue probability is 0.08970833 at \(-1\) (residue 80), against 0.08973505 for the stationary law. A population statement cannot exclude an exceptional start, and that is the step the conjecture needs.</p>
+<p>That gap has the shape of Gap G2 in <a href="../chH-collatz.html">Book 3 &middot; Ch.H</a>, the Lyapunov continuity bridge from mean to pointwise descent, and of the step <a href="ch-tao.html">Tao</a> takes from almost all orbits to almost bounded values. Whether the three coincide is not checked here, and none of them is closed by this chapter.</p>
+
+<h2 id="s6"><span class="n">06</span>Explore the Research</h2>
+<p>The public repository is <a href="https://github.com/TOTOGT/Collatz-Spectral-Geometry">Collatz: Arithmetic, Nodal and Spectral Geometry</a>. The links below point at commit <code>a51b94a</code>, so that each claim can be read at the state this chapter describes. The Actions page shows the continuous-integration runs.</p>
+<ul class="links">
+<li><a href="https://github.com/TOTOGT/Collatz-Spectral-Geometry/tree/a51b94a51fc557d3f4dfcd8325f3f32089248a6e/lean/RamanujanJordan">Lean formalisations</a> (directory)</li>
+<li><a href="https://github.com/TOTOGT/Collatz-Spectral-Geometry/blob/a51b94a51fc557d3f4dfcd8325f3f32089248a6e/lean/RamanujanJordan/StationaryMassBound.lean">StationaryMassBound</a></li>
+<li><a href="https://github.com/TOTOGT/Collatz-Spectral-Geometry/blob/a51b94a51fc557d3f4dfcd8325f3f32089248a6e/lean/RamanujanJordan/RateSandwich.lean">RateSandwich</a></li>
+<li><a href="https://github.com/TOTOGT/Collatz-Spectral-Geometry/blob/a51b94a51fc557d3f4dfcd8325f3f32089248a6e/lean/RamanujanJordan/Submultiplicative.lean">Submultiplicative</a></li>
+<li><a href="https://github.com/TOTOGT/Collatz-Spectral-Geometry/blob/a51b94a51fc557d3f4dfcd8325f3f32089248a6e/RESULTS.md">RESULTS.md</a>, the evidence register (rows <code>COLSTAT:*</code>)</li>
+<li><a href="https://github.com/TOTOGT/Collatz-Spectral-Geometry/actions">Continuous integration</a></li>
+</ul>
+<div class="note priv"><b>Where the public repository stands.</b> At the public commit named above, the register lists \(\lambda=\tfrac12\) as a conjecture. The results of sections 5.6 to 5.9 are kernel-checked in a private workspace, with the receipt in this package, and their sources are not yet public. When they are released, the links above should be extended to their files.</div>
+<h3>Evidence map</h3>
+<div class="tw"><table>
+<tr><th>Statement</th><th>Evidence</th><th>Where</th></tr>
+<tr><td>Selection identity for \(T\) and \(L\)</td><td>Literature, hand proof, computed</td><td>this page, script block 2</td></tr>
+<tr><td>Cut-rank bound \((3/2)^k/(k+1)\)</td><td>Hand proof; table computed</td><td>this page, script block 4</td></tr>
+<tr><td>Existence, uniqueness, marginals of \(\pi_a\)</td><td>Lean, axiom-clean</td><td>public repo, CI runs #36 to #40</td></tr>
+<tr><td>\(M_a\) window; \(\lambda\) exists, \(\tfrac12\le\lambda\le\tfrac{11}{21}\); submultiplicativity</td><td>Lean, axiom-clean</td><td>public repo, runs #43, #44, #47</td></tr>
+<tr><td>\(\lambda=\tfrac12\) (<code>rate_eq_half</code>)</td><td>Lean, axiom-clean; also in the rStation paper</td><td>private workspace</td></tr>
+<tr><td>Maximum at \(-1\) (<code>max_at_neg_one</code>)</td><td>Lean, axiom-clean; rStation post 16</td><td>private workspace</td></tr>
+<tr><td>\(C_\infty\) exists; \(1.462\le C_\infty\le1.497\)</td><td>Lean, axiom-clean (receipt)</td><td>private workspace</td></tr>
+<tr><td>Geometric speed, ratio \(1411/1500\)</td><td>Lean, axiom-clean</td><td>private workspace</td></tr>
+<tr><td>Block bound \(2^{-n}\sum_{j\lt a}\binom nj\)</td><td>Hand proof; computed</td><td>this page, script block 6</td></tr>
+<tr><td>Exact value of \(C_\infty\); limit of the increment ratio; Jordan classification</td><td>Open</td><td>&mdash;</td></tr>
+<tr><td>The Collatz conjecture</td><td>Open</td><td>&mdash;</td></tr>
+</table></div>
+<p>Not yet done for the private results: an independent replay of the Lean chain, an independent human review (including that <code>piLaw</code> and <code>Mmax</code> are the intended objects), and a novelty review against rStation and the wider literature.</p>
+
+<h3 id="rex-coverage">6.1 Public research exchange &middot; folded coverage (23 December 2026)</h3>
+<p>The <a href="https://github.com/TOTOGT/reX/tree/claude/work">reX research exchange</a> records a separate finite coverage problem for shortcut-map histories. Write \(k^*(m)\) for the first full folded coverage depth in the definitions of <code>UpperGeneral.bracket</code>, and put \(d=2^{m-2}\), \(c=\min\{j\ge0:3^j\ge2^{m+1}\}\). These quantities concern finite residue coverage, not integer-orbit termination.</p>
+<div class="thm"><b class="l">Universal bracket &middot; <span class="ev e-lean">Lean (reported)</span> <span class="loc">public reX branch</span></b>
+$$d+c\le k^*(m)\le d+4c-3\qquad(m\ge5).$$
+<p>Source: <a href="https://github.com/TOTOGT/reX/commit/c891619">checkpoint c891619</a>, declaration <code>UpperGeneral.bracket</code>. The author reports compilation without sorry and with standard axioms only; this package does not independently replay that declaration. The upper bound uses linear attainment and all-odd transfer: for slope \(\beta\ge c\) choose \(b=\beta\); otherwise choose \(b=\beta+d\).</p></div>
+<p><span class="ev e-hand">Hand corollary</span> Since \(c=\lceil(m+1)\log_3 2\rceil=O(m)\), the bracket implies \(k^*(m)=2^{m-2}+O(m)\) and \(k^*(m)/2^{m-2}\to1\).</p>
+<p><span class="ev e-open">Open</span> The sharp conjecture is \(k^*(m)=d+c+1\). It requires noncoverage at \(d+c\) and full coverage at \(d+c+1\). The low and top slope classes left by the general coverage construction remain a separate proof obligation. Computation through \(m=23\) is reported in reX; a further <a href="https://github.com/TOTOGT/geometry/tree/chatgpt/collatz-chapter-rex/Orthogenesis/Collatz/reX/m24">m=24 certificate</a> is available on the geometry research branch. These are finite checks, not a universal proof.</p>
+<h3 id="rex-two-zero">6.2 Sparse-zero coverage and the coupon-collector heuristic</h3>
+<p>Checkpoint <code>z2-coverage-coupon-collector-law</code> reports the exact first two-zero coverage depths below. These are reported external computations, not reproduced by the original chapter verifier. The \(m=12\) run timed out at 100 seconds; no result beyond \(m=11\) is claimed for this two-zero experiment.</p>
+<div class="tw"><table><tr><th>m</th><th>Exact depth (reported)</th><th>Coupon-collector prediction</th></tr>
+<tr><td>4</td><td>9</td><td>9.42</td></tr>
+<tr><td>5</td><td>15</td><td>14.89</td></tr>
+<tr><td>6</td><td>22</td><td>23.07</td></tr>
+<tr><td>7</td><td>34</td><td>35.24</td></tr>
+<tr><td>8</td><td>54</td><td>53.28</td></tr>
+<tr><td>9</td><td>80</td><td>79.93</td></tr>
+<tr><td>10</td><td>115</td><td>119.15</td></tr>
+<tr><td>11</td><td>171</td><td>176.72</td></tr>
+</table></div>
+<p><span class="ev e-prop">Heuristic</span> For \(N=2^m\), independent uniform draws would need about \(N\log N\) coupons. Equating this to \(\binom{k}{2}\) predicts \(k_2\sim\sqrt{2N\log N}\). The reported depths differ from this prediction by less than 5%. For fixed \(z\ge2\), the analogous prediction is \(k_z\sim(z!N\log N)^{1/z}\). Neither independence nor equidistribution follows from the numerical fit. The pair count alone is not sufficient for coverage.</p>
+<p><span class="ev e-open">Open</span> The sufficient lemma L2(m), defined in the checkpoint's <code>note.md</code>, is reported checked for \(6\le m\le11\), not proved. The next steps are A6 (extend the counting argument to \(z\ge3\)) and a deterministic proof of L2, potentially via 2-adic lifting, restricted sumsets or character sums. The sharp threshold has asymptotically increasing slack relative to the two-zero heuristic, but this does not prove coverage.</p>
+<p><b>Evidence registration.</b> PHAT &middot; L&#398;&#8704;N &middot; SLU registration is to use the <a href="https://github.com/TOTOGT/geometry/blob/chatgpt/collatz-chapter-rex/Orthogenesis/Collatz/reX/PHAT-IDENTIFIER-WORKFLOW.md">automated identifier workflow</a>. No new identifier or correspondence certificate is asserted by this chapter update.</p>
+
+<h2 id="s7"><span class="n">07</span>Beyond Collatz</h2>
+<p>The question underneath is how a local transformation law determines the global organisation of a system. The same question appears in molecular Monte Carlo, statistical mechanics, chemical kinetics and computational physics. This section is a list of proposed directions. <span class="ev e-prop">Proposed</span></p>
+<p>Three notions have to stay apart. <b>Arithmetic resolution</b> is the depth \(a\) at which a probability law is read. <b>Markov-chain mixing</b> is how fast a chain forgets its start. <b>Physical time</b> is something a model has to supply separately. The decay of a radioactive sample, \(N(t)=N_0e^{-\gamma t}\), is a statement about physical time. The statement \(M_a\sim C_\infty2^{-a}\) is a statement about resolution. They look alike and share no variables.</p>
+<ul>
+<li><b>Probability concentration.</b> For a configuration space cut into cells at resolution \(a\), define \(M_a=\max\pi(C)\) and ask whether \(M_a^{1/a}\) has a limit. Nothing says it is \(\tfrac12\); the value would depend on the system and the cutting.</li>
+<li><b>Sampling efficiency.</b> Two chains with the same stationary law can differ a great deal in cost. A lazy variant \(0.9I+0.1P\) of the Collatz chain, at the same stationary law, has an integrated autocorrelation time about thirteen times larger at the maximum residue (1.14 against 20.42 at \(a=2\); 2.91 against 38.09 at \(a=8\), a ratio of about 13; script block 9). That is a property of laziness in this toy chain, and it is not a measured result for any molecular code.</li>
+<li><b>Molecular Monte Carlo.</b> The GPU-optimised Monte Carlo package GOMC simulates vapour-liquid equilibria, adsorption in porous materials and self-assembly. A proposed experiment: begin with an exactly enumerable lattice-gas model, measure concentration, integrated autocorrelation time and effective sample size, and compare tuned conventional move frequencies against geometry-informed ones that keep the equilibrium distribution and acceptance rules. The comparison should be pre-registered, with tuned baselines and negative controls.</li>
+<li><b>Tensor compression.</b> Whether the admissibility constraints of section 4 compress under another ordering, and what that would mean for correlated configurations, is open.</li>
+</ul>
+<div class="note"><b>No performance savings have been demonstrated.</b> The GOMC application is a proposed experiment. The numbers above come from the Collatz chain and are not measured savings for any simulation.</div>
+
+<h2 id="s8"><span class="n">08</span>What this chapter does not say</h2>
+<p>The Collatz conjecture is open and this chapter does not touch it. A bound on the stationary mass of a Markov chain on \(\mathbb Z/3^a\) says nothing about whether every integer orbit reaches 1. The cut-rank bound and the block bound are hand derivations without a Lean proof or an independent review, and their novelty is unchecked. The enclosure and the rate are machine-checked only in the sense that the Lean files compile with the stated axioms; whether those declarations state what was intended is a review the chapter has not had.</p>
+<p><b>Editorial principle.</b> Collatz is the scientist being honoured. Topographical Orthogenetics is our mathematical interpretation. The research programme shows what can be investigated today by returning to his original questions.</p>
+
+<h3>References</h3>
+<p style="font-size:.95rem">J. C. Lagarias, <i>The 3x+1 problem and its generalizations</i> (1996 survey: the notebook dated 1 July 1932, Collatz's interest in graphs, the cycle of 8). J. C. Lagarias, <i>The 3x+1 problem: an overview</i>, arXiv:2111.02635 (the permutation U; Klamkin, 1963). J. Burkardt, <i>The Collatz Problem</i>, course slides, Florida State University, 2023 (the permutation L, branches modulo 3). R. Terras, <i>A stopping time problem on the positive integers</i>, Acta Arith. 30 (1976). D. Bernstein and J. C. Lagarias, <i>The 3x+1 conjugacy map</i> (1996). T. Tao, <i>Almost all orbits of the Collatz map attain almost bounded values</i>, Forum Math. Pi 10 (2022). rStation, <code>collatz/9/v1</code> (lyapunov_weaver, 2026-10-21) and post 16 (cassian_mahler and lyapunov_weaver, 2026-10-22). <i>Arithmetic Tensor Geometry</i> I, Def. 5.30, and II, &sect;4.3. Chapter H.3 of Book 3 for the derivations and data behind section 5. Verify script: <code>book7/ch-collatz-verify.py</code>.</p>
+<footer>
+<a href="index.html">Book 7</a> &middot; <a href="../series-hub.html">Series Hub</a> &middot; <a href="../chapters-diagram.html">All Chapters</a><br>
+&copy; 2026 Pablo Nogueira Grossi &middot; G6 LLC &middot; Newark, New Jersey. Conceptual framework by Pablo Grossi. Draft mathematics prepared with ChatGPT, then rechecked, extended and edited by Claude. Attribution to the rStation contributors is stated where their results coincide with ours. No priority claim, no independent review of the privately checked results, and no claim about the Collatz conjecture.
+</footer>
+</main>
+</div>
+<script>window.CH_DATA={"pi":{"1":[1.4802973661668753e-16,0.33333333333333315,0.6666666666666666],"2":[2.4671622769447922e-17,0.12698412698412692,0.25396825396825384,2.4671622769447922e-17,0.1746031746031746,0.06349206349206345,2.4671622769447922e-17,0.031746031746031814,0.34920634920634924],"3":[4.11193712824132e-18,0.036743304227082156,0.07348660845416433,4.11193712824132e-18,0.019989089924201703,0.03292859240948643,4.11193712824132e-18,0.00918582605677053,0.03997817984840335,4.11193712824132e-18,0.06585718481897283,0.048767275876143934,4.11193712824132e-18,0.08882556467271677,0.018371652113541085,4.11193712824132e-18,0.0164642962047432,0.13157704001251225,4.11193712824132e-18,0.024383637938071957,0.1317143696379457,4.11193712824132e-18,0.06578852000625615,0.012191818969035985,4.11193712824132e-18,0.006095909484517984,0.1776511293454336],"4":[6.853228547068867e-19,0.011452189821634207,0.022904379643268413,6.853228547068867e-19,0.009065455059454667,0.01671163592912528,6.853228547068867e-19,0.0045336907711561744,0.018130910118909323,6.853228547068867e-19,0.03342327185825056,0.014345450431550333,6.853228547068867e-19,0.03334255532911401,0.009067381542312345,6.853228547068867e-19,0.003333227828332231,0.025278181853174875,6.853228547068867e-19,0.009935065939464138,0.06684654371650112,6.853228547068867e-19,0.019505074806330125,0.003586362607887584,6.853228547068867e-19,0.002483766484866036,0.06668511065822802,6.853228547068867e-19,0.018134763084624694,0.014312702641646524,6.853228547068867e-19,0.006681867519525931,0.0066664556566644615,6.853228547068867e-19,0.0017890878302058162,0.008483534690442164,6.853228547068867e-19,0.019101001647393367,0.019870131878928277,6.853228547068867e-19,0.04486752276028544,0.005726094910817104,6.853228547068867e-19,0.008355817964562638,0.03901014961266025,6.853228547068867e-19,0.0071727252157751656,0.026665822626657842,6.853228547068867e-19,0.012639090926587437,0.00496753296973207,6.853228547068867e-19,0.0017931813039437923,0.021230973166634696,6.853228547068867e-19,0.007156351320823262,0.03626952616924939,6.853228547068867e-19,0.004241767345221081,0.00955050082369668,6.853228547068867e-19,0.0028630474554085525,0.01336373503905186,6.853228547068867e-19,0.013332911313328923,0.014551693565665328,6.853228547068867e-19,0.010615486583317346,0.0035781756604116315,6.853228547068867e-19,0.004775250411848343,0.06728870854667712,6.853228547068867e-19,0.007275846782832663,0.038202003294786735,6.853228547068867e-19,0.03364435427333856,0.0036379233914163316,6.853228547068867e-19,0.001818961695708166,0.08973504552057088],"5":[1.4277559473060142e-20,0.003968318804454359,0.007936637608908718,1.4277559473060142e-20,0.004421085396183227,0.004854954375812866,1.4277559473060142e-20,0.0013155961505566945,0.008842170792366448,1.4277559473060142e-20,0.009709908751625716,0.004181150786460929,1.4277559473060142e-20,0.006497835430267374,0.00263119230111338,1.4277559473060142e-20,0.0009727056556076237,0.007523421444337829,1.4277559473060142e-20,0.004860855584817431,0.019419817503251433,1.4277559473060142e-20,0.0038286108017656895,0.0011147551754831086,1.4277559473060142e-20,0.0005483174876082394,0.012995670860534745,1.4277559473060142e-20,0.0052623846022267565,0.005611139657002539,1.4277559473060142e-20,0.0020383930246808844,0.0019454113112152564,1.4277559473060142e-20,0.0007013924571253155,0.0022600573468957064,1.4277559473060142e-20,0.0037350083436153408,0.009721711169634861,1.4277559473060142e-20,0.005497079677388855,0.002507542728988751,1.4277559473060142e-20,0.0017123693910131327,0.007657221603531396,1.4277559473060142e-20,0.0022295103509662054,0.008286874659813192,1.4277559473060142e-20,0.003780116705167342,0.0010966349752164822,1.4277559473060142e-20,0.0007131598678946165,0.004601884895747803,1.4277559473060142e-20,0.0022750930200162406,0.01052476920445352,1.4277559473060142e-20,0.0012872133745409485,0.004661136438394072,1.4277559473060142e-20,0.0009920797011135946,0.004076786049361771,1.4277559473060142e-20,0.0038908226224305077,0.0060587643433657815,1.4277559473060142e-20,0.004669806901629394,0.0014027849142506288,1.4277559473060142e-20,0.0009337520859038345,0.013959796995576108,1.4277559473060142e-20,0.0017783361333748968,0.007470016687230673,1.4277559473060142e-20,0.016959655854403684,0.0015146910858414428,1.4277559473060142e-20,0.0004445840333437262,0.01099415935477771,1.4277559473060142e-20,0.005015085457977495,0.0049375711184047166,1.4277559473060142e-20,0.0019255787472852752,0.0034247387820262815,1.4277559473060142e-20,0.001001740565416267,0.005437581831972319,1.4277559473060142e-20,0.01686388554257228,0.0044590207019324125,1.4277559473060142e-20,0.009891881800100453,0.00443270811036643,1.4277559473060142e-20,0.0010358593324766528,0.007560233410334696,1.4277559473060142e-20,0.002193269950432963,0.013698955128105147,1.4277559473060142e-20,0.009621470056108162,0.0014263197357892402,1.4277559473060142e-20,0.000720235101053441,0.033905676197492386,1.4277559473060142e-20,0.004006962261665081,0.004550186040032474,1.4277559473060142e-20,0.001948536761513675,0.0026493256804959084,1.4277559473060142e-20,0.0005189221180764357,0.0025744267490819058,1.4277559473060142e-20,0.009322272876788152,0.0057618808084275,1.4277559473060142e-20,0.022588019410003657,0.001984159402227183,1.4277559473060142e-20,0.002427477187906437,0.01210998789691255,1.4277559473060142e-20,0.0020905753932304668,0.007781645244861016,1.4277559473060142e-20,0.0037617107221689173,0.002430427792408713,1.4277559473060142e-20,0.0005573775877415524,0.009339613803258788,1.4277559473060142e-20,0.0028055698285012645,0.01773083244146572,1.4277559473060142e-20,0.0011300286734478506,0.001867504171807668,1.4277559473060142e-20,0.0012537713644943734,0.005389875466662736,1.4277559473060142e-20,0.004143437329906594,0.003556672266749785,1.4277559473060142e-20,0.002300942447873904,0.0011375465100081238,1.4277559473060142e-20,0.0023305682191970298,0.03391931170880737,1.4277559473060142e-20,0.003029382171682895,0.012087440853979763,1.4277559473060142e-20,0.00697989849778805,0.0008891680666874524,1.4277559473060142e-20,0.0007573455429207196,0.03356484734578588,1.4277559473060142e-20,0.002468785559202355,0.010030170915954983,1.4277559473060142e-20,0.002718790915986164,0.008431942771286135,1.4277559473060142e-20,0.002216354055183213,0.0038511574945705633,1.4277559473060142e-20,0.006849477564052572,0.005705278943156994,1.4277559473060142e-20,0.01695283809874619,0.0020034811308325385,1.4277559473060142e-20,0.0013246628402479544,0.010194526998502354,1.4277559473060142e-20,0.0028809404042137456,0.033727771085144555,1.4277559473060142e-20,0.006054993948456279,0.0010452876966152358,1.4277559473060142e-20,0.0012152138962043548,0.019783763600200906,1.4277559473060142e-20,0.008865416220732862,0.004151376944611515,1.4277559473060142e-20,0.0026949377333313723,0.002071718664953298,1.4277559473060142e-20,0.0005687732550040647,0.003649050594464552,1.4277559473060142e-20,0.006043720426989878,0.004386539900865919,1.4277559473060142e-20,0.01678242367289294,0.0012343927796011705,1.4277559473060142e-20,0.004215971385643072,0.019242940112216313,1.4277559473060142e-20,0.002852639471578496,0.010597302721983642,1.4277559473060142e-20,0.005097263499251181,0.0014404702021068748,1.4277559473060142e-20,0.0005226438483076231,0.007289474467628107,1.4277559473060142e-20,0.0020756884723057588,0.008013924523330156,1.4277559473060142e-20,0.0018245252972322837,0.003021860213494946,1.4277559473060142e-20,0.0006171963898005848,0.003897073523027356,1.4277559473060142e-20,0.005298651360991824,0.004936256955549761,1.4277559473060142e-20,0.003644737233814052,0.0010378442361528794,1.4277559473060142e-20,0.0015109301067474787,0.019409599842293672,1.4277559473060142e-20,0.0024681284777748726,0.018644545753576307,1.4277559473060142e-20,0.009704799921146834,0.0012340642388874367,1.4277559473060142e-20,0.0006170321194437201,0.045176038820007314]},"c":[1.3333333333333333,1.3968253968253967,1.4212090347634685,1.435760728329134,1.4456332422402336,1.450928542875483,1.4543304592125326,1.456745729837718,1.4586678372217394,1.4597568758449306,1.4606128829073433,1.4612633463405238],"rank":[[4,16,10,2],[8,256,88,7],[12,4096,1024,31],[16,65536,12867,137]],"ratio":[0.5,0.7272727272727273,0.7414215159974232,0.7498598586128966,0.7508252736356639,0.751960707409975,0.7519931691900716,0.7524937502350947,0.7523150613264062,0.7524701514674534,0.7523424630413951,0.7523840125051946]};</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const D=window.CH_DATA;
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function vq(n,q){n=Math.abs(n);if(n===0)return 99;let k=0;while(n%q===0){n/=q;k++}return k}
+const T=x=>x%2===0?x/2:(3*x+1)/2;
+const U=x=>{const r=x%4;return (r===0||r===2)?3*x/2:(r===1?3*(x-1)/4+1:3*(x-3)/4+2)};
+const L=x=>{const r=x%3;return r===0?2*x/3:(r===1?(4*x-1)/3:(4*x+1)/3)};
+function word(f,q,x,n){const w=[];for(let i=0;i<n;i++){w.push(x%q);x=f(x)}return w}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* theme, progress, contents */
+(function(){
+  const root=document.documentElement;
+  try{const s=localStorage.getItem("po-ch-theme");if(s)root.dataset.theme=s}catch(e){}
+  $("theme").onclick=()=>{const dark=root.dataset.theme==="dark"||(root.dataset.theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);const nt=dark?"light":"dark";root.dataset.theme=nt;try{localStorage.setItem("po-ch-theme",nt)}catch(e){};redrawAll()};
+  const bar=$("progress");
+  addEventListener("scroll",()=>{const h=document.documentElement;const m=h.scrollHeight-innerHeight;bar.style.width=(m>0?100*scrollY/m:0)+"%"},{passive:true});
+  const toc=$("toc");const hs=[...document.querySelectorAll("main h2")];
+  hs.forEach(h=>{const a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent.replace(/^\d+/,m=>m+" ");toc.appendChild(a)});
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){toc.querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.hash==="#"+e.target.id))}})},{rootMargin:"-20% 0px -70% 0px"});
+  hs.forEach(h=>io.observe(h));
+})();
+
+/* rank table (from the verify script's data) */
+(function(){const t=$("rtab");D.rank.forEach(r=>{const tr=t.insertRow();[r[0],r[1].toLocaleString("en-US"),r[2].toLocaleString("en-US"),r[3],(Math.pow(1.5,r[0])/(r[0]+1)).toFixed(2)].forEach(v=>{tr.insertCell().textContent=v})})})();
+
+/* Experiment 1 */
+function x1(){
+  const s=Math.max(1,Math.min(999999999,Math.floor(+$("x1s").value)||8)),n=+$("x1n").value;
+  const svg=$("x1svg");svg.querySelectorAll(":scope>*:not(title)").forEach(e=>e.remove());
+  const orbs=[[],[]];const PF=$("x1o").value==="L"?L:U;$("x1leg").textContent=$("x1o").value;[[PF,0],[T,1]].forEach(([f,i])=>{let x=s;for(let j=0;j<=n;j++){orbs[i].push(x);if(i===1&&x===1)break;x=f(x)}});
+  const mx=Math.max(...orbs[0],...orbs[1]),lg=v=>Math.log(Math.max(v,1)),H=200,W=590,X0=40;
+  for(let g=0;g<=4;g++){const y=15+H-H*g/4;el("line",{x1:X0,x2:X0+W,y1:y,y2:y,stroke:css("--rule"),"stroke-width":1},svg);const t=el("text",{x:4,y:y+4},svg);t.textContent=Math.round(Math.exp(lg(mx)*g/4)).toLocaleString("en-US")}
+  const cols=[css("--chart2"),css("--chart1")];
+  orbs.forEach((o,i)=>{const pts=o.map((v,j)=>[X0+W*j/Math.max(1,n),15+H-H*lg(v)/Math.max(lg(mx),1e-9)]);
+    const p=el("polyline",{points:pts.map(q=>q.join(",")).join(" "),fill:"none",stroke:cols[i],"stroke-width":2.2},svg);
+    if(!RM){const len=Math.ceil(pts.length*60);p.style.setProperty("--len",len);p.classList.add("draw")}
+    pts.forEach(q=>el("circle",{cx:q[0],cy:q[1],r:2.6,fill:cols[i]},svg))});
+  const t=el("text",{x:X0,y:243},svg);t.textContent="step 0 to "+n+"   (vertical: log scale)";
+  const ret=orbs[0].slice(1).indexOf(s)>=0;
+  $("x1out").textContent=$("x1o").value+": "+orbs[0].slice(0,12).join(" > ")+(orbs[0].length>12?" ...":"")+(ret?"   [returns to the start within "+n+" steps]":"   [no return to the start within "+n+" steps]")+"\nT: "+orbs[1].slice(0,16).join(" > ")+(orbs[1][orbs[1].length-1]===1?"   [reaches 1]":"");
+  $("x1out").style.whiteSpace="pre-wrap";
+}
+["x1s","x1n","x1o"].forEach(i=>$(i).oninput=x1);$("x1go").onclick=x1;
+
+/* shared tree drawer: paths = [{digits:[...],color,width}] */
+function tree(svg,q,depth,paths,W,H){
+  svg.querySelectorAll(":scope>*:not(title)").forEach(e=>e.remove());
+  const X0=20,dx=(W-60)/depth,pos=(j,i)=>[X0+dx*j,12+(H-24)*(i+.5)/Math.pow(q,j)];
+  for(let j=1;j<=depth;j++)for(let i=0;i<Math.pow(q,j);i++){const p=pos(j-1,Math.floor(i/q)),c=pos(j,i);el("line",{x1:p[0],y1:p[1],x2:c[0],y2:c[1],stroke:css("--rule"),"stroke-width":1},svg)}
+  paths.forEach(P=>{let idx=0,prev=pos(0,0);P.digits.slice(0,depth).forEach((d,j)=>{idx=idx*q+d;const c=pos(j+1,idx);el("line",{x1:prev[0],y1:prev[1],x2:c[0],y2:c[1],stroke:P.color,"stroke-width":P.width||3.2,"stroke-linecap":"round"},svg);prev=c})});
+  return pos;
+}
+/* Experiment 2 */
+function x2(){
+  const q=+$("x2m").value,f=q===2?T:L,x=Math.max(1,Math.floor(+$("x2x").value)||1),y=Math.max(1,Math.floor(+$("x2y").value)||1);
+  const n=q===2?9:6,a=word(f,q,x,n),b=word(f,q,y,n);let c=0;while(c<n&&a[c]===b[c])c++;
+  const v=x===y?Infinity:vq(x-y,q);
+  const sh=a.slice(0,c);
+  tree($("x2svg"),q,n,[{digits:a,color:css("--chart1"),width:5},{digits:b,color:css("--chart2"),width:2.4}],640,260);
+  const w=(arr)=>arr.map((d,i)=>i<c?'<span class="pre">'+d+"</span>":'<span class="mid">'+d+"</span>").join("");
+  $("x2out").innerHTML="x = "+x+" : "+w(a)+"<br>y = "+y+" : "+w(b)+"<br>common prefix length "+c+(c<n?"":" (as far as drawn)")+"; v<sub>"+q+"</sub>(x &minus; y) = "+(v===Infinity?"infinite (same integer)":v)+(x===y||Math.min(v,n)===c?" &nbsp; <b>equal</b>":" &nbsp; <b>differ</b>");
+}
+["x2m","x2x","x2y"].forEach(i=>$(i).oninput=x2);
+
+/* Experiment 3 */
+let x3sel=null;
+function x3(){
+  const d=+$("x3d").value,svg=$("x3svg");svg.querySelectorAll("*").forEach(e=>e.remove());
+  const q=2,W=640,H=300,X0=26,dx=(W-80)/d,pos=(j,i)=>[X0+dx*j,14+(H-28)*(i+.5)/Math.pow(q,j)];
+  for(let j=1;j<=d;j++)for(let i=0;i<Math.pow(2,j);i++){const p=pos(j-1,i>>1),c=pos(j,i);el("line",{x1:p[0],y1:p[1],x2:c[0],y2:c[1],stroke:css("--rule"),"stroke-width":1},svg)}
+  const bits=(j,i)=>Array.from({length:j},(_,k)=>(i>>(j-1-k))&1);
+  for(let j=0;j<=d;j++)for(let i=0;i<Math.pow(2,j);i++){
+    const [cx,cy]=pos(j,i),g=el("g",{tabindex:0,role:"button","aria-label":"history "+(j?bits(j,i).join(""):"empty")},svg);
+    el("circle",{cx,cy,r:j===d?6:5,fill:(x3sel&&x3sel[0]===j&&x3sel[1]===i)?css("--acc2"):css("--bg"),stroke:css("--chart1"),"stroke-width":1.6},g);
+    const pick=()=>{x3sel=[j,i];x3();x3show(bits(j,i))};g.onclick=pick;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
+  }
+  if(x3sel&&x3sel[0]<=d)x3show(bits(x3sel[0],x3sel[1]));
+}
+function x3show(w){
+  const n=w.length;if(!n){$("x3out").textContent="Empty history: x is any integer; the map is x.";return}
+  let r=-1;for(let c=0;c<Math.pow(2,n);c++){let x=c,ok=true;for(let k=0;k<n;k++){if(x%2!==w[k]){ok=false;break}x=T(x)}if(ok){r=c;break}}
+  let b=0,D=0;for(let k=n-1;k>=0;k--){if(w[k]===0)D=2*D;else D=Math.pow(3,b)+2*D;b+=w[k]}
+  $("x3out").textContent="history "+w.join("")+" : integers x = "+r+" mod "+Math.pow(2,n)+"\nafter "+n+" steps: T^"+n+"(x) = (3^"+b+" x + "+D+") / 2^"+n+"   ["+b+" odd steps, offset "+D+" < 2^"+(n-b)+" 3^"+b+" = "+(Math.pow(2,n-b)*Math.pow(3,b))+"]\ncheck: x = "+r+" gives "+((Math.pow(3,b)*r+D)/Math.pow(2,n));
+  $("x3out").style.whiteSpace="pre-wrap";
+}
+$("x3d").oninput=x3;
+
+/* Experiment 4: tensor cut */
+function x4(){
+  const k=+$("x4k").value,N=1<<k,cv=$("x4c"),ctx=cv.getContext("2d");
+  const ends=[];const row=[];for(let r=0;r<N;r++){let t=r;for(let i=0;i<k;i++)t=T(t);row.push(t)}
+  const uniq=[...new Set(row)].sort((a,b)=>a-b);const col=new Map(uniq.map((v,i)=>[v,i]));
+  const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);ctx.fillStyle=css("--bg");ctx.fillRect(0,0,W,H);
+  const cw=Math.min(14,(W-20)/uniq.length),rh=Math.min(14,(H-20)/N);
+  ctx.strokeStyle=css("--rule");ctx.lineWidth=1;ctx.strokeRect(10,10,cw*uniq.length,rh*N);
+  ctx.fillStyle=css("--chart1");
+  row.forEach((t,r)=>{ctx.fillRect(10+col.get(t)*cw,10+r*rh,Math.max(1.5,cw-.5),Math.max(1.5,rh-.5))});
+  const lb=Math.max(...Array.from({length:k+1},(_,b)=>Math.ceil(binom(k,b)/Math.pow(2,k-b))));
+  $("x4out").textContent="k = "+k+": "+N+" rows, "+uniq.length+" occupied columns, so the restricted rank is "+uniq.length+". Proven lower bound (3/2)^k/(k+1) = "+(Math.pow(1.5,k)/(k+1)).toFixed(2)+"; best fixed-b count "+lb+"; largest endpoint "+uniq[uniq.length-1]+" < 3^k = "+Math.pow(3,k);
+}
+function binom(n,k){let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}
+$("x4k").oninput=x4;
+
+/* Experiment 5: stationary law */
+function x5(){
+  const a=+$("x5a").value,p=D.pi[String(a)],m=p.length,svg=$("x5svg");svg.querySelectorAll(":scope>*:not(title)").forEach(e=>e.remove());
+  const mx=Math.max(...p),W=600,H=190,bw=W/m;
+  p.forEach((v,i)=>{const h=H*v/mx;el("rect",{x:30+i*bw,y:15+H-h,width:Math.max(.8,bw-(m>81?.2:1)),height:h,fill:i===m-1?css("--chart2"):css("--chart1"),opacity:i===m-1?1:.75},svg)});
+  el("line",{x1:30,x2:30+W,y1:15+H,y2:15+H,stroke:css("--rule")},svg);
+  const t1=el("text",{x:30,y:225},svg);t1.textContent="residue 0 ... "+(m-1)+" (= -1 mod 3^"+a+")";const t2=el("text",{x:4,y:22},svg);t2.textContent=mx.toFixed(4);
+  const order=p.map((v,i)=>[v,i]).sort((x,y)=>y[0]-x[0]);
+  $("x5out").textContent="a = "+a+": "+m+" residues. Largest probability "+mx.toFixed(8)+" at residue "+order[0][1]+" ("+(order[0][1]===m-1?"= -1":"not -1")+"); second "+order[1][0].toFixed(8)+" at "+order[1][1]+". c_a = 2^a * max = "+(mx*Math.pow(2,a)).toFixed(10)+". Zero-probability residues: "+p.filter(v=>v<1e-12).length+".";
+}
+$("x5a").oninput=x5;
+
+/* Experiment 6: c_a chart */
+function x6(){
+  const svg=$("x6svg");svg.querySelectorAll(":scope>*:not(title)").forEach(e=>e.remove());
+  const c=D.c,n=c.length,X0=50,W=560,Y0=15,H=215,lo=1.30,hi=1.52,y=v=>Y0+H*(1-(v-lo)/(hi-lo)),x=i=>X0+W*i/(n-1);
+  [1.3,1.35,1.4,1.45,1.5].forEach(v=>{el("line",{x1:X0,x2:X0+W,y1:y(v),y2:y(v),stroke:css("--rule")},svg);const t=el("text",{x:6,y:y(v)+4},svg);t.textContent=v.toFixed(2)});
+  el("rect",{x:X0,y:y(1.497),width:W,height:y(1.462)-y(1.497),fill:css("--chart3"),opacity:.22},svg);
+  const tb=el("text",{x:X0+8,y:y(1.497)-4},svg);tb.textContent="Lean enclosure 1.462 to 1.497 (private workspace)";
+  const p=el("polyline",{points:c.map((v,i)=>x(i)+","+y(v)).join(" "),fill:"none",stroke:css("--chart1"),"stroke-width":2.2},svg);
+  if(!RM){p.style.setProperty("--len",1200);p.classList.add("draw")}
+  c.forEach((v,i)=>{el("circle",{cx:x(i),cy:y(v),r:3,fill:css("--chart1")},svg);const t=el("text",{x:x(i)-4,y:Y0+H+16},svg);t.textContent=i+1});
+  const t=el("text",{x:X0+W/2-10,y:Y0+H+32},svg);t.textContent="a";
+  const inc=c.slice(1).map((v,i)=>v-c[i]);
+  $("x6out").textContent="c_1 = "+c[0].toFixed(6)+" (4/3), c_2 = "+c[1].toFixed(6)+" (88/63), c_12 = "+c[n-1].toFixed(9)+".\nincrements c_a - c_(a-1), a = 2..12: "+inc.map(v=>v.toExponential(2)).join("  ")+"\nsecond-largest / largest stationary probability, a = 1..12: "+D.ratio.map(v=>v.toFixed(4)).join(" ")+"   (observed, no theorem for the limit)";
+  $("x6out").style.whiteSpace="pre-wrap";
+}
+
+/* Experiment 7: population vs stationary */
+function x7(){
+  const n=+$("x7n").value,a=+$("x7a").value,s=Math.max(1,Math.floor(+$("x7s").value)||1),m=Math.pow(3,a),N=Math.pow(2,n);
+  const cnt=new Float64Array(m);
+  for(let i=0;i<N;i++){let x=s+i;for(let k=0;k<n;k++)x=(x&1)?(3*x+1)/2:x/2;cnt[x%m]++}
+  const d=Array.from(cnt,v=>v/N),p=D.pi[String(a)];let tv=0;for(let i=0;i<m;i++)tv+=Math.abs(d[i]-p[i]);tv/=2;
+  let bd=0;for(let j=0;j<a;j++)bd+=binom(n,j);bd/=N;
+  const svg=$("x7svg");svg.querySelectorAll(":scope>*:not(title)").forEach(e=>e.remove());
+  const mx=Math.max(...p,...d),W=600,H=190,bw=W/m;
+  p.forEach((v,i)=>{const h=H*v/mx;el("rect",{x:30+i*bw,y:15+H-h,width:Math.max(.8,bw-(m>81?.2:1)),height:h,fill:css("--chart1"),opacity:.55},svg)});
+  d.forEach((v,i)=>{const h=H*v/mx;el("rect",{x:30+i*bw+bw*.25,y:15+H-h,width:Math.max(.6,bw*.5-(m>81?.1:.5)),height:h,fill:css("--chart2")},svg)});
+  el("line",{x1:30,x2:30+W,y1:15+H,y2:15+H,stroke:css("--rule")},svg);
+  const t=el("text",{x:30,y:225},svg);t.textContent="teal: stationary law   rust: distribution of T^"+n+"(x) mod 3^"+a+" over "+N.toLocaleString("en-US")+" starts";
+  const am=d.indexOf(Math.max(...d));
+  $("x7out").textContent="n = "+n+", a = "+a+", starts "+s+" to "+(s+N-1)+": TV distance "+tv.toFixed(8)+"  <=  bound "+bd.toFixed(8)+"  ("+(tv<=bd?"holds":"VIOLATED")+").\nlargest population probability "+Math.max(...d).toFixed(8)+" at residue "+am+"; largest stationary probability "+Math.max(...p).toFixed(8)+".";
+  $("x7out").style.whiteSpace="pre-wrap";
+}
+let t7;["x7n","x7a","x7s"].forEach(i=>$(i).oninput=()=>{clearTimeout(t7);t7=setTimeout(x7,120)});
+
+function redrawAll(){x1();x2();x3();x4();x5();x6();x7()}
+redrawAll();
+</script>
+</body>
+</html>
