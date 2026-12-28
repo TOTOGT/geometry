@@ -68,6 +68,8 @@ Let $\dot{x} = f(x,y)$, $\dot{y} = g(x,y)$ be a smooth autonomous 2D ODE. The *e
 
 ### 2.2 The contact form and non-integrability
 
+> **Correction (28 December 2026).** §2 is wrong as written. For $\alpha = dy - g(x,y)\,dx$ the 3-form $\alpha\wedge d\alpha$ is identically zero on $(x,y,t)$, for every $g$, so the prototype is not a contact form. In Example 1, $\alpha = dy + x\,dx$ has $d\alpha = 0$. The "local, automatic" and "Proved (trivially)" entries in Appendix B do not hold.
+
 Following Grossi (Book 4, Ch. 2, §2.3), the **contact 1-form** associated to the system is
 
 $$\alpha = dy - g(x,y)\,dx.$$
@@ -504,6 +506,8 @@ using this meromorphic continuation. The exterior derivative formula $d\alpha_{\
 ---
 
 ## Appendix B: Summary Table — Parallel Structures
+
+> **Correction (28 December 2026).** §2 is wrong as written. For $\alpha = dy - g(x,y)\,dx$ the 3-form $\alpha\wedge d\alpha$ is identically zero on $(x,y,t)$, for every $g$, so the prototype is not a contact form. In Example 1, $\alpha = dy + x\,dx$ has $d\alpha = 0$. The "local, automatic" and "Proved (trivially)" entries in Appendix B do not hold.
 
 | Concept | Smooth ODE (Grossi Ch. 2) | Arithmetic (this paper) | Connes' approach |
 |---------|--------------------------|------------------------|-----------------|
