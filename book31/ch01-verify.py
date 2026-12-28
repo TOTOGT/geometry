@@ -135,7 +135,7 @@ def b3_5():
     quotes = re.findall(r"[\u201c\"]([^\u201d\"<>]{3,}?)[\u201d\"]", txt)
     ok(all(len(q.split()) <= 15 for q in quotes) and len(quotes) <= 3, f"{len(quotes)} quoted runs, none over 15 words")
     ok(not re.search(r"algebra\s+(arose|originated|was born|began)\s+(from|in|out of)", txt, re.I), "no sentence says algebra arose from inheritance")
-    ok("not supported" in txt.lower() and "not opened" in txt.lower(), "the chapter says the origin claim is not supported and the primary texts were not opened")
+    ok("not supported" in txt.lower() and "not opened" in txt.lower() and "original" in txt.lower(), "the chapter says the origin claim is not supported and the original primary texts (manuscript, roll, statute) were not opened; the Rosen preface was read in printed translation")
     ok("not legal advice" in txt.lower(), "the chapter says it is not legal advice")
     print("[5] pages")
     p = P(); p.feed(s); ok(not p.st and not p.bad, "chapter tags balance")
