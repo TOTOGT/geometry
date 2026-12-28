@@ -75,7 +75,7 @@ def ancestors_or_self(par, j):
     return out
 def depth(par, j): return len(ancestors_or_self(par, j)) - 1
 def b2():
-    print("[2] jurisdiction trees and DAGs; a unique sense needs a chain and no conflicting definitions at one node")
+    print("[2] jurisdiction trees and DAGs; a tree guarantees a unique most specific node, and a unique sense also needs one sense label there")
     r = random.Random(SEED); cases = chain_ok = unique_ok = res_unique = res_conflict = 0
     for _ in range(5000):
         n = r.randint(2, 12); par = rand_tree(r, n); j = r.randrange(n)

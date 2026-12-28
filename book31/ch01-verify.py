@@ -81,6 +81,21 @@ class P(HTMLParser):
     def handle_endtag(s, t):
         if not s.st or s.st[-1] != t: s.bad.append(t)
         else: s.st.pop()
+class TableP(HTMLParser):
+    def __init__(s): super().__init__(convert_charrefs=True); s.tables = []; s.row = None; s.cell = None; s.depth = 0
+    def handle_starttag(s, t, a):
+        if t == "table": s.tables.append([]); s.depth += 1
+        elif t == "tr" and s.tables: s.row = []; s.tables[-1].append(s.row)
+        elif t in ("td", "th") and s.row is not None: s.cell = [t, "", []]; s.row.append(s.cell)
+        elif t == "a" and s.cell is not None:
+            for k, v in a:
+                if k == "href": s.cell[2].append(v)
+    def handle_endtag(s, t):
+        if t in ("td", "th"): s.cell = None
+        elif t == "tr": s.row = None; s.cell = None
+        elif t == "table": s.depth -= 1; s.row = None; s.cell = None
+    def handle_data(s, d):
+        if s.cell is not None: s.cell[1] += d
 def b3_5():
     ch = H / "ch01-historical-linguistics.html"
     if not ch.exists():
@@ -91,6 +106,9 @@ def b3_5():
         r0 = re.search(r"<tr><td>\[H2\]</td>.*?</tr>", s, re.S).group(0); s = s.replace("</tbody>", r0 + "</tbody>", 1)   # planted: an identical duplicate row
         r5 = re.search(r"<tr><td>\[H5\]</td>.*?</tr>", s, re.S).group(0); s = s.replace("</tbody>", r5.replace("VERIFIED-SECONDARY", "UNVERIFIED") + "</tbody>", 1)   # planted: a conflicting duplicate row
         r2 = re.search(r"<tr><td>\[H2\]</td>.*?</tr>", s, re.S).group(0); s = s.replace("</tbody>", r2.replace("<tr><td>", "<tr class=\"x\">\n <td> ", 1) + "</tbody>", 1)   # planted: a whitespace and attribute padded duplicate row
+    if CONTROL:
+        r3 = re.search(r"<tr><td>\[H3\]</td>.*?</tr>", s, re.S).group(0); s = s.replace("</tbody>", r3.replace("[H3]", "[H&#51;]") + "</tbody>", 1)   # planted: a duplicate row whose id is written with a character reference
+        r4 = re.search(r"<tr><td>\[H4\]</td>.*?</tr>", s, re.S).group(0); s = s.replace("</tbody>", r4.replace("</tr>", "<td></td></tr>") + "</tbody>", 1)   # planted: a duplicate row with a fifth empty cell
     if CONTROL: s = s.replace("<td>PRIMARY-IN-TRANSLATION</td>", "<td>VERIFIED-SECONDARY</td>", 1)   # planted: a table row whose class differs from the ledger (CJ-17)
     txt = re.sub(r"<[^>]+>", " ", s)
     print("[3] chapter and ledger agree")
@@ -99,11 +117,12 @@ def b3_5():
     hrefs = set(re.findall(r'href="([^"]+)"', s)); urls = {x["url"] for c in L["claims"] for x in c["sources"]}
     ok(urls <= hrefs, f"all {len(urls)} ledger URLs are linked in the chapter")
     cls = dict((c["id"], c["cls"]) for c in L["claims"])
-    rowlist = []                                                      # structural parse: whitespace and attributes in the markup do not hide a row (CJ-17)
-    for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr\s*>", s, re.S | re.I):
-        cells = re.findall(r"<td\b[^>]*>(.*?)</td\s*>", tr, re.S | re.I)
-        if len(cells) == 4 and re.fullmatch(r"\s*\[(H\d+)\]\s*", re.sub(r"<[^>]+>", "", cells[0])):
-            rowlist.append((re.sub(r"[^H\d]", "", re.sub(r"<[^>]+>", "", cells[0])), re.sub(r"<[^>]+>", "", cells[1]).strip(), cells[2].strip(), cells[3].strip()))
+    tp = TableP(); tp.feed(s); tp.close()                             # HTMLParser with convert_charrefs=True; every row of every table is enumerated (CJ-17)
+    ok(len(tp.tables) == 1, f"the page has exactly one table ({len(tp.tables)} found)")
+    datarows = [r for t in tp.tables for r in t if any(k == "td" for k, _, _ in r)]
+    wellformed = [r for r in datarows if len(r) == 4 and all(k == "td" for k, _, _ in r) and re.fullmatch(r"\[H\d+\]", r[0][1].strip())]
+    ok(len(wellformed) == len(datarows), f"every data row of the table has exactly four td cells and an id of the form [H<n>] after character references are decoded ({len(datarows)} data rows, {len(datarows) - len(wellformed)} malformed) (CJ-17)")
+    rowlist = [(r[0][1].strip()[1:-1], r[1][1].strip(), r[2][1].strip(), r[3][2]) for r in wellformed]
     rids = [r[0] for r in rowlist]; rows = {r[0]: r for r in rowlist}
     ok(len(rids) == len(set(rids)) and len(rids) == len(L["claims"]), f"{len(rids)} table rows, no duplicate id, one per ledger claim (CJ-17)")
     import html as _h
@@ -111,7 +130,7 @@ def b3_5():
     for c in L["claims"]:
         r = rows.get(c["id"])
         if not r: continue
-        ok(r[1] == c["cls"] and _h.unescape(r[2]) == c["text"] and set(re.findall(r'href="([^"]+)"', _h.unescape(r[3]))) == {x["url"] for x in c["sources"]}, f"{c['id']}: table row class, text and source links equal the ledger entry")
+        ok(r[1] == c["cls"] and r[2] == c["text"] and set(r[3]) == {x["url"] for x in c["sources"]}, f"{c['id']}: table row class, text and source links equal the ledger entry")
     print("[4] quotations and wording")
     quotes = re.findall(r"[\u201c\"]([^\u201d\"<>]{3,}?)[\u201d\"]", txt)
     ok(all(len(q.split()) <= 15 for q in quotes) and len(quotes) <= 3, f"{len(quotes)} quoted runs, none over 15 words")
