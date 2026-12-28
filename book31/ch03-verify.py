@@ -61,7 +61,9 @@ def b1():
     orbits = {frozenset(dict(g)[x] for g in G) for x in POS}
     ok(orbits == {frozenset("RDPN"), frozenset("WLIB")}, f"the orbits are exactly the first-order positions R, D, P, N and the second-order positions W, L, I, B: {sorted(''.join(sorted(o)) for o in orbits)}")
     ok(OC["R"] == "P" and OC["D"] == "N" and OC["W"] == "I" and OC["L"] == "B", "the composite maps right to privilege and duty to no-right (and power to immunity, liability to disability); the source table gives this diagonal no name")
-    ok({frozenset((x, O[x])) for x in POS} == TABLE_OPP and {frozenset((x, C[x])) for x in POS} == TABLE_COR, "the maps equal the source table's four opposite pairs and four correlative pairs, with the two tables not swapped")
+    ok({frozenset((x, O[x])) for x in POS} == TABLE_OPP and {frozenset((x, C[x])) for x in POS} == TABLE_COR, "the maps equal the table entered in this script, with the two tables not swapped (this compares the code to its own literal input; the input was checked against a transcription of the 1913 article by reading, not by this script)")
+    Gdeg = {tuple(sorted(m.items())) for m in (ident, O, compose(O, O), O)}
+    ok(len(Gdeg) == 2 and OC != ident and all(OC[x] != x for x in POS), "two commuting fixed-point-free involutions are not enough for a group of order four (O = C generates only 2 permutations); the table has O different from C and OC fixed-point-free, which is what gives four and a free action (CJ-21)")
     ok(not (TABLE_OPP & TABLE_COR), "no pair is both an opposite pair and a correlative pair")
 
 # ---------- [2] first-order model ----------
@@ -109,9 +111,9 @@ def b2():
         ok(ought_may_iff, "  'ought implies may' (every duty to do l comes with a privilege to do l) holds in a state if and only if the state is consistent")
         ok(tri, "  in a consistent state each (holder, other, act) is in exactly one of: duty to do, duty to refrain, liberty (privilege both ways)")
         ok(both_or_none, "  in a consistent state at least one of privilege to do l and privilege to refrain from l holds")
-    ok(Du(frozenset(), 0, 1, (0, 1)) is False and Pr(frozenset(), 0, 1, (0, 1)) is True, "converse of 'ought implies may' fails: with no duties there is a privilege without a duty")
+    ok(Du(frozenset(), 0, 1, (0, 1)) is False and Pr(frozenset(), 0, 1, (0, 1)) is True, "the pointwise implication from duty to privilege has no converse: with no duties there is a privilege without a duty (CJ-22)")
     w = frozenset({(0, 1, (0, 1)), (0, 1, (0, -1))})
-    ok(not consistent(w) and Du(w, 0, 1, (0, 1)) and not Pr(w, 0, 1, (0, 1)), "an inconsistent state: a duty to do l with no privilege to do l")
+    ok(not consistent(w) and Du(w, 0, 1, (0, 1)) and not Pr(w, 0, 1, (0, 1)), "outside consistent states the pointwise implication fails: an inconsistent state has a duty to do l with no privilege to do l (CJ-22)")
 
 # ---------- [3] second-order model ----------
 def promise(x, y, l): return (x, lambda s: s | {(x, y, l)}, f"promise({x},{y},{l})")
@@ -131,6 +133,8 @@ def b3():
             res = consistent(a(s)); blocked = (x, y, neg(l)) in s
             exact = exact and (res == (not blocked)); brk += (not res)
     ok(exact, "an unconditional promise(x,y,l) keeps a consistent state consistent if and only if the state has no duty of x to y to do the opposite of l")
+    per = [sum(not consistent(promise(x, y, l)[1](s)) for s in cons) for (x, y, l) in facts]
+    ok(per == [243] * 12, f"each of the 12 promises breaks consistency in exactly 243 consistent states, individually (CJ-23): {sorted(set(per))}")
     ok(brk == 12 * 243, f"counted over all {12} promises and {len(cons)} consistent states, {brk} of {12 * len(cons)} applications break consistency (each promise breaks it in 243 states)")
     acts = [promise(x, y, l) for (x, y, l) in facts] + [release(y, x, l) for (x, y, l) in facts]
     M = acts
@@ -138,10 +142,12 @@ def b3():
     f = (0, 1, (0, 1))
     ok(power(M, sts, 0, f) and power(M, sts, 1, f) and not power(M, sts, 2, f), "with promises and releases, parties 0 and 1 have a power over fact 'party 0 owes party 1 to do the act' and party 2 has none (it holds: 0 promises, 1 releases)")
     ok(power(Mp, sts, 0, f) and not power(Mp, sts, 1, f), "with promises only, party 1 loses that power: powers belong to the pair (states, acts), not to a state")
-    ok(not power([], sts, 0, f), "with no acts there is no power at all, over the same set of states")
+    ok(not any(power([], sts, a, g) for a in range(3) for g in facts), "with no acts no party has a power over any of the 12 facts, over the same set of states")
+    dis = lambda M_, x, f_: not power(M_, sts, x, f_)                           # disability: no power (DEFINITIONAL)
     lib = lambda M_, o, x, f_: (o in f_[:2]) and power(M_, sts, x, f_)           # o is liable to x over f_
     imm = lambda M_, o, x, f_: (o in f_[:2]) and not power(M_, sts, x, f_)       # o is immune from x over f_
     ok(lib(M, 1, 0, f) and imm(M, 1, 2, f) and imm(M, 0, 2, f), "liability and immunity of a concerned party follow: party 1 is liable to party 0 over f and immune from party 2 (DEFINITIONAL: liability is the other side of power, immunity of disability)")
+    ok(all(dis(M, x, g) == (not power(M, sts, x, g)) for x in range(3) for g in facts), "disability is defined as the absence of power, for every party and fact (DEFINITIONAL)")
     ok(all(lib(M, o, x, g) != imm(M, o, x, g) for o in range(3) for x in range(3) for g in facts if o in g[:2]), "for a concerned party, liability and immunity are contradictories, and disability is the contradictory of power (DEFINITIONAL)")
 class P(HTMLParser):
     def __init__(s): super().__init__(); s.st = []; s.bad = []
