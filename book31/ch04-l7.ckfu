@@ -1,0 +1,137 @@
+-- PHAT / SLU records for Book XXXI, Chapter IV, "The Algebra of Inheritance: Share Conservation"
+-- Same illustrative .ckfu-style text as book6/ch-geometry-of-information-loss.ckfu (PHAT-SLU-DESIGN-NOTE v4, section 3). Not a PHAT specification.
+-- Field names, tier and status values are copied from that file; ids follow its pattern (chapter slug plus number). No new vocabulary.
+-- script ch04-verify.py sha256 a0c1fb2c03b8f2e49c648076422411349adecfec4a8441d38de9b52bb4473460
+-- page   ch04-algebra-of-inheritance.html sha256 18aea30d6513f0f9c97e377215088c3f697547f5f98e13bd9c164ea61a59c5e5
+-- lean draft lean/L7.lean sha256 16dc079ba11cef49ebf5985ee98a1fbb23954d9c2f456f8673df56132b696548  (the file's own header still says never compiled; that is historical and left unchanged so the checked bytes stay identical. Five declarations are kernel-checked by the reviewer's replay, receipt in the ledger, inspected by the author, not author-run)
+-- Models of allocation rules only. Not legal advice. Only the five L7 declarations named in records inh-01, inh-02 and inh-05 are kernel-checked (INDEPENDENT-LEAN-REPLAY by the reviewer, Lean v4.32.0, Mathlib v4.32.0, receipt in the ledger; STATEMENT-FIDELITY reviewed); nothing else is.
+
+object inh-01
+    slu:         If shares sum to one, the allocations E times each share add back to the estate.
+    math:        sum_i E f_i = E when sum_i f_i = 1
+    lean:        l7a in lean/L7.lean; INDEPENDENT-LEAN-REPLAY, kernel-checked by the reviewer (Lean v4.32.0, Mathlib v4.32.0, axioms propext, Classical.choice, Quot.sound only, no sorryAx; receipt in the ledger, inspected by the author, not author-run); STATEMENT-FIDELITY: faithful subclaim (sum identity only, Review 11)
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [1]
+    depends:     none
+    calc:        python3 ch04-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  20000 random cases, exact rational arithmetic, sum == E in all (AUTHOR-RUN). Independently replayed in finite cases by GPT (GPT-REPRODUCED) and the hand proof accepted analytically by GPT (GPT-ANALYTICAL), Reviews 3 and 4. Kernel verification: the declaration named in the lean line only
+    not established: Finite replay is not a proof for all cases; analytical acceptance by a reviewer is not a kernel check. The kernel check covers only the declaration named in the lean line, not the finite replay.
+end
+
+object inh-02
+    slu:         If shares sum to more than one, dividing each by the total conserves the estate, and nobody receives more than their stated share.
+    math:        a_i = E f_i / T, T > 1: sum a_i = E, a_i <= E f_i, a_i f_j = a_j f_i
+    lean:        partial coverage: l7b_sum and l7b_le in lean/L7.lean, INDEPENDENT-LEAN-REPLAY, kernel-checked by the reviewer (Lean v4.32.0, Mathlib v4.32.0, standard axioms only, no sorryAx; receipt in the ledger, not author-run); STATEMENT-FIDELITY: faithful subclaims (conservation; no gain with E >= 0, nonnegative shares, T >= 1); ratio preservation, scale invariance, idempotence and uniqueness not drafted
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [2]; amended after review finding CJ-01 (zero estate)
+    depends:     inh-01
+    calc:        python3 ch04-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  19682 cases with T > 1, plus the E = 0 regression
+    not established: Priority-ordered abatement is a different rule and is not modelled.
+end
+
+object inh-03
+    slu:         Among allocations proportional to the stated shares, the abated one is the only one that sums to the estate.
+    math:        a = lambda f and sum a = E imply lambda = E / T
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [2]
+    depends:     inh-02
+    calc:        python3 ch04-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  witness lambda = E/T and one perturbed rival per retained case (finite checks); uniqueness is a hand proof, GPT-ANALYTICAL. Scale invariance and idempotence hold in all cases
+    not established: Says nothing about whether any legal system is proportional.
+end
+
+object inh-04
+    slu:         If shares sum to less than one, the allocations fall short by exactly the estate times one minus the total, so a residue recipient must be named.
+    math:        sum_i E f_i = E T <= E, strict iff E > 0; shortfall E (1 - T)
+    lean:        none (specification only, no draft; never compiled)
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [3]; amended after review finding CJ-02
+    depends:     inh-01
+    calc:        python3 ch04-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  10000 cases; E = 0 regression shows the strict form is false at E = 0
+    not established: Who the residue goes to is a policy and jurisdiction question.
+end
+
+object inh-05
+    slu:         Splitting whole cents by the largest-remainder rule conserves the estate exactly and puts every part strictly within one cent of its exact share.
+    math:        sum_i a_i = E and |a_i - q_i| < 1, with q_i = E w_i / W, W > 0
+    lean:        partial coverage: l7d_strict and l7d_sum in lean/L7.lean, INDEPENDENT-LEAN-REPLAY, kernel-checked by the reviewer (Lean v4.32.0, Mathlib v4.32.0, standard axioms only, no sorryAx; receipt in the ledger, not author-run); STATEMENT-FIDELITY: faithful subclaims (the pointwise strict error bound and the conditional sum step); counting lemma, selection existence, determinism, tie example and allocator not drafted
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script blocks [4] and [4b]; amended after review finding CJ-03 (case m = 0)
+    depends:     none
+    calc:        python3 ch04-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  20000 random plus 50700 exhaustive cases (n <= 5, weights 0 to 4, E 0 to 12)
+    not established: The allocator is not Lean-defined. The proof holds for any tie-break among equal positive remainders.
+end
+
+object inh-06
+    slu:         Negative result: when remainders tie, which recipient gets the extra cent depends on order, so a tie-break rule is part of the model.
+    math:        E = 4, w = (3,5) gives (2,2); w = (5,3) gives (3,1)
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [4]; reproduced by the reviewer (reported)
+    depends:     inh-05
+    calc:        python3 ch04-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  both outputs reproduced, both sum to 4
+    not established: A tie-break is a policy choice; the mathematics does not make it.
+end
+
+object inh-07
+    slu:         Control: rounding each share separately does not conserve the estate.
+    math:        100 cents in three equal parts rounded separately gives 99
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [4]
+    depends:     none
+    calc:        python3 ch04-verify.py
+    tier:        control
+    status:      PASS
+    run:         PASS  naive rounding fails conservation in 7472 of 20000 cases
+    not established: Shows the conservation check can fail. Not a result about law.
+end
+
+object inh-08
+    slu:         In the pure family-tree model, the allocations plus the unallocated amount equal the estate.
+    math:        sum of recipients + unallocated = E, by induction on tree height
+    lean:        none (specification only, no draft; never compiled)
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [5]; amended after review finding CJ-04 (recipients versus structural leaves)
+    depends:     none
+    calc:        python3 ch04-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  5000 random trees; 3528 with a recipient, 1472 with nobody alive; 3102 with a living internal recipient
+    not established: Does not say how any legal system passes shares down a family.
+end
+
+object inh-09
+    slu:         In that model each recipient receives the estate times the product of one over the number of live-bearing children along its path.
+    math:        amt(v) = E / (k_1 ... k_m)
+    lean:        none (no Lean declaration exists for this item; never compiled)
+    provenance:  Book XXXI Ch IV section 3 (hand proof; GPT-ANALYTICAL accepted at pinned checkpoints, Reviews 3 and 4); Phase I section 6, L7; script block [5]
+    depends:     inh-08
+    calc:        python3 ch04-verify.py
+    tier:        script-checked
+    status:      PASS
+    run:         PASS  equality in all 5000 trees
+    not established: Same limit as inh-08.
+end
+
+object inh-10
+    slu:         Independent review of the chapter's mathematics, replays of its script, and an independent kernel check of five Lean declarations, have been recorded by GPT in the private ledger; the author inspected the receipts and did not run Lean.
+    math:        Reviews 1 to 4 (script replays, findings CJ-01 to CJ-17), Review 10 (Lean receipt for five declarations), Review 11 (statement fidelity of those five), Reviews 11 and 12 (record alignment)
+    lean:        l7a, l7b_sum, l7b_le, l7d_strict, l7d_sum in lean/L7.lean (sha256 16dc079ba11cef49ebf5985ee98a1fbb23954d9c2f456f8673df56132b696548): INDEPENDENT-LEAN-REPLAY by the reviewer, Lean v4.32.0, Mathlib v4.32.0, axioms propext, Classical.choice, Quot.sound only, no sorryAx; STATEMENT-FIDELITY: faithful subclaims (Review 11). Nothing else in the chapter has a Lean declaration that is kernel-checked
+    provenance:  Book XXXI Ch IV sections 6 and 8; REVIEW-LEDGER.md Reviews 1 to 4 (reported), the Lean compilation receipt, Reviews 10 to 12; DISPOSITIONS-REVIEW-3.md and DISPOSITIONS-REVIEW-4.md
+    depends:     inh-01 to inh-09
+    calc:        none (review record)
+    tier:        stated-not-checked
+    status:      NOT CHECKED HERE
+    run:         HISTORICAL: Reviews 1 and 2 (GPT-REPRODUCED reported; GPT-ANALYTICAL); Reviews 1 to 4 predate any compilation and recorded no Lean verification. CURRENT: Reviews 3, 4, 10, 11 and 12 (GPT, from the private repository) replayed the scripts at their pinned checkpoints and accepted the five models analytically; the Lean receipt and Review 11 cover the five declarations named in the lean line. Kernel-checked: those five declarations only
+    not established: The author did not run Lean and has not seen the reviewer's shell session, only the written receipt. Not covered by any declaration: ratio preservation, scale invariance, idempotence and uniqueness for L7b; L7c; the counting lemma, selection existence, determinism, tie example and allocator of L7d; and L7e. Not a claim of full allocator or full L7 formalization or of legal validity.
+end
